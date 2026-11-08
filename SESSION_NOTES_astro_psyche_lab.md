@@ -1518,3 +1518,16 @@ Still open:
 **Lessons learned**
 - `list_migrations` isn't a reliable view of prod here, because much was applied by hand. Check catalog objects (tables/views/indexes/columns) to judge what's applied.
 - Don't run `supabase db push` against prod as-is: the CLI would see 001–003, 005, 006, 009, 010, 012, 013 and 018 as pending, and re-running the 003/009 `CREATE POLICY` statements (no `IF NOT EXISTS`) would fail, while 002/005/006 would duplicate seed rows.
+
+### Exploration: love / career lenses on the Lab read (2026-11-08)
+
+**Files touched:** this notes file only (research session, no code).
+
+- **Question:** how to add life-area angles (love, career) to the instant read without losing the lab-report style.
+- **Finding:** the read already has one lens axis: 8 themes (`content/lab/themes.ts`) chosen by the card. Love/career would be a second, orthogonal axis (domain). Content cost scales with themes × domains (8 × 2 = 16 blocks), not cards × signs, as long as the domain layer hangs off the theme.
+- **Chart hooks already exist:** `PLACEMENTS.Venus` and `PLACEMENTS.Saturn` (`content/lab/placements.ts`) give a love and a work placement per sign; a real career read wants the MC / 10th house, which only exists with a birth time.
+- **Options compared:** A keep as is; B ask the area before the draw; C reading-level toggle after the read; D domain lenses only on the gated profile; E full per-card domain readings (rejected: content explosion). Recommended: C first, measure toggle clicks, then decide on B or D.
+- **Signal gap:** `lab_reading_signal` / summary (018) has no domain column, so measuring C needs a new migration file. Write it, test on local Postgres; do not apply to production.
+
+**Lessons learned**
+- Before adding an "angle", check whether it is a new axis or a renaming of an existing one; here the 8 themes are already lenses, so the new work is the domain axis.
