@@ -1,6 +1,6 @@
 "use client";
 
-// Multi-step application. Step 1 = email + consent (saved as a partial lead straight
+// Multi-step application. Step 1 = first name, email + consent (saved as a partial lead straight
 // away); then the steps in content/apply/application.ts; then the 15-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
 // If the email was already given on the page (B's gate, A's demo), step 1 is skipped so it isn't asked twice.
@@ -197,6 +197,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     const r = await postJson<{ ok: true; cal: CalBooking }>("/api/apply", {
       leadId: captured.leadId,
       email: captured.email,
+      firstName: captured.name ?? undefined,
       answers,
       variant,
       concept,
@@ -226,7 +227,9 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
           <h3 ref={doneRef} tabIndex={-1} className="m-0 font-fraunces text-[24px] font-medium text-deepBrown outline-none">
             {APPLICATION_UI.doneTitle}
           </h3>
-          <p className="m-0 max-w-[62ch]">{APPLICATION_UI.doneBody}</p>
+          <p className="m-0 max-w-[62ch]">
+            {APPLICATION_UI.doneBody} {APPLICATION_UI.callHours[market]}
+          </p>
           {/* Inline calendar: one less tap than a pop-up, and it can't be blocked as one. */}
           <div
             role="region"
@@ -258,6 +261,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
           {!captured ? (
             <EmailCapture
               placement="application"
+              askName
               submitLabel={APPLICATION_UI.continue}
               onStart={markStarted}
               onCaptured={(c) => {

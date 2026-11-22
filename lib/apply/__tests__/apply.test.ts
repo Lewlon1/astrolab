@@ -27,6 +27,13 @@ describe("validatePartial", () => {
     expect(validatePartial({ ...base, consent: false })).toEqual({ ok: false, field: "consent", message: APPLICATION_UI.errors.consent });
   });
 
+  it("keeps a trimmed first name when step 1 sends one", () => {
+    const v = validatePartial({ ...base, firstName: "  Sam  " });
+    expect(v.ok && v.value.firstName).toBe("Sam");
+    const none = validatePartial(base);
+    expect(none.ok && none.value.firstName).toBeNull();
+  });
+
   it("rejects unknown markets and maps unknown concepts to default", () => {
     expect(validatePartial({ ...base, market: "fr" }).ok).toBe(false);
     const v = validatePartial({ ...base, concept: "<script>" });
@@ -47,6 +54,12 @@ describe("validateApplication", () => {
   it("accepts a full application", () => {
     const v = validateApplication(base);
     expect(v.ok && v.value.answers).toEqual(goodAnswers);
+  });
+
+  it("adds step 1's first name to the answers, for the lead name and the Cal prefill", () => {
+    const v = validateApplication({ ...base, firstName: " Sam " });
+    expect(v.ok && v.value.firstName).toBe("Sam");
+    expect(v.ok && v.value.answers.first_name).toBe("Sam");
   });
 
   it("names the question to fix", () => {
@@ -112,6 +125,12 @@ describe("Cal metadata", () => {
       payload: { uid: "cal_1", metadata: { lead_id: LEAD, lp_variant: "b", concept: "c2", market: "us", utm_source: "meta" } },
     };
     expect(parseLpBooking(body)).toMatchObject({ uid: "cal_1", leadId: LEAD, lp_variant: "b", concept: "c2", market: "us", utm: { utm_source: "meta" } });
+    const withAttendee = {
+      ...body,
+      payload: { ...body.payload, startTime: "2026-11-24T17:00:00Z", attendees: [{ name: " Sam ", timeZone: "America/New_York" }] },
+    };
+    expect(parseLpBooking(withAttendee)).toMatchObject({ attendeeName: "Sam", timeZone: "America/New_York", startTime: "2026-11-24T17:00:00Z" });
+    expect(parseLpBooking(body)).toMatchObject({ attendeeName: null, timeZone: null });
     expect(parseLpBooking({ ...body, triggerEvent: "BOOKING_CANCELLED" })).toBeNull();
     expect(parseLpBooking({ triggerEvent: "BOOKING_CREATED", payload: { uid: "cal_2", metadata: {} } })).toBeNull();
     expect(parseLpBooking({ triggerEvent: "BOOKING_CREATED", payload: { uid: "cal_3" } })).toBeNull();

@@ -45,6 +45,7 @@ export async function upsertApplyLead(
   email: string,
   ctx: LpContext,
   sessionKey: string | null,
+  firstName: string | null = null,
 ): Promise<string | null> {
   try {
     const tagged = {
@@ -89,7 +90,13 @@ export async function upsertApplyLead(
       console.error("[apply] lead lookup failed, code", sel.error.code);
       return null;
     }
-    return (sel.data as { id?: string } | null)?.id ?? null;
+    const id = (sel.data as { id?: string } | null)?.id ?? null;
+    // Fill the name only if the lead has none; never overwrite one from another source.
+    if (id && firstName) {
+      const nm = await admin.from("leads").update({ name: firstName }).eq("id", id).is("name", null);
+      if (nm.error) console.error("[apply] lead name save failed, code", nm.error.code);
+    }
+    return id;
   } catch {
     console.error("[apply] upsertApplyLead failed: unexpected error");
     return null;

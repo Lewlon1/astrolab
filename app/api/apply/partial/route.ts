@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   };
 
   const admin = createAdminClient();
-  const leadId = await upsertApplyLead(admin, input.email, ctx, input.sessionKey);
+  const leadId = await upsertApplyLead(admin, input.email, ctx, input.sessionKey, input.firstName);
   if (!leadId) return NextResponse.json({ error: APPLICATION_UI.errors.generic }, { status: 500 });
 
   await Promise.all([
@@ -41,9 +41,15 @@ export async function POST(request: Request) {
       leadId,
       type: "lp_email_captured",
       ctx,
-      extra: { consent_version: input.consentVersion, has_reading: Boolean(input.reading) },
+      // Card, Sun and Moon from the demo: Gabs's warm opener on the call ("You drew {card}…").
+      extra: {
+        consent_version: input.consentVersion,
+        has_reading: Boolean(input.reading),
+        ...(input.reading ? { lab_card: input.reading.card, sun_sign: input.reading.sun, moon_sign: input.reading.moon } : {}),
+      },
     }),
     addPartial(input.email, {
+      name: input.firstName ?? undefined,
       lab_card: input.reading?.card,
       sun_sign: input.reading?.sun,
       moon_sign: input.reading?.moon,

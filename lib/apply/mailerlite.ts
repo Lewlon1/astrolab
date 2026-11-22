@@ -54,7 +54,7 @@ const clean = (o: Record<string, string | null | undefined>) =>
  */
 export function addPartial(
   email: string,
-  fields: { lab_card?: string; sun_sign?: string; moon_sign?: string },
+  fields: { name?: string; lab_card?: string; sun_sign?: string; moon_sign?: string },
 ): Promise<string | null> {
   return upsertIntoGroup(email, "MAILERLITE_APPLY_PARTIAL_GROUP_ID", clean(fields));
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Lead } from "@/types";
 import Toast from "@/components/admin/ui/Toast";
+import CallPrepCard from "@/components/admin/lead-queue/CallPrepCard";
 import {
   timeAgo,
   leadStatusColors,
@@ -270,6 +271,13 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
                     className="border-b border-[#e8e5df] last:border-0 bg-[#fafaf8]"
                   >
                     <td colSpan={6} className="px-4 py-4">
+                      <div className="max-w-2xl mb-3 empty:hidden">
+                        <CallPrepCard
+                          lead={lead}
+                          events={[]}
+                          notify={(message, type) => setToast({ message, type })}
+                        />
+                      </div>
                       <div className="flex gap-3 items-start max-w-2xl">
                         <textarea
                           value={notesValue}
