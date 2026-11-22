@@ -3,11 +3,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Booking, BookingsRepo } from "@/lib/payments/types";
 
-type Result = { data: unknown; error: { message: string } | null };
+type Result = { data: unknown; error: { message: string; code?: string } | null };
+
+/** Keeps the Postgres/PostgREST code so callers can tell "column missing" from real failures. */
+function dbError(error: { message: string; code?: string }): Error {
+  return Object.assign(new Error(error.message), { code: error.code });
+}
 
 async function row(query: PromiseLike<Result>): Promise<Booking | null> {
   const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
   return (data as Booking | null) ?? null;
 }
 

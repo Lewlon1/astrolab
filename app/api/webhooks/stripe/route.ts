@@ -1,13 +1,16 @@
 /**
  * Stripe webhook: a pay-after-booking Payment Link was paid → record the
  * payment and confirm the Cal booking it references (client_reference_id).
+ * A Q1 Lab link (client_reference_id "lead_<uuid>") is recorded against the
+ * lead instead, and never touches Cal.
  *
  * Returns 500 on processing errors so Stripe retries; the store is idempotent.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { loadPayment, stripe, verifyStripeEvent } from "@/lib/payments/stripePayment";
-import { confirmInCal, recordPayment } from "@/lib/payments/bookingStore";
+import { confirmInCal, recordLeadPayment, recordPayment } from "@/lib/payments/bookingStore";
+import { recordLeadPaid } from "@/lib/apply/paid";
 import { supabaseBookingsRepo } from "@/lib/payments/supabaseRepo";
 import { calApi } from "@/lib/payments/calApi";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,7 +55,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true, ignored: true });
     }
 
-    const repo = supabaseBookingsRepo(createAdminClient());
+    const admin = createAdminClient();
+    const repo = supabaseBookingsRepo(admin);
+
+    if (payment.leadId) {
+      const { duplicate } = await recordLeadPayment(repo, payment);
+      if (!duplicate) {
+        await recordLeadPaid(admin, {
+          leadId: payment.leadId,
+          stripeSessionId: payment.stripeSessionId,
+          amountCents: payment.amountCents,
+          currency: payment.currency,
+        });
+      }
+      return NextResponse.json({ received: true });
+    }
+
     const { booking } = await recordPayment(repo, payment);
     // Also on replays: confirmInCal no-ops unless still pending, so a retry
     // after a timed-out confirm completes it.

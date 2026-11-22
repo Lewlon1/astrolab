@@ -77,3 +77,16 @@ describe("isUpcoming", () => {
     expect(isUpcoming(b({ start_time: null }), now)).toBe(false);
   });
 });
+
+describe("Q1 Lab programme payments", () => {
+  it("are paid sales, not unmatched payments needing attention", async () => {
+    const { isProgrammePayment, isUnmatchedPayment, needsAttention } = await import("@/lib/payments/bookingView");
+    const base = { cal_uid: null, payment_status: "paid" } as const;
+    const programme = { ...base, cal_status: "accepted" } as unknown as import("@/lib/payments/types").Booking;
+    const unmatched = { ...base, cal_status: "pending" } as unknown as import("@/lib/payments/types").Booking;
+    expect(isProgrammePayment(programme)).toBe(true);
+    expect(needsAttention(programme)).toBe(false);
+    expect(isUnmatchedPayment(unmatched)).toBe(true);
+    expect(needsAttention(unmatched)).toBe(true);
+  });
+});

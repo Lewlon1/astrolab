@@ -23,8 +23,22 @@ export function paymentSummary(b: Booking): string {
   return text;
 }
 
+/**
+ * A paid sale with no Cal booking by design (Q1 Lab, recordLeadPayment): stored as
+ * accepted. A truly unmatched payment stays "pending" until Gabs links it.
+ */
+export function isProgrammePayment(b: Booking): boolean {
+  return b.cal_uid === null && b.cal_status === "accepted";
+}
+
+/** A Stripe payment we couldn't match to a Cal booking. */
+export function isUnmatchedPayment(b: Booking): boolean {
+  return b.cal_uid === null && !isProgrammePayment(b);
+}
+
 export function needsAttention(b: Booking): boolean {
-  if (b.cal_uid === null) return true; // unmatched payment
+  if (isProgrammePayment(b)) return false;
+  if (isUnmatchedPayment(b)) return true;
   // Paid but no session: likely needs a refund.
   if (b.payment_status !== "unpaid" && (b.cal_status === "rejected" || b.cal_status === "cancelled")) {
     return true;

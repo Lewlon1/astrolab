@@ -66,6 +66,23 @@ async function promoCodeFor(
   return discount?.discount?.coupon?.name ?? null;
 }
 
+const LEAD_REF = /^lead_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+/** "lead_<uuid>" → the uuid. Anything else (including a malformed "lead_x") → null. */
+export function leadIdFromReference(ref: string | null | undefined): string | null {
+  const m = ref ? LEAD_REF.exec(ref.trim()) : null;
+  return m ? m[1].toLowerCase() : null;
+}
+
+/**
+ * Paid, or a 100%-off promotion code (a full-value gift card): Stripe completes those
+ * with payment_status "no_payment_required" and a zero total.
+ */
+export function isPaid(session: Pick<SessionLike, "payment_status" | "amount_total">): boolean {
+  if (session.payment_status === "paid") return true;
+  return session.payment_status === "no_payment_required" && session.amount_total === 0;
+}
+
 export async function loadPayment(
   api: StripeLike,
   sessionId: string
@@ -76,13 +93,16 @@ export async function loadPayment(
 
   const discounts = session.total_details?.breakdown?.discounts ?? [];
   const discountCents = session.total_details?.amount_discount || null;
-  const calUid = session.client_reference_id || null;
+  const leadId = leadIdFromReference(session.client_reference_id);
+  const calUid = leadId ? null : session.client_reference_id || null;
 
   return {
     calUid,
+    leadId,
+    serviceSlug: session.metadata?.service || null,
     stripeSessionId: session.id,
-    paid: session.payment_status === "paid",
-    isBookingPayment: !!calUid || session.metadata?.booking_flow === "cal",
+    paid: isPaid(session),
+    isBookingPayment: !!leadId || !!calUid || session.metadata?.booking_flow === "cal",
     amountCents: session.amount_total,
     currency: session.currency,
     promoCode: discounts.length ? await promoCodeFor(api, discounts[0]) : null,

@@ -1,6 +1,8 @@
 import Stripe from "stripe";
 import { describe, expect, it, vi } from "vitest";
 import {
+  isPaid,
+  leadIdFromReference,
   loadPayment,
   verifyStripeEvent,
   type StripeLike,
@@ -36,6 +38,8 @@ describe("loadPayment", () => {
     });
     expect(p).toEqual({
       calUid: "cal_uid_1",
+      leadId: null,
+      serviceSlug: null,
       stripeSessionId: "cs_test_1",
       paid: true,
       isBookingPayment: true,
@@ -104,5 +108,32 @@ describe("verifyStripeEvent", () => {
   it("throws on a bad or missing signature", () => {
     expect(() => verifyStripeEvent(client, payload, "t=1,v1=bad", secret)).toThrow();
     expect(() => verifyStripeEvent(client, payload, null, secret)).toThrow();
+  });
+});
+
+describe("Q1 Lab lead payments", () => {
+  const LEAD = "3F2B8A1C-1D2E-4F5A-9B6C-7D8E9F0A1B2C";
+
+  it("parses lead_<uuid> as a lead payment, not a Cal booking", async () => {
+    const { api } = fakeStripe({ ...base, client_reference_id: `lead_${LEAD}`, metadata: { service: "q1-lab" } });
+    const p = await loadPayment(api, "cs_test_1");
+    expect(p).toMatchObject({ calUid: null, leadId: LEAD.toLowerCase(), serviceSlug: "q1-lab", isBookingPayment: true, paid: true });
+  });
+
+  it("ignores a malformed lead_ reference and treats it as before", async () => {
+    expect(leadIdFromReference("lead_x")).toBeNull();
+    expect(leadIdFromReference(`lead_${LEAD}extra`)).toBeNull();
+    const { api } = fakeStripe({ ...base, client_reference_id: "lead_x" });
+    const p = await loadPayment(api, "cs_test_1");
+    expect(p).toMatchObject({ calUid: "lead_x", leadId: null });
+  });
+});
+
+describe("isPaid", () => {
+  it("counts a zero-total no_payment_required session (100%-off gift card) as paid", () => {
+    expect(isPaid({ payment_status: "no_payment_required", amount_total: 0 })).toBe(true);
+    expect(isPaid({ payment_status: "no_payment_required", amount_total: 500 })).toBe(false);
+    expect(isPaid({ payment_status: "unpaid", amount_total: 0 })).toBe(false);
+    expect(isPaid({ payment_status: "paid", amount_total: 5400 })).toBe(true);
   });
 });

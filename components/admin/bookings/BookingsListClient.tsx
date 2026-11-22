@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Toast from "@/components/admin/ui/Toast";
 import { calTargetFromUrl, paymentLinkFor } from "@/lib/booking";
-import { isUpcoming, needsAttention, paymentSummary } from "@/lib/payments/bookingView";
+import { isProgrammePayment, isUnmatchedPayment, isUpcoming, needsAttention, paymentSummary } from "@/lib/payments/bookingView";
 import type { Booking, CalStatus } from "@/lib/payments/types";
 
 type ServiceRef = {
@@ -150,7 +150,8 @@ export default function BookingsListClient({
       ) : (
         <ul className="space-y-3">
           {visible.map((b) => {
-            const unmatched = b.cal_uid === null;
+            const programme = isProgrammePayment(b);
+            const unmatched = isUnmatchedPayment(b);
             const service = b.service_slug ? serviceBySlug.get(b.service_slug) : undefined;
             const isBusy = busy === b.id;
 
@@ -163,13 +164,15 @@ export default function BookingsListClient({
                       <span className="text-[#6b6560] font-normal"> · {b.attendee_email ?? "no email"}</span>
                     </p>
                     <p className="text-sm text-[#6b6560]">
-                      {unmatched
+                      {programme
+                        ? `${service?.name ?? b.service_slug ?? "Programme"} · paid ${formatWhen(b.paid_at)}`
+                        : unmatched
                         ? "Stripe payment not linked to a booking"
                         : `${service?.name ?? b.service_slug ?? "Unknown service"} · ${formatWhen(b.start_time)}`}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs">
-                    {!unmatched && (
+                    {!unmatched && !programme && (
                       <span className={`px-2 py-0.5 rounded-full ${CAL_BADGE[b.cal_status]}`}>
                         Cal: {b.cal_status}
                       </span>

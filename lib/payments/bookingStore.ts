@@ -129,6 +129,45 @@ export async function recordPayment(
   return { booking, duplicate: false };
 }
 
+/** "Column missing" (lp_variants_v1.sql not run) or the lead row doesn't exist. */
+const LEAD_LINK_UNAVAILABLE = new Set(["42703", "PGRST204", "23503"]);
+const codeOf = (e: unknown) => (e && typeof e === "object" && "code" in e ? String((e as { code?: unknown }).code) : "");
+
+/**
+ * A Q1 Lab payment (client_reference_id "lead_<uuid>"): a bookings row with no Cal
+ * booking behind it, so it's stored as accepted and never sent to Cal. Idempotent on
+ * the Stripe session. If lead_id can't be saved, the sale is saved without it.
+ */
+export async function recordLeadPayment(
+  repo: BookingsRepo,
+  p: PaymentInfo
+): Promise<{ booking: Booking; duplicate: boolean }> {
+  const seen = await repo.findByStripeSession(p.stripeSessionId);
+  if (seen) return { booking: seen, duplicate: true };
+
+  const row: BookingFields = {
+    ...EMPTY,
+    service_slug: p.serviceSlug ?? "q1-lab",
+    cal_status: "accepted",
+    payment_status: "paid",
+    stripe_session_id: p.stripeSessionId,
+    amount_paid_cents: p.amountCents,
+    currency: p.currency,
+    promo_code: p.promoCode,
+    discount_cents: p.discountCents,
+    paid_at: now(),
+    attendee_name: p.name,
+    attendee_email: p.email,
+  };
+  try {
+    return { booking: await repo.insert({ ...row, lead_id: p.leadId }), duplicate: false };
+  } catch (e) {
+    if (!LEAD_LINK_UNAVAILABLE.has(codeOf(e))) throw e;
+    console.error("[payments] lead payment saved without lead_id, code", codeOf(e));
+    return { booking: await repo.insert(row), duplicate: false };
+  }
+}
+
 export async function confirmInCal(
   repo: BookingsRepo,
   cal: CalApi,

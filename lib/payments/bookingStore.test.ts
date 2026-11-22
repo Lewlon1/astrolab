@@ -8,6 +8,7 @@ import {
   linkPayment,
   markPaidManually,
   recordCalEvent,
+  recordLeadPayment,
   recordPayment,
 } from "@/lib/payments/bookingStore";
 import type { CalApi, CalBookingEvent, PaymentInfo } from "@/lib/payments/types";
@@ -28,6 +29,8 @@ const calEvent = (over: Partial<CalBookingEvent> = {}): CalBookingEvent => ({
 
 const payment = (over: Partial<PaymentInfo> = {}): PaymentInfo => ({
   calUid: "u1",
+  leadId: null,
+  serviceSlug: null,
   stripeSessionId: "cs_1",
   paid: true,
   isBookingPayment: true,
@@ -245,5 +248,72 @@ describe("admin actions", () => {
     const err = await confirmById(memoryRepo(), okCal(), "nope").catch((e) => e);
     expect(err).toBeInstanceOf(BookingActionError);
     expect(err.status).toBe(404);
+  });
+});
+
+describe("recordLeadPayment", () => {
+  const LEAD = "3f2b8a1c-1d2e-4f5a-9b6c-7d8e9f0a1b2c";
+  const lead = (over: Partial<PaymentInfo> = {}) =>
+    payment({ calUid: null, leadId: LEAD, stripeSessionId: "cs_lead", amountCents: 54900, currency: "usd", promoCode: null, discountCents: null, ...over });
+
+  it("stores an accepted, paid row with the lead and no Cal uid", async () => {
+    const repo = memoryRepo();
+    const { booking, duplicate } = await recordLeadPayment(repo, lead());
+    expect(duplicate).toBe(false);
+    expect(booking).toMatchObject({
+      cal_uid: null,
+      lead_id: LEAD,
+      service_slug: "q1-lab",
+      cal_status: "accepted",
+      payment_status: "paid",
+      stripe_session_id: "cs_lead",
+      amount_paid_cents: 54900,
+      currency: "usd",
+    });
+  });
+
+  it("takes the service from the Payment Link metadata", async () => {
+    const { booking } = await recordLeadPayment(memoryRepo(), lead({ serviceSlug: "q1-lab-us" }));
+    expect(booking.service_slug).toBe("q1-lab-us");
+  });
+
+  it("is idempotent on the Stripe session (replayed webhook)", async () => {
+    const repo = memoryRepo();
+    await recordLeadPayment(repo, lead());
+    const again = await recordLeadPayment(repo, lead());
+    expect(again.duplicate).toBe(true);
+    expect(repo.rows).toHaveLength(1);
+  });
+
+  it.each(["42703", "PGRST204", "23503"])("saves the sale without lead_id when the insert fails with %s", async (code) => {
+    const repo = memoryRepo();
+    const insert = repo.insert.bind(repo);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    repo.insert = vi.fn(async (fields) => {
+      if ("lead_id" in fields) throw Object.assign(new Error("column missing"), { code });
+      return insert(fields);
+    });
+    const { booking } = await recordLeadPayment(repo, lead());
+    expect(booking.payment_status).toBe("paid");
+    expect("lead_id" in booking).toBe(false);
+    expect(repo.rows).toHaveLength(1);
+    expect(spy).toHaveBeenCalledWith("[payments] lead payment saved without lead_id, code", code);
+    spy.mockRestore();
+  });
+
+  it("rethrows other database errors so Stripe retries", async () => {
+    const repo = memoryRepo();
+    repo.insert = vi.fn(async () => {
+      throw Object.assign(new Error("boom"), { code: "57014" });
+    });
+    await expect(recordLeadPayment(repo, lead())).rejects.toThrow("boom");
+  });
+
+  it("never calls Cal: confirmInCal skips a row with no cal_uid", async () => {
+    const repo = memoryRepo();
+    const cal: CalApi = { confirm: vi.fn(), decline: vi.fn() };
+    const { booking } = await recordLeadPayment(repo, lead());
+    await confirmInCal(repo, cal, booking);
+    expect(cal.confirm).not.toHaveBeenCalled();
   });
 });

@@ -85,6 +85,41 @@ note confirms it's set up.
 
 Then switch to live keys, live Payment Links and a live Stripe webhook.
 
+## Q1 Lab payments
+
+Gabs sends the Q1 Lab Payment Link during the fit call. The webhook records it against the
+`/apply` lead as a paid `bookings` row with no Cal booking (`cal_status = accepted`), logs an
+`lp_paid` lead event for the scorecard, and **never calls Cal**. In admin it shows as a paid
+programme sale, not an "Unmatched payment".
+
+**Set up in Stripe (once):**
+1. Create **one Payment Link per currency**: USD $549 and GBP £429 (prices from
+   `content/apply/offer.ts`; change both places if Gabs changes the price).
+2. On each link, add metadata `service=q1-lab`. That becomes the row's `service_slug`
+   (it falls back to `q1-lab` if missing).
+3. Allow promotion codes if gift cards should work. A 100%-off code completes with
+   `payment_status = no_payment_required` and a zero total; it now counts as paid.
+
+**Link format to send** (the lead id is in the admin lead drawer / Call prep card):
+
+```
+<payment link URL>?client_reference_id=lead_<lead uuid>&prefilled_email=<email, URL-encoded>
+```
+
+Example:
+
+```
+https://buy.stripe.com/abc123?client_reference_id=lead_3f2b8a1c-1d2e-4f5a-9b6c-7d8e9f0a1b2c&prefilled_email=sam%40example.com
+```
+
+**Never put anything but `lead_<uuid>` in `client_reference_id`** on these links. Any other
+value is read as a Cal booking uid, and the webhook would try to confirm a Cal booking that
+doesn't exist. A malformed `lead_…` (not a full UUID) is treated the same way.
+
+`bookings.lead_id` comes from `supabase/sql/lp_variants_v1.sql`. Until that SQL is run, the
+sale is still saved, just without the lead link (the log says
+`lead payment saved without lead_id`).
+
 ## Troubleshooting
 
 - **Row says "Cal confirm failed"**: check `CAL_API_KEY`, then click **Confirm in Cal**.

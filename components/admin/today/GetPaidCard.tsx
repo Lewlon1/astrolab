@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Booking } from "@/lib/payments/types";
+import { isUnmatchedPayment } from "@/lib/payments/bookingView";
 
 function when(iso: string | null): string {
   if (!iso) return "No date";
@@ -20,7 +21,7 @@ function service(slug: string | null): string {
 
 /** Why a booking is in the list — mirrors needsAttention() in lib/payments/bookingView.ts. */
 function reason(b: Booking): string {
-  if (b.cal_uid === null) return "Unmatched payment";
+  if (isUnmatchedPayment(b)) return "Unmatched payment";
   if (b.cal_status === "rejected" || b.cal_status === "cancelled") return "Refund?";
   return b.payment_status === "unpaid" ? "Unpaid" : "Confirm";
 }

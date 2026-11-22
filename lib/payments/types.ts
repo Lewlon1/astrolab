@@ -25,6 +25,8 @@ export interface Booking {
   paid_at: string | null;
   confirmed_at: string | null;
   confirm_error: string | null;
+  /** The /apply lead this payment belongs to (lp_variants_v1.sql). Optional: absent before that SQL runs. */
+  lead_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -49,6 +51,10 @@ export interface CalApi {
 /** A completed Stripe Checkout Session, reduced to what we store. */
 export type PaymentInfo = {
   calUid: string | null;
+  /** Q1 Lab payment: the lead id from client_reference_id "lead_<uuid>". calUid is null then. */
+  leadId: string | null;
+  /** From the Payment Link's metadata.service, when set. */
+  serviceSlug: string | null;
   stripeSessionId: string;
   paid: boolean;
   /** true when the session came from a pay-after-booking Payment Link. */
