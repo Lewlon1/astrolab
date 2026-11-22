@@ -1270,3 +1270,48 @@ Branch `claude/readiness-site` (off main; separate from the apply-page PR #21).
 - Don't `dispose()` an autosaver in a React effect cleanup: strict mode runs cleanup then re-runs the effect on the same instance. Flush in cleanup, dispose only on an explicit discard (e.g. after delete).
 - Avoid `router.refresh()` after every autosave on the note page: it re-runs the server component and re-signs the photo URLs, so the images reload. Refresh once on unmount instead.
 - Vitest runs in `node` here, with no testing-library. Put hook logic in a framework-free controller (`createAutosaver`) with injectable timers and test that.
+
+---
+
+# One US landing page: /apply/us (22 Nov 2026)
+
+**Branch:** `claude/apply-us-one-page` (off `origin/feat/apply-lp` @ a1d16cf). Not pushed.
+**Decision (Lewis, 22 Nov):** `/apply/us` is the one US landing page. The "Why · Where · How"
+mockup (`claude/awesome-galileo-99slmb`) is folded into it as copy, not built as a separate `/start`.
+UK route stays in code; run ads to `/apply/us` only.
+
+## Commits
+1. `53e34d9` Gabs's ad-to-call journey (was uncommitted in the q1-lab-landing-page worktree):
+   first name in step 1, who-for copy, call hours per market, Call prep card. Plus the 18 Nov
+   launch-readiness session prompt.
+2. `5a5cf42` Mockup into /apply: hero c6 + default = "It isn't discipline…", Why · Where · How block,
+   one-tap "Which sounds more like you?" (form step 2, shown in Call prep), "Not the right time?"
+   card + FAQ → free Lab Draw, FAQ "Do I need to believe in astrology?".
+3. `52c21d4` Readiness change 8 + zero-total part of 9 (session-2 Task 1): Q1 Lab payments via
+   `client_reference_id=lead_<uuid>`. See "Q1 Lab payments" in `docs/BOOKING_PAYMENTS_SETUP.md`.
+
+## Tested
+- `npx tsc --noEmit`, `npx vitest run` (413 pass), eslint on changed files: clean.
+- New tests: lead ref parsing, malformed `lead_x`, zero-total paid, lead payment never calls Cal,
+  42703/PGRST204/23503 fallback, other DB errors rethrow, replayed webhook → one row + one event,
+  admin treats programme payments as paid not unmatched.
+- `/apply/us` at 375 px with placeholder env (no prod calls): hero, method, form step 1 → tap step
+  (partial-save response stubbed in the browser), "Not the right time?" card; no horizontal scroll.
+  Desktop (1024 px): method block shows as three columns.
+
+## Not verified
+- Live Stripe (Payment Link with `client_reference_id`, real webhook), Cal, MailerLite.
+
+## Still open (Gabs / Lewis)
+- **Price:** page says $549 / £429; mockup says €499 or 2 × €259. Change in `content/apply/offer.ts`
+  and in the Stripe Payment Links.
+- Mockup items not ported, waiting on Gabs: refund promise (and "guarantee" is a banned word: use
+  `PRICE_TERMS.refund`), value-stack prices, real number of places, ~90 s video, two outcome-specific
+  testimonials, 20-min vs 15-min call length (page says 15).
+- Session-2 Tasks 2–4 (booked group for the chase email, /gift page, Cosmic Alliance duration) not built.
+- Run `supabase/sql/lp_variants_v1.sql` before the first Q1 Lab payment so `bookings.lead_id` exists.
+
+## Lessons
+- A paid row with `cal_uid = null` meant "unmatched payment" in three admin places. Any new
+  payment kind without a Cal booking needs `isProgrammePayment` (accepted + no cal_uid).
+- `supabaseRepo` used to drop the Postgres error code; it now keeps `code` on thrown errors.
