@@ -1,6 +1,6 @@
 // DRAFT — Gabs to rewrite in her voice
 // The application (Acquisition Bible v3 section 4): step 1 is first name, email + consent, then
-// three steps: what they want different by April, what keeps repeating, and birth
+// a one-tap "which sounds like you" (20 Nov mockup), then three steps: what they want different by April, what keeps repeating, and birth
 // date and place (time optional). After it, the Cal.com calendar shows inline.
 // Server validation reads this file too, so ids and kinds are the contract between
 // the form and /api/apply.
@@ -16,6 +16,23 @@ export type Question =
 export type Step = { id: string; title?: string; hint?: string; fields: Question[] };
 
 export const STEPS: Step[] = [
+  {
+    // One tap first (mockup Q1): raises the start rate before the open questions.
+    id: "which",
+    fields: [
+      {
+        id: "which_sounds_like_you",
+        kind: "choice",
+        label: "Which sounds more like you?",
+        required: true,
+        options: [
+          { value: "same_wall", label: "I've done the work and I keep hitting the same wall" },
+          { value: "past_wall", label: "I got past the wall, and the satisfaction never arrived" },
+          { value: "both", label: "A bit of both" },
+        ],
+      },
+    ],
+  },
   {
     id: "april",
     fields: [

@@ -4,6 +4,7 @@ import { CONCEPTS } from "@/content/apply/concepts";
 
 const answers = {
   first_name: "Sam",
+  which_sounds_like_you: "past_wall",
   want_by_april: "to stop saying yes to everything",
   keeps_repeating: "I over-give at work",
   birth_date: "1990-03-14",
@@ -40,6 +41,8 @@ describe("buildCallPrep", () => {
     expect(text).toContain("CALL PREP — Sam");
     expect(text).toContain("Drew on the page: The Tower · Sun Pisces · Moon Leo");
     expect(text).toContain("Born: 1990-03-14, time unknown, Leeds");
+    expect(p.which).toBe("I got past the wall, and the satisfaction never arrived");
+    expect(text).toContain("Sounds like: I got past the wall");
   });
 
   it("reads the notes fallback when lp_variants_v1.sql hasn't run", () => {

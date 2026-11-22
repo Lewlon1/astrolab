@@ -24,7 +24,17 @@ export default function Faq() {
                 +
               </span>
             </summary>
-            <p className="m-0 mt-2 max-w-[62ch] text-[16px] text-midBrown">{f.a}</p>
+            <p className="m-0 mt-2 max-w-[62ch] text-[16px] text-midBrown">
+              {f.a}
+              {f.link && (
+                <>
+                  {" "}
+                  <a href={f.link.href} className="text-midBrown underline underline-offset-[3px]">
+                    {f.link.label}
+                  </a>
+                </>
+              )}
+            </p>
           </details>
         ))}
       </div>

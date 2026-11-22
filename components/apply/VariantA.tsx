@@ -10,7 +10,7 @@ import { OFFER, type Market } from "@/content/apply/offer";
 import { CTA, SECTIONS } from "@/content/apply/ui";
 import { DEMO_UI } from "@/content/apply/demo";
 import Hero from "./Hero";
-import { Inclusions, WhoFor } from "./OfferBlocks";
+import { Inclusions, Method, NotRightNow, WhoFor } from "./OfferBlocks";
 import { About, Testimonials } from "./Proof";
 import Faq from "./Faq";
 import ApplicationForm from "./ApplicationForm";
@@ -30,12 +30,14 @@ export default function VariantA({ hero, market }: { hero: HeroCopy; market: Mar
         secondary={{ label: `${DEMO_UI.heroLink} ↓`, href: "#demo" }}
       />
       <WhoFor />
+      <Method />
       <LabDemo captured={captured} onCaptured={setCaptured} />
       <Inclusions market={market} />
       <Testimonials />
       <About />
       <Faq />
       <ApplicationForm captured={captured} onCaptured={setCaptured} />
+      <NotRightNow />
     </div>
   );
 }

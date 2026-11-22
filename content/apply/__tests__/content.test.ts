@@ -74,14 +74,15 @@ describe("content/apply", () => {
     expect(ids).toEqual(expect.arrayContaining(["what-kind-of-work", "birth-time", "the-call", "not-for-me"]));
   });
 
-  it("application is v3's three steps: by April, what repeats, birth date and place", () => {
-    expect(STEPS.map((st) => st.id)).toEqual(["april", "repeats", "birth"]);
+  it("application is one tap, then v3's three steps: by April, what repeats, birth date and place", () => {
+    expect(STEPS.map((st) => st.id)).toEqual(["which", "april", "repeats", "birth"]);
+    expect(QUESTIONS.find((q) => q.id === "which_sounds_like_you")).toMatchObject({ kind: "choice", required: true });
     expect(QUESTIONS.find((q) => q.id === "want_by_april")?.kind).toBe("textarea");
     expect(QUESTIONS.find((q) => q.id === "keeps_repeating")?.kind).toBe("textarea");
     expect(QUESTIONS.find((q) => q.id === "birth_date")).toMatchObject({ kind: "date", required: true });
     expect(QUESTIONS.find((q) => q.id === "birth_place")).toMatchObject({ required: true });
     expect(QUESTIONS.find((q) => q.id === "birth_time")).toMatchObject({ kind: "time", required: false });
-    expect(QUESTIONS.some((q) => q.kind === "choice")).toBe(false);
+    expect(QUESTIONS.filter((q) => q.kind === "choice").map((q) => q.id)).toEqual(["which_sounds_like_you"]);
     expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(QUESTIONS.length);
   });
 

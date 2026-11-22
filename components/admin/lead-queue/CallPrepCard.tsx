@@ -82,6 +82,7 @@ export default function CallPrepCard({
           <span className="block text-xs text-[#6b6560] mt-0.5">Warm opener: “You drew {p.card} on the page…”</span>
         </Row>
       )}
+      {p.which && <Row label="Sounds like">{p.which}</Row>}
       <Row label="By April they want">{p.april ?? <span className="text-[#b8b0a4]">Not answered yet</span>}</Row>
       <Row label="What keeps repeating">{p.repeat ?? <span className="text-[#b8b0a4]">Not answered yet</span>}</Row>
       {born && <Row label="Born">{born}</Row>}

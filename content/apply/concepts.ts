@@ -13,18 +13,24 @@ export type Hero = {
   proof: string;
 };
 
-export const CONCEPT_KEYS = ["c1", "c2", "c3", "c4", "c5"] as const;
+export const CONCEPT_KEYS = ["c1", "c2", "c3", "c4", "c5", "c6"] as const;
 export type ConceptKey = (typeof CONCEPT_KEYS)[number] | "default";
 
 const PROOF = "Led by Gabs, founder of The Astro Psyche Lab. Ten places in the January cohort.";
 
+// C6 · The Story: the shared body line of the 20 Nov ad brief ("Why · Where · How" mockup,
+// docs/prototypes/why-where-how-landing.html). It is also the default, so an ad without
+// `?c=` lands on the line the current ads repeat.
+const STORY: Hero = {
+  headline: "It isn't discipline. It's a story about yourself that isn't true, and you still believe it.",
+  subhead:
+    "Ninety days, one to one with Gabs, to find out why you still believe it, where it started, and how you move forward so it doesn't run 2027 for you.",
+  proof: PROOF,
+};
+
 export const CONCEPTS: Record<ConceptKey, Hero> = {
-  default: {
-    headline: "Ninety days with your own chart",
-    subhead:
-      "Four private sessions with Gabs, January to March. Your chart is read through psychology, so you can test one pattern you want to change.",
-    proof: PROOF,
-  },
+  default: STORY,
+  c6: STORY,
   // C1 · The Hypothesis
   c1: {
     headline: "Your birth chart isn't a prediction. It's a hypothesis.",

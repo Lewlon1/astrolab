@@ -101,3 +101,42 @@ export function HowItWorks() {
     </section>
   );
 }
+
+/** Why · Where · How: the method in three questions. */
+export function Method() {
+  const m = OFFER.method;
+  return (
+    <section aria-labelledby="lp-method" className={SECTION}>
+      <p className={EYEBROW}>{m.eyebrow}</p>
+      <h2 id="lp-method" className={H2}>
+        {m.title}
+      </h2>
+      <p className="m-0 max-w-[62ch]">{m.intro}</p>
+      <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
+        {m.steps.map((s) => (
+          <li key={s.word} className="rounded-[14px] border-[1.5px] border-cardBorder bg-cream2 p-4">
+            <p className="m-0 font-fraunces text-[26px] font-medium !text-deepBrown">{s.word}</p>
+            <p className="m-0 font-dm-mono text-[12px] uppercase tracking-[0.12em] text-coral2">{s.lens}</p>
+            <p className="m-0 mt-2 text-[15px] text-midBrown">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** A way out for people the price doesn't suit now: the free Lab Draw. */
+export function NotRightNow() {
+  const n = OFFER.notRightNow;
+  return (
+    <aside aria-labelledby="lp-not-now" className="flex flex-col gap-2 rounded-[14px] border-[1.5px] border-cardBorder p-4">
+      <h3 id="lp-not-now" className="m-0 font-fraunces text-[20px] font-medium !text-deepBrown">
+        {n.title}
+      </h3>
+      <p className="m-0 text-[15px] text-midBrown">{n.body}</p>
+      <a href={n.href} className="self-start text-[15px] text-deepBrown underline underline-offset-[3px]">
+        {n.cta} →
+      </a>
+    </aside>
+  );
+}

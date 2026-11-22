@@ -55,6 +55,25 @@ export const OFFER = {
     "You need support through a crisis. Gabs will point you to the right help instead.",
     "You want a one-off reading. The Lab Draw or a single session suits that better.",
   ],
+  /** The method in three questions (mockup "Why · Where · How"). */
+  method: {
+    eyebrow: "The Astro Psyche Lab method",
+    title: "Like any good investigation, it comes down to three questions",
+    intro:
+      "\"I know exactly what I need to do. I just don't do it.\" The reason is rarely effort. It's a story about yourself that isn't true, and you still believe it, often the one you're sure you've already worked through.",
+    steps: [
+      { word: "Why", lens: "Psychology", body: "Why you still believe it: what the story protects you from, and what it costs you now." },
+      { word: "Where", lens: "Your chart", body: "Where and when it started. The chart is the map of where and when the pattern took hold." },
+      { word: "How", lens: "One to one", body: "How you move forward. Knowing isn't enough, so the sessions are about changing it before it runs 2027 for you." },
+    ],
+  },
+  /** For people the price doesn't suit right now: the free Lab, not a dead end. */
+  notRightNow: {
+    title: "Not the right time?",
+    body: "Start with the free Lab Draw: pick a card and see your chart. You'll hear first when the next group opens.",
+    cta: "Open the free Lab",
+    href: "/lab",
+  },
   howItWorks: [
     { title: "Apply", body: "Your email and three short questions. About two minutes." },
     { title: "15-minute call", body: "A short video call with Gabs to see whether the Q1 Lab fits you." },

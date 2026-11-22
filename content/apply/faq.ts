@@ -1,6 +1,6 @@
 // DRAFT — Gabs to rewrite in her voice
 
-export type FaqItem = { id: string; q: string; a: string };
+export type FaqItem = { id: string; q: string; a: string; link?: { label: string; href: string } };
 
 export const FAQ: FaqItem[] = [
   {
@@ -8,6 +8,11 @@ export const FAQ: FaqItem[] = [
     id: "what-kind-of-work",
     q: "Is this therapy?",
     a: "No. It's reflective coaching that uses astrology as a lens. Everyone is screened on the first call, and if something needs clinical support, Gabs will say so and suggest where to find it.",
+  },
+  {
+    id: "believe",
+    q: "Do I need to believe in astrology?",
+    a: "No. The chart is used as a map of where and when a pattern started. The work itself is psychological.",
   },
   {
     id: "birth-time",
@@ -29,5 +34,11 @@ export const FAQ: FaqItem[] = [
     id: "not-for-me",
     q: "What if it isn't for me?",
     a: "Then we say so on the call, and you leave with a suggestion for what might suit you better. Applying doesn't commit you to anything.",
+  },
+  {
+    id: "not-right-now",
+    q: "What if the price isn't right for me now?",
+    a: "Start with the free Lab Draw instead. You'll see your card and chart, and hear first when the next group opens.",
+    link: { label: "Open the free Lab", href: "/lab" },
   },
 ];

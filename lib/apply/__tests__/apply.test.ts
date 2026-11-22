@@ -7,6 +7,7 @@ import { APPLICATION_UI } from "@/content/apply/application";
 
 const LEAD = "3f2b8a1c-1d2e-4f5a-9b6c-7d8e9f0a1b2c";
 const goodAnswers = {
+  which_sounds_like_you: "same_wall",
   want_by_april: "Less second-guessing.",
   keeps_repeating: "I say yes to everything, then resent it.",
   birth_date: "1988-03-14",
@@ -67,6 +68,8 @@ describe("validateApplication", () => {
     expect(v).toEqual({ ok: false, field: "want_by_april", message: APPLICATION_UI.errors.required });
     const p = validateApplication({ ...base, answers: { ...goodAnswers, birth_place: "" } });
     expect(p).toEqual({ ok: false, field: "birth_place", message: APPLICATION_UI.errors.required });
+    const tap = validateApplication({ ...base, answers: { ...goodAnswers, which_sounds_like_you: "maybe" } });
+    expect(tap).toEqual({ ok: false, field: "which_sounds_like_you", message: APPLICATION_UI.errors.choice });
     const long = validateApplication({ ...base, answers: { ...goodAnswers, keeps_repeating: "x".repeat(1001) } });
     expect(long.ok === false && long.message).toBe("Shorten this answer to 1000 characters or fewer.");
   });

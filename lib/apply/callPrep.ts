@@ -4,6 +4,11 @@
 // saveApplication writes when lp_variants_v1.sql hasn't been run.
 import { CONCEPTS, resolveConcept, type ConceptKey } from "@/content/apply/concepts";
 import { OFFER, isMarket, type Market } from "@/content/apply/offer";
+import { QUESTIONS } from "@/content/apply/application";
+
+const WHICH = QUESTIONS.find((q) => q.id === "which_sounds_like_you");
+const whichLabel = (v: string | null) =>
+  v && WHICH?.kind === "choice" ? (WHICH.options.find((o) => o.value === v)?.label ?? v) : v;
 
 export type PrepLead = {
   name: string | null;
@@ -29,6 +34,8 @@ export type CallPrep = {
   card: string | null;
   sun: string | null;
   moon: string | null;
+  /** The one-tap answer, as the label they chose. */
+  which: string | null;
   april: string | null;
   repeat: string | null;
   birth: { date: string | null; place: string | null; time: string | null };
@@ -87,6 +94,7 @@ export function buildCallPrep(lead: PrepLead, events: PrepEvent[]): CallPrep | n
     card: str(d.lab_card),
     sun: str(d.sun_sign),
     moon: str(d.moon_sign),
+    which: whichLabel(str(app?.which_sounds_like_you)),
     april,
     repeat,
     birth: { date: str(app?.birth_date), place: str(app?.birth_place), time: str(app?.birth_time) },
@@ -104,6 +112,7 @@ export function callPrepText(p: CallPrep): string {
     p.card ? `Drew on the page: ${p.card}${p.sun ? ` · Sun ${p.sun}` : ""}${p.moon ? ` · Moon ${p.moon}` : ""}` : null,
     p.call?.timeZone ? `Their time zone: ${p.call.timeZone}` : null,
     "",
+    p.which ? `Sounds like: ${p.which}` : null,
     `By April they want: ${p.april ?? "—"}`,
     `What keeps repeating: ${p.repeat ?? "—"}`,
     `Born: ${[p.birth.date, p.birth.time ?? "time unknown", p.birth.place].filter(Boolean).join(", ") || "—"}`,
