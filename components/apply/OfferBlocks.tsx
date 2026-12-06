@@ -41,7 +41,7 @@ export function WhoFor() {
   );
 }
 
-export function Inclusions({ market }: { market: Market }) {
+export function Inclusions({ market, note }: { market: Market; /** Extra line under the price. */ note?: string }) {
   const price = OFFER.price[market];
   return (
     <section aria-labelledby="lp-get" className={SECTION}>
@@ -64,6 +64,7 @@ export function Inclusions({ market }: { market: Market }) {
         <span className="text-[15px] text-midBrown">{price.instalments ?? OFFER.priceNote}</span>
       </p>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] text-midBrown">
+        {note && <li>{note}</li>}
         {OFFER.cap && <li>{OFFER.cap}</li>}
         {PRICE_TERMS.refund && <li>{PRICE_TERMS.refund}</li>}
         <li>{PRICE_TERMS.reassurance}</li>

@@ -7,6 +7,8 @@ import { APPLICATION_UI } from "@/content/apply/application";
 
 const LEAD = "3f2b8a1c-1d2e-4f5a-9b6c-7d8e9f0a1b2c";
 const goodAnswers = {
+  fit: "same_wall",
+  budget: "yes",
   want_by_april: "Less second-guessing.",
   keeps_repeating: "I say yes to everything, then resent it.",
   birth_date: "1988-03-14",
@@ -131,5 +133,22 @@ describe("request context", () => {
   it("every event carries the experiment fields", () => {
     const d = lpDetail({ lp_variant: "a", concept: "default", market: "uk", qa: true, utm: { utm_source: "meta", utm_medium: null, utm_campaign: null, utm_content: null, utm_term: null } });
     expect(d).toMatchObject({ lp_variant: "a", experiment_id: "lp_r1", concept: "default", market: "uk", qa: true, utm_source: "meta" });
+  });
+});
+
+describe("validateApplication: one-tap and price answers", () => {
+  const base = { leadId: "0b6a7a52-2f42-4d5c-9a51-1d2a3b4c5d6e", email: "a@example.com" };
+  const answers = {
+    fit: "past_wall",
+    budget: "yes",
+    want_by_april: "x",
+    keeps_repeating: "y",
+    birth_date: "1990-06-01",
+    birth_place: "Austin",
+  };
+  it("accepts a known option and rejects an unknown one", () => {
+    expect(validateApplication({ ...base, answers }).ok).toBe(true);
+    expect(validateApplication({ ...base, answers: { ...answers, fit: "maybe" } })).toMatchObject({ ok: false, field: "fit" });
+    expect(validateApplication({ ...base, answers: { ...answers, budget: "" } })).toMatchObject({ ok: false, field: "budget" });
   });
 });

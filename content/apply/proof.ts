@@ -40,9 +40,11 @@ export const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-// TODO(Lewis + Gabs): confirm exact wording (OQ 5). Background only, never a claim about the offer.
-export const CREDENTIAL =
-  "Gabs is an astrologer and coach. Her background includes training in psychotherapy, which shapes how she reads a chart: as a set of questions, not answers.";
+// Hidden until Lewis and Gabs agree the wording (OQ 5); null hides the line on the page.
+// Last draft: "Gabs is an astrologer and coach. Her background includes training in
+// psychotherapy, which shapes how she reads a chart: as a set of questions, not answers."
+// Background only, never a claim about the offer.
+export const CREDENTIAL = null as string | null;
 
 export const ABOUT = {
   title: "About Gabs",
@@ -57,7 +59,7 @@ export const ABOUT = {
  * - termsHref: the Q1 Lab terms page, once it exists.
  */
 export const PRICE_TERMS = {
-  reassurance: "Applying is free and doesn't commit you to anything.",
+  reassurance: "The call is free and doesn't commit you to anything.",
   refund: null as string | null,
   termsHref: null as string | null,
   termsLabel: "Q1 Lab terms",

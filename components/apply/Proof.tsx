@@ -44,7 +44,7 @@ export function About() {
         />
         <div className="flex flex-col gap-3">
           <p className="m-0 max-w-[62ch]">{ABOUT.body}</p>
-          <p className="m-0 max-w-[62ch] text-[15px] text-midBrown">{CREDENTIAL}</p>
+          {CREDENTIAL && <p className="m-0 max-w-[62ch] text-[15px] text-midBrown">{CREDENTIAL}</p>}
         </div>
       </div>
     </section>

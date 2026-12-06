@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       leadId,
       type: "lp_application_submitted",
       ctx,
-      extra: { has_birth_time: Boolean(answers.birth_time) },
+      extra: { has_birth_time: Boolean(answers.birth_time), fit: answers.fit ?? null, budget: answers.budget ?? null },
     }),
     moveToComplete(email, { name: null }),
   ]);

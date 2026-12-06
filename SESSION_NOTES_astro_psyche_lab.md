@@ -1298,3 +1298,28 @@ Branch `claude/readiness-site` (off main; separate from the apply-page PR #21).
 **Lessons learned**
 - Several landing versions lived on different branches and in an artifact, each internally consistent. Comparing their offer facts side by side (price, call length, credential) surfaced the conflicts faster than reviewing their layouts.
 - Unmerged experiment branches carry reusable plumbing. Check open PRs before planning a new route.
+
+### /apply variant A rebuilt on the video mockup, US offer (2026-12-06)
+
+**Branch:** `claude/kind-cray-s3vhdt`, with `feat/apply-lp` (PR #21) merged in. Lewis: the US offer is real ($549, Q1 Lab, 15-min call). Credential wording is not final, so the page goes without it.
+
+**Files touched**
+- New: `content/apply/landing.ts` (mockup copy, DRAFT), `components/apply/{LandingHero,Video,LandingSections,StickyCta}.tsx`.
+- Changed: `components/apply/VariantA.tsx` (mockup order; the Lab demo is gone from A, `LabDemo.tsx` left in place but unused), `components/apply/ApplicationForm.tsx`, `components/apply/{OfferBlocks,Proof,LpContext}.tsx`, `content/apply/{concepts,application,proof,faq,offer,ui}.ts`, `app/api/apply/route.ts` (submitted event also carries `fit`, `budget`), tests in `content/apply/__tests__`, `lib/apply/__tests__`, `app/api/apply/route.test.ts`.
+- No SQL, no Supabase, no env changes. Variant B unchanged apart from the shared form.
+
+**Behaviour**
+- Form order: one-tap "Which sounds more like you?" → email + consent (partial lead saved) → by April → what repeats → "$549… within reach?" (Yes / Not right now) → birth date and place → inline Cal. "Not right now" ends the form, logs `lp_not_now` and links to `/lab?src=ad`. New events: `lp_fit_answered`, `lp_not_now`, `lp_video_played`, `lp_video_completed`.
+- `CREDENTIAL` is `null` (draft kept in a comment); About hides the line. The only "therapy" text on the page is the FAQ question "Is this therapy?" (answer: No).
+- Video: hidden on the live page until `VIDEO.src` is set in `content/apply/landing.ts`; QA mode (`?v=a`) shows a labelled placeholder.
+- Default hero = the mockup headline; `?c=c1…c5` heroes unchanged.
+
+**Reversed an earlier decision:** v3 removed the budget question; the mockup brings it back as a price check with a downsell. Watch `lp_not_now` vs bookings.
+
+**Verified:** vitest 398 (397 pass, 1 skipped), `tsc` clean, `npm run lint` no errors. Playwright with placeholder Supabase env and stubbed `/api/apply*`, `/api/analytics`: 390 px happy path to the calendar, not-now path, empty-answer error, sticky button, desktop 1280 px, no video placeholder for live visitors. `npm run build` not run (Google Fonts can't download in the sandbox). Cal calendar not seen (cal.com blocked).
+
+**Open:** credential wording (OQ 5); the video file and captions; H1–H4 hero re-key; `NEXT_PUBLIC_APPLY_CAL_LINK`; run `supabase/sql/lp_variants_v1.sql` by hand (not prod by Claude).
+
+**Lessons learned**
+- A choice step that advances on tap needs the tapped value passed straight into validation; the state update hasn't landed yet when the check runs.
+- Placeholder Supabase env plus route stubs in Playwright is enough to walk the whole /apply flow without touching production.

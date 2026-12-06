@@ -19,6 +19,10 @@ export type LpEvent =
   | "lp_application_started"
   | "lp_application_submitted"
   | "lp_booking_clicked"
+  | "lp_fit_answered"
+  | "lp_not_now"
+  | "lp_video_played"
+  | "lp_video_completed"
   | "lp_call_booked";
 
 /** Funnel milestones are `conversion`; the rest are `interaction`. */

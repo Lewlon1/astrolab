@@ -1,41 +1,39 @@
 "use client";
 
-// Variant A — Apply: long-form page, with the Lab method as an optional hands-on demo
-// mid-page (in place of a static "How it works"), the price with proof straight after
-// it, then the application and the inline calendar.
-// One email state is shared by the demo and the application, so it's never asked twice.
-import { useState } from "react";
+// Variant A — the "Why · Where · How" mockup layout (docs/prototypes/why-where-how-landing.html):
+// hero with the video → booking quiz above the fold → what happens on the call → who it's
+// for → the problem → the method → what the Q1 Lab includes and costs → no pressure →
+// clients → about Gabs → FAQ → closing call to action. Sticky button on phones.
+// The page's one job is booking the free call; Gabs sells the Q1 Lab on the call.
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
-import { OFFER, type Market } from "@/content/apply/offer";
-import { CTA, SECTIONS } from "@/content/apply/ui";
-import { DEMO_UI } from "@/content/apply/demo";
-import Hero from "./Hero";
-import { Inclusions, WhoFor } from "./OfferBlocks";
+import type { Market } from "@/content/apply/offer";
+import { PAY_AFTER_CALL } from "@/content/apply/landing";
+import LandingHero from "./LandingHero";
+import ApplicationForm from "./ApplicationForm";
+import { Avatars, CallSteps, FinalCta, Method, NoPressure, Problem } from "./LandingSections";
+import { Inclusions } from "./OfferBlocks";
 import { About, Testimonials } from "./Proof";
 import Faq from "./Faq";
-import ApplicationForm from "./ApplicationForm";
-import LabDemo from "./LabDemo";
-import type { Captured } from "./EmailCapture";
+import StickyCta from "./StickyCta";
 
 export default function VariantA({ hero, market }: { hero: HeroCopy; market: Market }) {
-  const price = OFFER.price[market];
-  const [captured, setCaptured] = useState<Captured | null>(null);
   return (
-    <div className="flex flex-col gap-12">
-      <Hero
-        hero={hero}
-        eyebrow={OFFER.name}
-        price={{ label: SECTIONS.priceLabel, full: price.full, instalments: price.instalments ?? OFFER.priceNote }}
-        cta={{ label: CTA.apply, href: "#apply" }}
-        secondary={{ label: `${DEMO_UI.heroLink} ↓`, href: "#demo" }}
-      />
-      <WhoFor />
-      <LabDemo captured={captured} onCaptured={setCaptured} />
-      <Inclusions market={market} />
+    <div className="flex flex-col gap-12 pb-20 sm:pb-0">
+      <div className="flex flex-col gap-6">
+        <LandingHero hero={hero} market={market} />
+        <ApplicationForm look="card" />
+      </div>
+      <CallSteps />
+      <Avatars />
+      <Problem />
+      <Method />
+      <Inclusions market={market} note={PAY_AFTER_CALL} />
+      <NoPressure />
       <Testimonials />
       <About />
       <Faq />
-      <ApplicationForm captured={captured} onCaptured={setCaptured} />
+      <FinalCta />
+      <StickyCta />
     </div>
   );
 }

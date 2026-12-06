@@ -54,7 +54,7 @@ export const OFFER = {
     "You want a one-off reading. The Lab Draw or a single session suits that better.",
   ],
   howItWorks: [
-    { title: "Apply", body: "Your email and three short questions. About two minutes." },
+    { title: "Book", body: "Your email and a few short questions, then pick a time. About two minutes." },
     { title: "15-minute call", body: "A short video call with Gabs to see whether the Q1 Lab fits you." },
     { title: "Start", body: "If it fits on both sides, you pay and get your welcome note. Sessions start the week of 11 January." },
   ],

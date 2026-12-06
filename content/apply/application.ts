@@ -15,6 +15,30 @@ export type Question =
 /** One screen of the form. A step with one field uses the field's label as its heading. */
 export type Step = { id: string; title?: string; hint?: string; fields: Question[] };
 
+/**
+ * The first screen, before the email: one tap, so starting costs nothing.
+ * Kept out of STEPS because it comes before the email; still validated with QUESTIONS.
+ */
+export const FIT_STEP: Step = {
+  id: "fit",
+  fields: [
+    {
+      id: "fit",
+      kind: "choice",
+      label: "Which sounds more like you?",
+      required: true,
+      options: [
+        { value: "same_wall", label: "I've done the work and I keep hitting the same wall" },
+        { value: "past_wall", label: "I got past the wall, and the satisfaction never arrived" },
+        { value: "both", label: "A bit of both" },
+      ],
+    },
+  ],
+};
+
+/** The value on the price question that ends the form and offers the free Lab instead. */
+export const NOT_NOW = "not_now";
+
 export const STEPS: Step[] = [
   {
     id: "april",
@@ -43,6 +67,23 @@ export const STEPS: Step[] = [
     ],
   },
   {
+    id: "budget",
+    fields: [
+      {
+        id: "budget",
+        kind: "choice",
+        // {price} is filled from offer.ts for the market.
+        label: "The Q1 Lab is {price} for four sessions, January to March. Is that within reach right now?",
+        hint: "You only pay if you both agree on the call that it fits.",
+        required: true,
+        options: [
+          { value: "yes", label: "Yes" },
+          { value: "not_now", label: "Not right now" },
+        ],
+      },
+    ],
+  },
+  {
     id: "birth",
     title: "Your birth date and place",
     hint: "Gabs looks at your chart before the call. Leave the time blank if you don't know it.",
@@ -55,10 +96,10 @@ export const STEPS: Step[] = [
 ];
 
 /** Every field, in order. */
-export const QUESTIONS: Question[] = STEPS.flatMap((s) => s.fields);
+export const QUESTIONS: Question[] = [FIT_STEP, ...STEPS].flatMap((s) => s.fields);
 
 export const APPLICATION_UI = {
-  title: "Apply for a place",
+  title: "Book your free call",
   stepLabel: "Step {n} of {total}",
   emailLabel: "Email",
   emailPlaceholder: "you@example.com",
@@ -69,11 +110,11 @@ export const APPLICATION_UI = {
   },
   continue: "Continue",
   back: "Back",
-  submit: "Send application",
+  submit: "Pick a time",
   submitting: "Sending…",
   saving: "Saving…",
-  doneTitle: "Thank you. Your application is in.",
-  doneBody: "Now pick a time for your 15-minute call with Gabs.",
+  doneTitle: "Thank you. Now pick a time.",
+  doneBody: "Choose a time for your free 15-minute call with Gabs.",
   calendarLabel: "Booking calendar for the 15-minute call",
   bookFallback: "Calendar not loading? Open the booking page",
   errors: {

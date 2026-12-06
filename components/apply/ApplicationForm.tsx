@@ -1,24 +1,28 @@
 "use client";
 
-// Multi-step application. Step 1 = email + consent (saved as a partial lead straight
-// away); then the steps in content/apply/application.ts; then the 15-minute Cal
+// Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
+// Step 2 = email + consent (saved as a partial lead straight away, so a drop-out later
+// is still a lead). Then the steps in content/apply/application.ts; "Not right now" on
+// the price question ends the form and offers the free Lab. Then the 15-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
-// If the email was already given on the page (B's gate, A's demo), step 1 is skipped so it isn't asked twice.
+// If the email was already given on the page (B's gate), the email step is skipped so it isn't asked twice.
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CAL_BRAND } from "@/lib/booking";
 import { flush } from "@/lib/analytics/track";
 import { trackSchedule } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
-import { APPLICATION_UI, STEPS, type Question, type Step } from "@/content/apply/application";
-import { BTN_LIGHT, ERROR_LIGHT, INPUT_LIGHT, cx } from "@/components/lab/classes";
+import { APPLICATION_UI, FIT_STEP, NOT_NOW, STEPS, type Question, type Step } from "@/content/apply/application";
+import { NOT_NOW as NOT_NOW_UI, QUIZ } from "@/content/apply/landing";
+import { OFFER } from "@/content/apply/offer";
+import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/components/lab/classes";
 import EmailCapture, { postJson, type Captured } from "./EmailCapture";
 import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
 
 type CalBooking = { link: string; params: Record<string, string>; url: string };
 
-const TOTAL = STEPS.length + 1; // email step + question steps
+const TOTAL = STEPS.length + 2; // one-tap step + email step + question steps
 
 function ProgressBar({ step }: { step: number }) {
   const pct = Math.round((step / TOTAL) * 100);
@@ -51,8 +55,11 @@ function QuestionField({
   error,
   small = false,
   autoFocus = false,
+  label,
 }: {
   q: Question;
+  /** Label with placeholders filled in (e.g. the price). Defaults to q.label. */
+  label?: string;
   value: string;
   onChange: (v: string) => void;
   error: string | null;
@@ -69,21 +76,27 @@ function QuestionField({
   ) : null;
 
   if (q.kind === "choice") {
+    // One tap answers and moves on (onChange is told the value; the caller advances).
     return (
       <fieldset className="m-0 flex flex-col gap-3 border-0 p-0" aria-describedby={describedBy}>
-        <legend className={cx("mb-3", small ? SMALL_LABEL : BIG_LABEL)}>{q.label}</legend>
+        <legend className={cx("mb-3", small ? SMALL_LABEL : BIG_LABEL)}>{label ?? q.label}</legend>
         {hint}
         {q.options.map((o) => (
-          <label
+          <button
             key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
             className={cx(
-              "flex cursor-pointer items-center gap-3 rounded-[12px] border-[1.5px] px-4 py-3 text-[16px]",
-              value === o.value ? "border-deepBrown bg-cream2" : "border-cardBorder bg-sagePale",
+              "w-full cursor-pointer rounded-[12px] border-[1.5px] px-4 py-3 text-left font-spectral text-[16px] text-deepBrown",
+              "hover:border-coral2",
+              FOCUS,
+              "focus-visible:outline-coral2",
+              value === o.value ? "border-coral2 bg-coralPale" : "border-cardBorder bg-sagePale",
             )}
           >
-            <input type="radio" name={q.id} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="h-4 w-4 accent-[#C26B4A]" />
             {o.label}
-          </label>
+          </button>
         ))}
       </fieldset>
     );
@@ -112,7 +125,7 @@ function QuestionField({
   return (
     <div className={cx("flex flex-col", small ? "gap-2" : "gap-3")}>
       <label htmlFor={id} className={small ? SMALL_LABEL : BIG_LABEL}>
-        {q.label}
+        {label ?? q.label}
       </label>
       {hint}
       {input}
@@ -121,20 +134,24 @@ function QuestionField({
 }
 
 type Props = {
-  /** Email already captured elsewhere on the page (B's gate, A's demo): step 1 is skipped. */
+  /** Email already captured elsewhere on the page (B's gate): the email step is skipped. */
   captured?: Captured | null;
   /** Count the application as started as soon as it shows with the email done (variant B). */
   autoStart?: boolean;
-  /** Step 1 completed here: lets the page share the email with the demo. */
+  /** Email step completed here: lets the page share the email. */
   onCaptured?: (c: Captured) => void;
+  /** "card": the boxed quiz under the hero video, with its own eyebrow and intro (variant A). */
+  look?: "section" | "card";
 };
 
-export default function ApplicationForm({ captured: initial = null, autoStart = false, onCaptured }: Props) {
+export default function ApplicationForm({ captured: initial = null, autoStart = false, onCaptured, look = "section" }: Props) {
   const { variant, concept, market, utm, lpTrack } = useLp();
   const { marketingAllowed } = useConsent();
   const [captured, setCaptured] = useState<Captured | null>(initial);
+  const [fitDone, setFitDone] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [notNow, setNotNow] = useState(false);
   /** The field the error belongs to, and what to fix. */
   const [error, setError] = useState<{ field: string | null; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -173,25 +190,14 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     return () => api?.("off", { action: "bookingSuccessful", callback: onBooked });
   }, [cal, lpTrack, marketingAllowed]);
 
+  const price = OFFER.price[market].full;
+  const labelFor = (q: Question) => q.label.replace("{price}", price);
   const current: Step = STEPS[stepIndex];
-  const step = captured ? stepIndex + 2 : 1;
+  const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 3;
   const last = stepIndex === STEPS.length - 1;
+  const keepInView = () => requestAnimationFrame(() => qRef.current?.scrollIntoView({ block: "nearest" }));
 
-  const next = async (e: FormEvent) => {
-    e.preventDefault();
-    const missing = current.fields.find((f) => f.required && !(answers[f.id] ?? "").trim());
-    if (missing) {
-      return setError({
-        field: missing.id,
-        message: missing.kind === "choice" ? APPLICATION_UI.errors.choice : APPLICATION_UI.errors.required,
-      });
-    }
-    setError(null);
-    if (!last) {
-      setStepIndex(stepIndex + 1);
-      requestAnimationFrame(() => qRef.current?.scrollIntoView({ block: "nearest" }));
-      return;
-    }
+  const submit = async () => {
     if (!captured) return;
     setBusy(true);
     const r = await postJson<{ ok: true; cal: CalBooking }>("/api/apply", {
@@ -205,7 +211,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     });
     setBusy(false);
     if (!r.ok) {
-      const idx = STEPS.findIndex((s) => s.fields.some((f) => f.id === r.error.field));
+      const idx = STEPS.findIndex((st) => st.fields.some((f) => f.id === r.error.field));
       if (idx >= 0) setStepIndex(idx);
       return setError({ field: idx >= 0 ? (r.error.field ?? null) : null, message: r.error.message });
     }
@@ -215,11 +221,66 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     requestAnimationFrame(() => doneRef.current?.focus());
   };
 
+  /** Moves past the current step once its required fields are filled. `extra` holds a tap not yet in state. */
+  const advance = (extra: Record<string, string> = {}) => {
+    const all = { ...answers, ...extra };
+    const missing = current.fields.find((f) => f.required && !(all[f.id] ?? "").trim());
+    if (missing) {
+      return setError({
+        field: missing.id,
+        message: missing.kind === "choice" ? APPLICATION_UI.errors.choice : APPLICATION_UI.errors.required,
+      });
+    }
+    setError(null);
+    if (all.budget === NOT_NOW && current.fields.some((f) => f.id === "budget")) {
+      lpTrack("lp_not_now");
+      flush();
+      setNotNow(true);
+      return keepInView();
+    }
+    if (!last) {
+      setStepIndex(stepIndex + 1);
+      return keepInView();
+    }
+    void submit();
+  };
+
+  const choose = (id: string, v: string) => {
+    markStarted();
+    setAnswers((a) => ({ ...a, [id]: v }));
+    if (id === FIT_STEP.fields[0].id) {
+      lpTrack("lp_fit_answered", { fit: v });
+      setFitDone(true);
+      return keepInView();
+    }
+    advance({ [id]: v });
+  };
+
+  const isCard = look === "card";
+  const choiceOnly = current.fields.length === 1 && current.fields[0].kind === "choice";
+
   return (
-    <section id="apply" aria-labelledby="lp-apply" className={cx(SECTION, "scroll-mt-6")}>
-      <h2 id="lp-apply" className={H2}>
-        {APPLICATION_UI.title}
-      </h2>
+    <section
+      id="apply"
+      aria-labelledby="lp-apply"
+      className={cx(
+        "scroll-mt-6",
+        isCard ? "flex flex-col gap-5 rounded-[16px] border-[1.5px] border-coral2 bg-cream2 p-5 sm:p-6" : SECTION,
+      )}
+    >
+      {isCard ? (
+        <div className="flex flex-col gap-1">
+          <p className={cx(EYEBROW, "text-coral2")}>{QUIZ.eyebrow}</p>
+          <h2 id="lp-apply" className="m-0 font-fraunces text-[clamp(24px,5vw,30px)] font-medium leading-[1.15] !text-deepBrown">
+            {QUIZ.title}
+          </h2>
+          <p className="m-0 text-[15px] text-midBrown">{QUIZ.intro}</p>
+        </div>
+      ) : (
+        <h2 id="lp-apply" className={H2}>
+          {APPLICATION_UI.title}
+        </h2>
+      )}
 
       {cal ? (
         <div className="flex flex-col gap-4">
@@ -252,21 +313,64 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
             {APPLICATION_UI.bookFallback}
           </a>
         </div>
+      ) : notNow ? (
+        <div ref={qRef} className="flex scroll-mt-6 flex-col gap-4">
+          <h3 className="m-0 font-fraunces text-[22px] font-medium leading-[1.25] text-deepBrown">{NOT_NOW_UI.title}</h3>
+          <p className="m-0 max-w-[62ch] text-midBrown">{NOT_NOW_UI.body}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href={NOT_NOW_UI.href} className={cx(BTN_LIGHT, "no-underline")} onClick={() => lpTrack("lp_cta_clicked", { placement: "not_now_lab" })}>
+              {NOT_NOW_UI.cta}
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setNotNow(false);
+                setAnswers((a) => {
+                  const rest = { ...a };
+                  delete rest.budget;
+                  return rest;
+                });
+              }}
+              className="border-0 bg-transparent p-0 text-[14px] text-midBrown underline underline-offset-[3px]"
+            >
+              {NOT_NOW_UI.back}
+            </button>
+          </div>
+        </div>
       ) : (
         <div ref={qRef} className="flex scroll-mt-6 flex-col gap-5">
           <ProgressBar step={step} />
-          {!captured ? (
-            <EmailCapture
-              placement="application"
-              submitLabel={APPLICATION_UI.continue}
-              onStart={markStarted}
-              onCaptured={(c) => {
-                setCaptured(c);
-                onCaptured?.(c);
-              }}
-            />
+          {!fitDone ? (
+            <QuestionField q={FIT_STEP.fields[0]} value={answers.fit ?? ""} onChange={(v) => choose("fit", v)} error={null} />
+          ) : !captured ? (
+            <>
+              <EmailCapture
+                placement="application"
+                submitLabel={APPLICATION_UI.continue}
+                onStart={markStarted}
+                onCaptured={(c) => {
+                  setCaptured(c);
+                  onCaptured?.(c);
+                  keepInView();
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setFitDone(false)}
+                className="self-start border-0 bg-transparent p-0 text-[14px] text-midBrown underline underline-offset-[3px]"
+              >
+                {APPLICATION_UI.back}
+              </button>
+            </>
           ) : (
-            <form noValidate onSubmit={next} className="flex flex-col gap-5">
+            <form
+              noValidate
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                advance();
+              }}
+              className="flex flex-col gap-5"
+            >
               <fieldset key={current.id} className="m-0 flex flex-col gap-5 border-0 p-0">
                 {current.title && (
                   <legend className="mb-1 p-0">
@@ -278,10 +382,12 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
                   <QuestionField
                     key={f.id}
                     q={f}
+                    label={labelFor(f)}
                     small={current.fields.length > 1}
-                    autoFocus={i === 0}
+                    autoFocus={i === 0 && f.kind !== "choice"}
                     value={answers[f.id] ?? ""}
                     onChange={(v) => {
+                      if (f.kind === "choice") return choose(f.id, v);
                       markStarted();
                       setAnswers((a) => ({ ...a, [f.id]: v }));
                     }}
@@ -295,9 +401,12 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-4">
-                <button type="submit" disabled={busy} className={BTN_LIGHT}>
-                  {busy ? APPLICATION_UI.submitting : last ? APPLICATION_UI.submit : APPLICATION_UI.continue}
-                </button>
+                {!choiceOnly && (
+                  <button type="submit" disabled={busy} className={BTN_LIGHT}>
+                    {busy ? APPLICATION_UI.submitting : last ? APPLICATION_UI.submit : APPLICATION_UI.continue}
+                  </button>
+                )}
+                {busy && choiceOnly && <span className="text-[14px] text-midBrown">{APPLICATION_UI.submitting}</span>}
                 {stepIndex > 0 && (
                   <button
                     type="button"

@@ -85,8 +85,8 @@ describe("/api/apply", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  const answers = { want_by_april: SECRET_TEXT, keeps_repeating: SECRET_TEXT, birth_date: "1990-06-01", birth_place: "Austin", birth_time: "" };
-  const saved = { want_by_april: SECRET_TEXT, keeps_repeating: SECRET_TEXT, birth_date: "1990-06-01", birth_place: "Austin" };
+  const answers = { fit: "both", budget: "yes", want_by_april: SECRET_TEXT, keeps_repeating: SECRET_TEXT, birth_date: "1990-06-01", birth_place: "Austin", birth_time: "" };
+  const saved = { fit: "both", budget: "yes", want_by_april: SECRET_TEXT, keeps_repeating: SECRET_TEXT, birth_date: "1990-06-01", birth_place: "Austin" };
 
   it("saves answers, logs the event without free text, and returns Cal metadata", async () => {
     const res = await apply(post("http://x/api/apply", { leadId: LEAD, email: SECRET_EMAIL, answers, market: "us", concept: "c1", utm: { utm_campaign: "lp_r1" } }));

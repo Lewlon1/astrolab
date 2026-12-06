@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONCEPTS, CONCEPT_KEYS, resolveConcept } from "../concepts";
 import { FAQ } from "../faq";
-import { QUESTIONS, STEPS } from "../application";
+import { FIT_STEP, NOT_NOW, QUESTIONS, STEPS } from "../application";
 import { CREDENTIAL } from "../proof";
 import { OFFER } from "../offer";
 
@@ -28,7 +28,7 @@ const BANNED = [
 
 // The only places a banned word may appear: the FAQ question people search for,
 // and Gabs's credential line (background, not a claim about the offer).
-const ALLOWED_LINES = [FAQ.find((f) => f.id === "what-kind-of-work")!.q, CREDENTIAL];
+const ALLOWED_LINES = [FAQ.find((f) => f.id === "what-kind-of-work")!.q, CREDENTIAL].filter((l): l is string => Boolean(l));
 
 /** Removes allowed strings, then the file's comments, so only shipped copy is checked. */
 function shippedText(src: string): string {
@@ -51,8 +51,10 @@ describe("content/apply", () => {
     for (const re of BANNED) expect(text, `${file} matches ${re}`).not.toMatch(re);
   });
 
-  it("the credential line is background wording, and is the only psychotherapy mention", () => {
-    expect(CREDENTIAL).toMatch(/background/i);
+  it("the credential line stays hidden until its wording is agreed (OQ 5)", () => {
+    // When it is set again it must read as background, not a claim about the offer.
+    if (CREDENTIAL !== null) expect(CREDENTIAL).toMatch(/background/i);
+    else expect(CREDENTIAL).toBeNull();
   });
 
   it("no hero asks about a personal attribute", () => {
@@ -74,14 +76,27 @@ describe("content/apply", () => {
     expect(ids).toEqual(expect.arrayContaining(["what-kind-of-work", "birth-time", "the-call", "not-for-me"]));
   });
 
-  it("application is v3's three steps: by April, what repeats, birth date and place", () => {
-    expect(STEPS.map((st) => st.id)).toEqual(["april", "repeats", "birth"]);
+  it("the form starts with a one-tap question, before the email", () => {
+    expect(FIT_STEP.fields).toHaveLength(1);
+    expect(FIT_STEP.fields[0]).toMatchObject({ id: "fit", kind: "choice", required: true });
+    expect(QUESTIONS[0].id).toBe("fit");
+  });
+
+  it("the price question can end the form with 'not right now', and its label carries the price", () => {
+    const budget = QUESTIONS.find((q) => q.id === "budget");
+    expect(budget).toMatchObject({ kind: "choice", required: true });
+    if (budget?.kind !== "choice") throw new Error("budget must be a choice");
+    expect(budget.options.map((o) => o.value)).toContain(NOT_NOW);
+    expect(budget.label).toContain("{price}");
+  });
+
+  it("application steps: by April, what repeats, price, birth date and place", () => {
+    expect(STEPS.map((st) => st.id)).toEqual(["april", "repeats", "budget", "birth"]);
     expect(QUESTIONS.find((q) => q.id === "want_by_april")?.kind).toBe("textarea");
     expect(QUESTIONS.find((q) => q.id === "keeps_repeating")?.kind).toBe("textarea");
     expect(QUESTIONS.find((q) => q.id === "birth_date")).toMatchObject({ kind: "date", required: true });
     expect(QUESTIONS.find((q) => q.id === "birth_place")).toMatchObject({ required: true });
     expect(QUESTIONS.find((q) => q.id === "birth_time")).toMatchObject({ kind: "time", required: false });
-    expect(QUESTIONS.some((q) => q.kind === "choice")).toBe(false);
     expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(QUESTIONS.length);
   });
 

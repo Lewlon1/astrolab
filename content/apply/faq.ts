@@ -4,6 +4,11 @@ export type FaqItem = { id: string; q: string; a: string };
 
 export const FAQ: FaqItem[] = [
   {
+    id: "believe-astrology",
+    q: "Do I need to believe in astrology?",
+    a: "No. The chart is used as a map of where a pattern shows up and when it tends to come up. The work itself is about what you notice and what you change.",
+  },
+  {
     // The question must name the word people search for. The answer must not describe the offer with it.
     id: "what-kind-of-work",
     q: "Is this therapy?",
@@ -28,6 +33,6 @@ export const FAQ: FaqItem[] = [
   {
     id: "not-for-me",
     q: "What if it isn't for me?",
-    a: "Then we say so on the call, and you leave with a suggestion for what might suit you better. Applying doesn't commit you to anything.",
+    a: "Then we say so on the call, and you leave with a suggestion for what might suit you better. Booking the call doesn't commit you to anything.",
   },
 ];

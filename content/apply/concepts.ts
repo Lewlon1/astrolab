@@ -8,6 +8,8 @@
 
 export type Hero = {
   headline: string;
+  /** Optional end of the headline, set in italic accent colour. */
+  emphasis?: string;
   subhead: string;
   /** First proof line, shown under the button. */
   proof: string;
@@ -19,10 +21,12 @@ export type ConceptKey = (typeof CONCEPT_KEYS)[number] | "default";
 const PROOF = "Led by Gabs, founder of The Astro Psyche Lab. Ten places in the January cohort.";
 
 export const CONCEPTS: Record<ConceptKey, Hero> = {
+  // Default = the mockup headline, the shared body line of the filmed ads.
   default: {
-    headline: "Ninety days with your own chart",
+    headline: "It isn't discipline. It's a story about yourself that isn't true,",
+    emphasis: "and you still believe it.",
     subhead:
-      "Four private sessions with Gabs, January to March. Your chart is read through psychology, so you can test one pattern you want to change.",
+      "Ninety days with Gabs to find out why you still believe it, where it shows up in your chart, and how you change it, so it doesn't run 2027 for you.",
     proof: PROOF,
   },
   // C1 · The Hypothesis
