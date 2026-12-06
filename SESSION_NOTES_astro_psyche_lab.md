@@ -1066,3 +1066,31 @@ No GPL or AGPL. No Swiss Ephemeris, `pyswisseph` or `kerykeion`. Geocoding is No
 - Don't `dispose()` an autosaver in a React effect cleanup: strict mode runs cleanup then re-runs the effect on the same instance. Flush in cleanup, dispose only on an explicit discard (e.g. after delete).
 - Avoid `router.refresh()` after every autosave on the note page: it re-runs the server component and re-signs the photo URLs, so the images reload. Refresh once on unmount instead.
 - Vitest runs in `node` here, with no testing-library. Put hook logic in a framework-free controller (`createAutosaver`) with injectable timers and test that.
+
+---
+
+## Ad landing page: what to carry into the mockup from the other versions (2026-12-06)
+
+**Files touched:** `SESSION_NOTES_astro_psyche_lab.md` only. Review session; no code or SQL changed.
+
+**Compared:** the "Why · Where · How" mockup (`docs/prototypes/why-where-how-landing.html` on `claude/awesome-galileo-99slmb`, artifact "Why Where How Landing") against `/apply/[market]` variants A and B on `feat/apply-lp` (PR #21, still open and unmerged, so the lp_r1 split never produced data).
+
+**Decision:** the mockup is the layout: video at the top, quiz above the fold, the page's one job is booking the free call.
+
+**Worth keeping from /apply**
+- Hero chosen per ad with `?c=`, resolved on the server (`content/apply/concepts.ts`). Re-key it to the filming hooks H1–H4.
+- The email saved at the start of the form (`/api/apply/partial` + MailerLite "Apply — partial"). The mockup asks for email last, so anyone who drops out partway is lost.
+- Inline Cal embed carrying `lead_id`, UTMs and Meta `Schedule` after consent, plus `recordLpBooking` in the Cal webhook. Already built and tested; don't rebuild it in `/start` on `/api/leads`.
+- The three real testimonials, translated and marked (`content/apply/proof.ts`), in place of the mockup's placeholders.
+- A "Not for" line covering crisis support, the flexible-start FAQ, "Applying is free and doesn't commit you".
+- Cap and refund only shown once real (null hides them). Banned-word Vitest over content. A layout without site nav, and `noindex`.
+
+**Drop:** Variant B (Lab draw first). It puts the call behind a reading. The Lab demo in Variant A competes with the video as the "how it works" block.
+
+**Conflicts to settle before building**
+- The offer: mockup €499 / 20-min call / 4 × 1:1 vs /apply £429 · $549 / 15-min call / Q1 Lab with tracker and report. Which market and currency do the ads target?
+- Credentials: the mockup says "Psychotherapist" and "10 years in a therapy room"; /apply holds that back pending OQ 5 and strips "therapist" lines under Hard rule 4. Its FAQ says "Is this therapy? No"; the mockup's answer differs.
+
+**Lessons learned**
+- Several landing versions lived on different branches and in an artifact, each internally consistent. Comparing their offer facts side by side (price, call length, credential) surfaced the conflicts faster than reviewing their layouts.
+- Unmerged experiment branches carry reusable plumbing. Check open PRs before planning a new route.
