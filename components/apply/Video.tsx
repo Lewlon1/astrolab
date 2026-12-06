@@ -7,7 +7,9 @@ import { useRef } from "react";
 import { VIDEO } from "@/content/apply/landing";
 import { useLp } from "./LpContext";
 
-const FRAME = "relative aspect-video w-full overflow-hidden rounded-[14px] bg-deepBrown";
+// Vertical (9:16), filmed like the ads. Height capped at 42% of the screen so the booking quiz
+// starts just below the first phone screen; the video's last beat points down to it.
+const FRAME = "relative mx-auto aspect-[9/16] h-[min(42svh,560px)] max-w-full overflow-hidden rounded-[14px] bg-deepBrown";
 
 export default function Video() {
   const { qa, lpTrack } = useLp();
@@ -28,7 +30,7 @@ export default function Video() {
   }
 
   return (
-    <figure className="m-0 flex flex-col gap-2">
+    <figure className="m-0 flex flex-col items-center gap-2">
       <div className={FRAME}>
         <video
           className="h-full w-full object-cover"

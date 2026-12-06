@@ -1323,3 +1323,16 @@ Branch `claude/readiness-site` (off main; separate from the apply-page PR #21).
 **Lessons learned**
 - A choice step that advances on tap needs the tapped value passed straight into validation; the state update hasn't landed yet when the check runs.
 - Placeholder Supabase env plus route stubs in Playwright is enough to walk the whole /apply flow without touching production.
+
+### Landing page video script for Gabs (2026-12-06)
+
+**Files touched:** `components/apply/Video.tsx` (frame now 9:16, height capped at 42svh), `content/apply/landing.ts` (video length 1:35, caption, placeholder), this file. Script lives in the Claude Doc "Gabs — landing page video script (Q1 Lab)" (https://claude.ai/artifact/345bp7pBBpmLdyLzLiANv7).
+
+- **Decision:** the page video does not reuse the ad's full raw cut (the filming doc's plan). It picks up where the ad stopped: two walls → the story you still believe → Why · Where · How → the Q1 Lab offer and $549 → the free 15-min call → next step, pointing at the form. About 235 words, 1:35.
+- Alternates: one opener per hook (H1–H4), a no-price take of the offer beat, a credential sentence only once agreed.
+- **Measured at 390×844:** with a 9:16 video the quiz starts at about 892 px, just below the first screen (it was 1,044 px at a 60svh cap). A vertical video and the quiz can't both fit on the first screen; the video's last beat points down instead.
+- Conflicts found in the filming doc: Gabriela (ads) vs Gabs (page); B6 "one change a month"; H3 beat C uses "best" (do-not-say list).
+
+**Lessons learned**
+- Check the format the video is filmed in before building its frame: the page had a 16:9 box while every clip is shot 9:16.
+- Measure "above the fold" claims in the browser; my first comment claimed the quiz fit on the first screen and it didn't.

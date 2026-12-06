@@ -27,10 +27,11 @@ export const VIDEO = {
   /** WebVTT captions, same folder as the video. Needed because the video starts muted. */
   captions: null as string | null,
   poster: "/images/gabriela_door.jpg",
-  length: "1:30",
+  length: "1:35",
   label: "Watch first",
-  caption: "Your chart can show you where the pattern started.",
-  placeholder: "Video goes here: the ad's shared body plus about 60 seconds on who it's for and what happens on the call.",
+  caption: "What happens before you book.",
+  // Script: "Gabs — landing page video script (Q1 Lab)" doc, 6 Dec 2026. Vertical 9:16, about 1:35.
+  placeholder: "Video goes here: Gabs, 9:16, about 1:35. Picks up where the ad stopped and ends pointing at the first question.",
 } as const;
 
 export const QUIZ = {
