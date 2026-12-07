@@ -7,7 +7,7 @@ import { APPLICATION_UI } from "@/content/apply/application";
 
 const LEAD = "3f2b8a1c-1d2e-4f5a-9b6c-7d8e9f0a1b2c";
 const goodAnswers = {
-  fit: "same_wall",
+  fit: "results_gap",
   budget: "yes",
   want_by_april: "Less second-guessing.",
   keeps_repeating: "I say yes to everything, then resent it.",
@@ -139,7 +139,7 @@ describe("request context", () => {
 describe("validateApplication: one-tap and price answers", () => {
   const base = { leadId: "0b6a7a52-2f42-4d5c-9a51-1d2a3b4c5d6e", email: "a@example.com" };
   const answers = {
-    fit: "past_wall",
+    fit: "lose_motivation",
     budget: "yes",
     want_by_april: "x",
     keeps_repeating: "y",

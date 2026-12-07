@@ -28,7 +28,9 @@ const BANNED = [
 
 // The only places a banned word may appear: the FAQ question people search for,
 // and Gabs's credential line (background, not a claim about the offer).
-const ALLOWED_LINES = [FAQ.find((f) => f.id === "what-kind-of-work")!.q, CREDENTIAL].filter((l): l is string => Boolean(l));
+// The FAQ answer naming Gabs's training uses the word too (wording given by Lewis, 7 Dec 2026).
+const THERAPY_FAQ = FAQ.find((f) => f.id === "what-kind-of-work")!;
+const ALLOWED_LINES = [THERAPY_FAQ.q, THERAPY_FAQ.a, CREDENTIAL].filter((l): l is string => Boolean(l));
 
 /** Removes allowed strings, then the file's comments, so only shipped copy is checked. */
 function shippedText(src: string): string {

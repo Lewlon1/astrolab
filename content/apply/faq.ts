@@ -6,33 +6,33 @@ export const FAQ: FaqItem[] = [
   {
     id: "believe-astrology",
     q: "Do I need to believe in astrology?",
-    a: "No. The chart is used as a map of where a pattern shows up and when it tends to come up. The work itself is about what you notice and what you change.",
+    a: "Not at all. You need to be open-minded and ready to work with a professional who happens to use astrology. Being at least astro-curious helps, but the Lab is built on a psychology framework, so the sessions are all about you: your patterns and strengths, brought together to work for your goals this year.",
   },
   {
-    // The question must name the word people search for. The answer must not describe the offer with it.
+    // The question must name the word people search for. This answer names Gabs's training:
+    // wording given by Lewis on 7 Dec 2026, Gabs to confirm. It is allowed in the content test.
     id: "what-kind-of-work",
     q: "Is this therapy?",
-    a: "No. It's reflective coaching that uses astrology as a lens. Everyone is screened on the first call, and if something needs clinical support, Gabs will say so and suggest where to find it.",
+    a: "No, it isn't a substitute for therapy. Gabs is a trained psychotherapist, so the sessions feel like a safe, seen and productive space.",
   },
   {
     id: "birth-time",
     q: "Do I need my birth time?",
-    a: "It helps, because it gives your rising sign and houses. If you don't know it, we work with your date and place, and you can add the time later.",
+    a: "Yes, but an approximate time works too. Morning, afternoon or evening is enough: from a few questions, you can work out your chart ruler together.",
   },
   {
     id: "the-call",
     q: "What happens on the call?",
-    a: "Fifteen minutes on video with Gabs. She asks three questions about what you want to be different by April, explains how the Q1 Lab works, and you both decide whether it fits. There's no hard sell.",
+    a: "Fifteen minutes on video with Gabs. She asks about what you want to be different this year, explains how the Q1 Lab works, and you both decide whether it fits. There's no hard sell.",
   },
   {
-    // Draft rule in Acquisition Bible v3 section 3; Gabs confirms it in OQ 3.
     id: "flexible-start",
     q: "What if I can't start in January?",
-    a: "Say so on the call. If the week of 11 January doesn't suit you, Gabs can agree a later start date with you, with the same four sessions over about twelve weeks.",
+    a: "If you're ready to do the work but life is happening and January doesn't suit you, you can hold your place with a 25% deposit and arrange your 90 days to start later.",
   },
   {
     id: "not-for-me",
     q: "What if it isn't for me?",
-    a: "Then we say so on the call, and you leave with a suggestion for what might suit you better. Booking the call doesn't commit you to anything.",
+    a: "If you're still interested in astrology and ready for a journey of self-discovery, the Lab has more introductory options for a gentler pace.",
   },
 ];

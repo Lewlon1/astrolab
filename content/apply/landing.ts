@@ -1,7 +1,7 @@
 // DRAFT — Gabs to rewrite in her voice
 // Copy for the /apply page layout taken from the "Why · Where · How" mockup
 // (docs/prototypes/why-where-how-landing.html): video at the top, the booking quiz above
-// the fold, then the call, who it's for, the problem, the method, the offer, proof, FAQ.
+// the fold, then the call, the problem, the method, the offer, proof, FAQ.
 // Offer facts (price, places, call length, dates) come from offer.ts, never from here.
 // Gabs's credential is left out until its wording is agreed (OQ 5).
 
@@ -55,21 +55,6 @@ export const CALL = {
     },
   ],
   cta: "Book your free call",
-} as const;
-
-export const AVATARS = {
-  eyebrow: "Who this is for",
-  title: "Two kinds of people",
-  items: [
-    {
-      title: "The same wall",
-      body: "You've done the work on yourself. You know what you need to do. You set the same goal three Januaries in a row, and it still didn't move.",
-    },
-    {
-      title: "Past the wall, still empty",
-      body: "You reached the thing you wanted. The satisfaction you expected still hasn't arrived, and you can't say why.",
-    },
-  ],
 } as const;
 
 export const PROBLEM = {

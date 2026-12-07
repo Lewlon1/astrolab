@@ -1,11 +1,8 @@
 "use client";
 
-// The mockup's middle of the page: what happens on the call, the two kinds of people it's
-// for, the problem in their words, the Why · Where · How method, the no-pressure note and
+// The mockup's middle of the page: what happens on the call, the problem in their words, the Why · Where · How method, the no-pressure note and
 // the closing call to action. All copy comes from content/apply/landing.ts.
-import { AVATARS, CALL, FINAL, METHOD, NO_PRESSURE, PROBLEM } from "@/content/apply/landing";
-import { OFFER } from "@/content/apply/offer";
-import { SECTIONS } from "@/content/apply/ui";
+import { CALL, FINAL, METHOD, NO_PRESSURE, PROBLEM } from "@/content/apply/landing";
 import { BTN_LIGHT, EYEBROW, cx } from "@/components/lab/classes";
 import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
@@ -43,38 +40,6 @@ export function CallSteps() {
         ))}
       </ol>
       <BookLink label={CALL.cta} placement="call_steps" />
-    </section>
-  );
-}
-
-export function Avatars() {
-  return (
-    <section aria-labelledby="lp-avatars" className={SECTION}>
-      <p className={cx(EYEBROW, "text-coral2")}>{AVATARS.eyebrow}</p>
-      <h2 id="lp-avatars" className={H2}>
-        {AVATARS.title}
-      </h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {AVATARS.items.map((a) => (
-          <div key={a.title} className="flex flex-col gap-2 rounded-[14px] border-[1.5px] border-cardBorder p-4">
-            <h3 className="m-0 font-fraunces text-[20px] font-medium !text-deepBrown">{a.title}</h3>
-            <p className="m-0 text-[16px]">{a.body}</p>
-          </div>
-        ))}
-      </div>
-      <div className="flex flex-col gap-2">
-        <h3 className="m-0 font-fraunces text-[19px] font-medium !text-deepBrown">{SECTIONS.notFor}</h3>
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {OFFER.notFor.map((t) => (
-            <li key={t} className="flex gap-3 text-[16px] text-midBrown">
-              <span aria-hidden="true" className="flex-none font-dm-mono text-coral2">
-                –
-              </span>
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

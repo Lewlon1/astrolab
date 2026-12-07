@@ -1342,3 +1342,14 @@ Branch `claude/readiness-site` (off main; separate from the apply-page PR #21).
 **Files touched:** this file only. PR #25 (`claude/kind-cray-s3vhdt` → `main`) contains PR #21 (`feat/apply-lp`) plus the landing rebuild; #21 can be closed once #25 merges. `npm run build` passed this time with placeholder Supabase env (Google Fonts downloaded fine).
 
 **Lesson:** a branch built on an unmerged feature branch carries that whole PR. Say so at the top of the PR description and name the commits that are new.
+
+## 7 Dec 2026 — /apply notes round (PR #25)
+
+What changed: bio moved to the top with a large photo (About section removed below, so it isn't shown twice); "Who this is for" cut; one-tap question now has Lewis's 4 options (`results_gap`, `copied_routines`, `lose_motivation`, `discipline`); inclusions rewritten (no session dates, Sunday newsletter, before/after check-in, astrocartography magazine €100); FAQ answers replaced with Lewis's wording, tidied.
+
+Lessons:
+- Cutting "who it's for" also cut the "not for you if" list, including the crisis line. If that line matters for Meta review or care, it needs a new home (FAQ or footer).
+- The FAQ "Is this therapy?" answer now names Gabs as a trained psychotherapist. That's a deliberate exception to Hard rule 4: it's allowed in `content/apply/__tests__/content.test.ts` (`ALLOWED_LINES`). Gabs still has to confirm the wording.
+- Changing a choice question's option values means updating three test files (`lib/apply/__tests__/apply.test.ts`, `app/api/apply/route.test.ts`, the content test). Old leads keep the old values (`same_wall`/`past_wall`/`both`) in `leads.application`; reports should treat them as a separate set.
+- With the video hidden (no file yet), the form starts at about 665px on a 390×844 phone, so it is just inside the first screen. Once the video is added, the bigger bio pushes the form below the fold.
+- The € value shown on the US page is a currency mismatch to fix before launch.

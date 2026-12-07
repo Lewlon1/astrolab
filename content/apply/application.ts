@@ -28,9 +28,10 @@ export const FIT_STEP: Step = {
       label: "Which sounds more like you?",
       required: true,
       options: [
-        { value: "same_wall", label: "I've done the work and I keep hitting the same wall" },
-        { value: "past_wall", label: "I got past the wall, and the satisfaction never arrived" },
-        { value: "both", label: "A bit of both" },
+        { value: "results_gap", label: "I've done the work, but my results aren't matching my expectations" },
+        { value: "copied_routines", label: "I copy other people's routines and habits, and I can't keep them up however hard I try" },
+        { value: "lose_motivation", label: "I set a goal, then lose the motivation as the year goes on" },
+        { value: "discipline", label: "Discipline with my own goals has always been a struggle, and I want different results this year" },
       ],
     },
   ],
@@ -86,7 +87,7 @@ export const STEPS: Step[] = [
   {
     id: "birth",
     title: "Your birth date and place",
-    hint: "Gabs looks at your chart before the call. Leave the time blank if you don't know it.",
+    hint: "Gabs looks at your chart before the call. An approximate time is fine; if you don't know it at all, leave it blank and you'll work it out together.",
     fields: [
       { id: "birth_date", kind: "date", label: "Date of birth", required: true, maxLength: 10 },
       { id: "birth_place", kind: "text", label: "Town or city of birth", required: true, maxLength: 120 },

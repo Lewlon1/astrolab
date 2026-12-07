@@ -1,12 +1,14 @@
 "use client";
 
-// Top of the page, as in the mockup: who → headline matched to the ad → one line on the
-// programme → short offer facts (free call first, price as a qualifier) → video.
+// Top of the page: Gabs's bio with a large photo (it replaces the About section further
+// down) → headline matched to the ad → one line on the programme → short offer facts
+// (free call first, price as a qualifier) → video.
 // The booking quiz follows straight after it in VariantA.
 import Image from "next/image";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import { OFFER_LINE, WHO } from "@/content/apply/landing";
 import { OFFER, type Market } from "@/content/apply/offer";
+import { ABOUT, CREDENTIAL } from "@/content/apply/proof";
 import Video from "./Video";
 
 export default function LandingHero({ hero, market }: { hero: HeroCopy; market: Market }) {
@@ -15,18 +17,24 @@ export default function LandingHero({ hero, market }: { hero: HeroCopy; market: 
   );
   return (
     <section aria-labelledby="lp-hero-title" className="flex flex-col gap-5">
-      <div className="flex items-center gap-3">
+      <div className="flex items-start gap-4 sm:gap-6">
         <Image
           src={WHO.photo.src}
           alt={WHO.photo.alt}
-          width={44}
-          height={44}
-          className="h-11 w-11 flex-none rounded-full object-cover object-[50%_30%]"
+          width={ABOUT.photo.width}
+          height={ABOUT.photo.height}
+          priority
+          sizes="(min-width: 640px) 180px, 128px"
+          className="h-auto w-[128px] flex-none rounded-[14px] border-[1.5px] border-cardBorder sm:w-[180px]"
         />
-        <p className="m-0 flex flex-col leading-tight">
-          <span className="font-fraunces text-[17px] font-medium text-deepBrown">{WHO.name}</span>
-          <span className="text-[14px] text-midBrown">{WHO.role}</span>
-        </p>
+        <div className="flex flex-col gap-2">
+          <p className="m-0 flex flex-col leading-tight">
+            <span className="font-fraunces text-[24px] font-medium text-deepBrown sm:text-[28px]">{WHO.name}</span>
+            <span className="text-[15px] text-midBrown">{WHO.role}</span>
+          </p>
+          <p className="m-0 max-w-[48ch] text-[16px] text-deepBrown">{ABOUT.body}</p>
+          {CREDENTIAL && <p className="m-0 max-w-[48ch] text-[14px] text-midBrown">{CREDENTIAL}</p>}
+        </div>
       </div>
       <h1
         id="lp-hero-title"
