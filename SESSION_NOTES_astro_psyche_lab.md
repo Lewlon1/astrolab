@@ -1336,3 +1336,9 @@ Branch `claude/readiness-site` (off main; separate from the apply-page PR #21).
 **Lessons learned**
 - Check the format the video is filmed in before building its frame: the page had a 16:9 box while every clip is shot 9:16.
 - Measure "above the fold" claims in the browser; my first comment claimed the quiz fit on the first screen and it didn't.
+
+### PR #25 opened (2026-12-07)
+
+**Files touched:** this file only. PR #25 (`claude/kind-cray-s3vhdt` → `main`) contains PR #21 (`feat/apply-lp`) plus the landing rebuild; #21 can be closed once #25 merges. `npm run build` passed this time with placeholder Supabase env (Google Fonts downloaded fine).
+
+**Lesson:** a branch built on an unmerged feature branch carries that whole PR. Say so at the top of the PR description and name the commits that are new.
