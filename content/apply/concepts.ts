@@ -22,13 +22,14 @@ const PROOF = "Led by Gabs, founder of The Astro Psyche Lab. Ten places in the J
 
 export const CONCEPTS: Record<ConceptKey, Hero> = {
   // Default: written to match the one-tap question (done the work, copied routines, lost
-  // motivation, discipline). Changed 8 Dec 2026 at Lewis's request; it no longer repeats the
+  // motivation, discipline). Changed 8 Dec 2026, wording direction from Lewis: discipline aimed at the
+  // wrong goal or habits is still useless at Lewis's request; it no longer repeats the
   // ads' shared body line word for word.
   default: {
-    headline: "You've done the work. The results still don't match,",
-    emphasis: "and it was never about discipline.",
+    headline: "It was never about discipline.",
+    emphasis: "It was about pouring it into the wrong container.",
     subhead:
-      "Ninety days with Gabs, January to March: psychology to find the pattern behind your goal, your chart to see where it shows up, and four private sessions to change it.",
+      "Discipline spent on the wrong goal, or on habits built for someone else, still gets you nowhere. Ninety days with Gabs to find what fits you: psychology for the pattern behind your goal, your chart for where it shows up, and four private sessions to change it.",
     proof: PROOF,
   },
   // C1 · The Hypothesis

@@ -1362,3 +1362,4 @@ Lessons:
 - "Change the title" with no wording = Claude drafts and flags it. The default headline no longer repeats the ads' shared body line, so the ad and page match less closely; watch drop-off on the first screen.
 - A three-part call (intro, method, personal 90-day plan) is a lot for 15 minutes; if calls overrun, either lengthen the Cal event or trim the copy's promise.
 - Files touched: `content/apply/landing.ts`, `concepts.ts`, `offer.ts`, `faq.ts`, `components/apply/Faq.tsx`.
+- Headline revised (same day): "It was never about discipline. *It was about pouring it into the wrong container.*" Lewis wants the hero to say discipline aimed at the wrong goal or the wrong habits is still useless, not a one-liner about results. File: `content/apply/concepts.ts`.
