@@ -29,10 +29,6 @@ export const OFFER = {
     { title: "Your Q1 sky calendar", body: "The dates in early 2027 that matter for your chart." },
     { title: "Weekly check-ins", body: "Every Sunday, a rundown of your week in your personalised newsletter." },
     { title: "A before and after check-in", body: "One at the start and one at the end, so you can see what changed over the 90 days." },
-    {
-      title: "A heads-up for the rest of 2027",
-      body: "Including the Astrocartography Magazine (valued at €100), to plan trips that bring out the themes in your chart and travel with more intention.",
-    },
   ],
   // Paid in full. Dollar price is v3's guess until Gabs confirms (OQ 1, OQ 6).
   price: {

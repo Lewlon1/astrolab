@@ -1,6 +1,6 @@
 // DRAFT — Gabs to rewrite in her voice
 
-export type FaqItem = { id: string; q: string; a: string };
+export type FaqItem = { id: string; q: string; a: string; link?: { label: string; href: string } };
 
 export const FAQ: FaqItem[] = [
   {
@@ -23,7 +23,7 @@ export const FAQ: FaqItem[] = [
   {
     id: "the-call",
     q: "What happens on the call?",
-    a: "Fifteen minutes on video with Gabs. She asks about what you want to be different this year, explains how the Q1 Lab works, and you both decide whether it fits. There's no hard sell.",
+    a: "Fifteen minutes on video with Gabs. You introduce yourselves, she explains how astrology and psychology work together in the Lab, and, with your chart already in front of her, she walks you through what your 90 days would look like. Then you both decide whether it fits. There's no hard sell.",
   },
   {
     id: "flexible-start",
@@ -34,5 +34,6 @@ export const FAQ: FaqItem[] = [
     id: "not-for-me",
     q: "What if it isn't for me?",
     a: "If you're still interested in astrology and ready for a journey of self-discovery, the Lab has more introductory options for a gentler pace.",
+    link: { label: "See everything at theastropsychelab.com", href: "https://theastropsychelab.com/?src=apply" },
   },
 ];

@@ -21,12 +21,14 @@ export type ConceptKey = (typeof CONCEPT_KEYS)[number] | "default";
 const PROOF = "Led by Gabs, founder of The Astro Psyche Lab. Ten places in the January cohort.";
 
 export const CONCEPTS: Record<ConceptKey, Hero> = {
-  // Default = the mockup headline, the shared body line of the filmed ads.
+  // Default: written to match the one-tap question (done the work, copied routines, lost
+  // motivation, discipline). Changed 8 Dec 2026 at Lewis's request; it no longer repeats the
+  // ads' shared body line word for word.
   default: {
-    headline: "It isn't discipline. It's a story about yourself that isn't true,",
-    emphasis: "and you still believe it.",
+    headline: "You've done the work. The results still don't match,",
+    emphasis: "and it was never about discipline.",
     subhead:
-      "Ninety days with Gabs to find out why you still believe it, where it shows up in your chart, and how you change it, so it doesn't run 2027 for you.",
+      "Ninety days with Gabs, January to March: psychology to find the pattern behind your goal, your chart to see where it shows up, and four private sessions to change it.",
     proof: PROOF,
   },
   // C1 · The Hypothesis

@@ -1353,3 +1353,12 @@ Lessons:
 - Changing a choice question's option values means updating three test files (`lib/apply/__tests__/apply.test.ts`, `app/api/apply/route.test.ts`, the content test). Old leads keep the old values (`same_wall`/`past_wall`/`both`) in `leads.application`; reports should treat them as a separate set.
 - With the video hidden (no file yet), the form starts at about 665px on a 390×844 phone, so it is just inside the first screen. Once the video is added, the bigger bio pushes the form below the fold.
 - The € value shown on the US page is a currency mismatch to fix before launch.
+
+## 8 Dec 2026 — call framework, headline, problem quote, FAQ link (PR #25)
+
+What changed: "What happens on the call" now follows Lewis's three-part framework (introductions → how the astrology + psychology method works → the Q1 plan mapped from their chart); FAQ "What happens on the call?" matches. New default headline and "What Gabs hears most in sessions" quote, both drafted by Claude to match the four one-tap options (no wording was given). The "heads-up for 2027 / Astrocartography Magazine" inclusion is removed (that also clears the € issue). The last FAQ answer links to https://theastropsychelab.com/?src=apply via a new optional `link` on `FaqItem`.
+
+Lessons:
+- "Change the title" with no wording = Claude drafts and flags it. The default headline no longer repeats the ads' shared body line, so the ad and page match less closely; watch drop-off on the first screen.
+- A three-part call (intro, method, personal 90-day plan) is a lot for 15 minutes; if calls overrun, either lengthen the Cal event or trim the copy's promise.
+- Files touched: `content/apply/landing.ts`, `concepts.ts`, `offer.ts`, `faq.ts`, `components/apply/Faq.tsx`.

@@ -44,24 +44,24 @@ export const CALL = {
   eyebrow: "What happens on the call",
   title: "Fifteen minutes on video, with Gabs herself",
   steps: [
-    { title: "You tell her the goal", body: "The one you keep setting, or the one you reached that still feels empty." },
+    { title: "Introductions", body: "You meet Gabs and tell her the goal you want to be different this year." },
     {
-      title: "She asks what might be in the way",
-      body: "The pattern underneath. She'll have looked at your chart before the call.",
+      title: "How the method works",
+      body: "How astrology and psychology work together in the Lab, and what each one brings to your goal.",
     },
     {
-      title: "You decide together if the Q1 Lab fits",
-      body: "If it isn't right for you, she'll say so and point you to what is.",
+      title: "Your Q1, mapped from your chart",
+      body: "Gabs will already have your chart. She walks you through what 90 days together would look like, step by step, for the change you're after. Then you decide together if it fits.",
     },
   ],
   cta: "Book your free call",
 } as const;
 
 export const PROBLEM = {
-  eyebrow: "What Gabs hears most",
-  quote: "“I know exactly what I need to do. I just don't do it.”",
+  eyebrow: "What Gabs hears most in sessions",
+  quote: "“I've tried every routine that works for everyone else. Why won't it stick for me?”",
   body: [
-    "The reason is rarely effort, and it isn't discipline. It's a story about yourself that isn't true, but you still believe it. Usually it's the one you're sure you've already worked through.",
+    "Because it was built for someone else. The reason is rarely effort, and it isn't discipline. It's a pattern of your own, often a story about yourself you still believe, and a plan that ignores it won't hold past February.",
   ],
   question: "So the first question Gabs asks is: what would you have to stop believing about yourself to reach this goal?",
   after: "Most people go quiet.",

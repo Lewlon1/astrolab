@@ -25,6 +25,14 @@ export default function Faq() {
               </span>
             </summary>
             <p className="m-0 mt-2 max-w-[62ch] text-[16px] text-midBrown">{f.a}</p>
+            {f.link && (
+              <a
+                href={f.link.href}
+                className={cx("mt-2 inline-block text-[16px] text-coral2 underline underline-offset-2", FOCUS)}
+              >
+                {f.link.label}
+              </a>
+            )}
           </details>
         ))}
       </div>
