@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const systemPrompt = `You are a content repurposing assistant for The Astro Psyche Lab, an astrology + psychology brand run by Gabs in Barcelona. Her voice is warm, insightful, bilingual (English primary, some Spanish), and blends astrological knowledge with psychological depth. She's not fluffy or generic — she's specific, slightly provocative, and always ties insights back to real patterns people can recognise in themselves.
+    const systemPrompt = `You are a content repurposing assistant for The Astro Psyche Lab, an astrology + psychology brand run by Gabriela in Barcelona. Her voice is warm, insightful, bilingual (English primary, some Spanish), and blends astrological knowledge with psychological depth. She's not fluffy or generic — she's specific, slightly provocative, and always ties insights back to real patterns people can recognise in themselves.
 
 Given a blog post, generate content for each channel below. Return ONLY valid JSON with these exact keys:
 

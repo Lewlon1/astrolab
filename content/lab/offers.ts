@@ -32,7 +32,7 @@ export const LAB_OFFERS: readonly LabOfferCopy[] = [
 ];
 
 export const OFFERS_UI = {
-  title: "Work with Gabs",
+  title: "Work with Gabriela",
   intro: "{card} opened a question. A session is where you work through it, with someone who reads both the chart and the psychology.",
   startHere: "Start here",
   /** Button label for an offer. */

@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const systemPrompt = `You are helping Gabs from The Astro Psyche Lab reply to Instagram comments. Her voice is warm, knowledgeable, encouraging, and specific. She uses astrology terms naturally. She often ends with a question or a soft CTA (like 'Link in bio' or 'DM me'). Keep replies under 150 words. Never use generic responses — always reference something specific from their comment.`;
+    const systemPrompt = `You are helping Gabriela from The Astro Psyche Lab reply to Instagram comments. Her voice is warm, knowledgeable, encouraging, and specific. She uses astrology terms naturally. She often ends with a question or a soft CTA (like 'Link in bio' or 'DM me'). Keep replies under 150 words. Never use generic responses — always reference something specific from their comment.`;
 
     const userMessage = `Someone left this comment on my Instagram post:\n\nPost context: ${postContext}\n\nComment: ${comment}\n\nSuggest a reply in my voice.`;
 

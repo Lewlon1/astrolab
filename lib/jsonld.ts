@@ -56,7 +56,7 @@ export function articleJsonLd(post: BlogPost) {
     dateModified: post.updated_at,
     author: {
       "@type": "Person",
-      name: "Gabs",
+      name: "Gabriela",
       url: `${BRAND.site.url}/about`,
     },
     publisher: {

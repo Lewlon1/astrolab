@@ -332,7 +332,7 @@ export default function InspirationClient() {
                       </div>
                       <div>
                         <h4 className="text-xs font-medium text-[#6b6560] uppercase tracking-wider mb-2">
-                          Gabs&apos; angle
+                          Gabriela&apos;s angle
                         </h4>
                         <p className="text-sm text-[#1a1a18] leading-relaxed">
                           {trend.gabs_angle}

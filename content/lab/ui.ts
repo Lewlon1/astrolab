@@ -72,7 +72,7 @@ export const STANCE =
 /** Labels for the instant reading's Lab report card (new draft). */
 export const REPORT = {
   label: "Lab report",
-  signature: "— Gabs",
+  signature: "— Gabriela",
 } as const;
 
 /** Homepage teaser line (new draft). */
@@ -271,11 +271,11 @@ export const PROFILE_FLOW = {
   reflectionLabel: "The Lab's reflection",
   testLine: "One thing to notice this month, so you can check the reading against your own life.",
   testTitle: "Your Lab experiment",
-  testClose: "Bring what you notice to a session with Gabs. It is the best place to start.",
+  testClose: "Bring what you notice to a session with Gabriela. It is the best place to start.",
   upcomingLabel: "What's next",
   upcomingTitle: "Your next two seasons",
   upcomingLine: "Each transit opens a season for a theme in your chart. These are your next two.",
-  upcomingClose: "Want to meet these seasons with a plan? This is exactly what Gabs works through in a session.",
+  upcomingClose: "Want to meet these seasons with a plan? This is exactly what Gabriela works through in a session.",
   now: "Now",
   fullChart: "See your full chart",
 } as const;

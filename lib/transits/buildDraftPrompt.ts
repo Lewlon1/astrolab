@@ -93,7 +93,7 @@ export function buildDraftPrompt(input: BuildDraftPromptInput): BuiltPrompt {
 
   const personalHitContext =
     transit.personalHits.length > 0
-      ? `\n\nThis transit personally hits Gabs's chart:\n${transit.personalHits
+      ? `\n\nThis transit personally hits Gabriela's chart:\n${transit.personalHits
           .map((h) => `- ${h.aspect} to natal ${h.planet} (${h.natal}): ${h.meaning}`)
           .join("\n")}\nIf the pillar is RELATE, lean into this for the personal story angle.`
       : "";
@@ -130,7 +130,7 @@ LANGUAGE: ${LANGUAGE_INSTRUCTION[language]}`;
 - ${transit.subtype} at ${transit.position}
 - Sky reading: ${transit.description}${personalHitContext}${angleNote}
 
-Output ONLY the content shell — no preamble, no "Here's your draft", no meta-commentary. Start directly with the content. Use clear section headers in the content shell where helpful (HOOK, BODY, CTA, etc.) so Gabs can scan it fast.`;
+Output ONLY the content shell — no preamble, no "Here's your draft", no meta-commentary. Start directly with the content. Use clear section headers in the content shell where helpful (HOOK, BODY, CTA, etc.) so Gabriela can scan it fast.`;
 
   return { system, user };
 }

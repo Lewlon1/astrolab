@@ -127,7 +127,7 @@ export default async function AdminDashboardPage() {
       {/* Greeting */}
       <div>
         <h1 className="font-heading text-2xl text-[#1a1a18]">
-          Welcome back, Gabs
+          Welcome back, Gabriela
         </h1>
         <p className="text-[#6b6560] mt-1">
           Work down this page and you&apos;re done for the day

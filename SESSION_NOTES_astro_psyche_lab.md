@@ -1385,3 +1385,15 @@ Lessons:
 - The rest of the site (Lab, About, blog, emails, AI prompts, admin) still says "Gabs": around 40 files, left out of this PR on purpose.
 - The Cal event itself must be 20 minutes, and `NEXT_PUBLIC_APPLY_CAL_LINK` must point at it. The page copy alone doesn't change the booking length.
 - To rename in content files without breaking the DRAFT-header test, only change lines that aren't comments.
+
+## 9 Dec 2026 — "Gabs" → "Gabriela" across the site (PR #25)
+
+Files: `app/(public)/about/page.tsx` (title + description), `app/(public)/blog/[slug]/page.tsx` (author byline), `lib/jsonld.ts` (Person name for Google), `content/lab/offers.ts` ("Work with Gabriela"), `content/lab/ui.ts` (signature + two session prompts), `app/admin/page.tsx`, `components/admin/InspirationClient.tsx`, and the AI prompts in `app/api/{inspiration,repurpose,suggest-reply}/route.ts`, `lib/transits/build{Horoscope,Draft}Prompt.ts`, `lib/notes/prompt.ts`.
+
+Left as "Gabs" on purpose:
+- `components/Testimonials.tsx`: a client's own words (EN + ES); changing them would alter a quote. Ask the client, or swap in a new quote.
+- `lib/transits/buildDraftPrompt.ts`: keeps `Gabriela ("Gabs")` so the model knows both names.
+- Code comments, DRAFT headers (the content tests check them), test names, a mock file name, and a seed row in `supabase/migrations/013_*.sql` (never edit applied migrations; production is off limits).
+- Outside the repo: blog post bodies stored in Supabase, MailerLite email templates, Cal.com event and profile name, Instagram bio. These must be changed by hand.
+
+Lesson: rename only lines that aren't comments, then check the rendered pages for leftover names (`curl` the page and grep), not just the source.

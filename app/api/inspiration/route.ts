@@ -63,9 +63,9 @@ export async function POST(req: NextRequest) {
       .join("\n");
 
     // STEP 2: Analyse with Bedrock Sonnet
-    const systemPrompt = `You are a trend analyst for The Astro Psyche Lab, an astrology + psychology brand run by Gabs in Barcelona.
+    const systemPrompt = `You are a trend analyst for The Astro Psyche Lab, an astrology + psychology brand run by Gabriela in Barcelona.
 
-You've been given real search results showing what's currently trending. Analyse them and identify the 5 most relevant trends for Gabs' brand.
+You've been given real search results showing what's currently trending. Analyse them and identify the 5 most relevant trends for Gabriela's brand.
 
 For each trend, provide:
 1. topic: Short topic name
@@ -82,7 +82,7 @@ For each trend, provide:
    - pillar: "Decode" | "Reframe" | "Navigate" | "Align"
    - effort: "Low" | "Medium" | "High"
 
-Prioritise crossover trends (astrology × psychology) — these are Gabs' competitive advantage.
+Prioritise crossover trends (astrology × psychology) — these are Gabriela's competitive advantage.
 
 Return ONLY a valid JSON array of 5 trend objects. No markdown, no preamble.`;
 
@@ -90,7 +90,7 @@ Return ONLY a valid JSON array of 5 trend objects. No markdown, no preamble.`;
 
 ${searchContext}
 
-${userContext ? `\nAdditionally, Gabs has noticed these trends herself:\n${userContext}\n` : ""}
+${userContext ? `\nAdditionally, Gabriela has noticed these trends herself:\n${userContext}\n` : ""}
 
 Analyse these and identify the 5 most relevant and actionable trends for The Astro Psyche Lab.`;
 
