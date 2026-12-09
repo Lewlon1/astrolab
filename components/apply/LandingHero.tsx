@@ -1,8 +1,8 @@
 "use client";
 
-// Top of the page: Gabs's bio with a large photo (it replaces the About section further
-// down) → headline matched to the ad → one line on the programme → short offer facts
-// (free call first, price as a qualifier). The video sits under the booking quiz (VariantA).
+// Top of the page: headline matched to the ad → one line on the programme → short offer facts
+// (free call first, price as a qualifier). The video sits under the booking quiz, and
+// Gabriela's bio (LandingBio) sits after the testimonials (VariantA).
 import Image from "next/image";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import { OFFER_LINE, WHO } from "@/content/apply/landing";
@@ -15,25 +15,6 @@ export default function LandingHero({ hero, market }: { hero: HeroCopy; market: 
   );
   return (
     <section aria-labelledby="lp-hero-title" className="flex flex-col gap-5">
-      <div className="flex items-start gap-4 sm:gap-6">
-        <Image
-          src={WHO.photo.src}
-          alt={WHO.photo.alt}
-          width={ABOUT.photo.width}
-          height={ABOUT.photo.height}
-          priority
-          sizes="(min-width: 640px) 180px, 128px"
-          className="h-auto w-[128px] flex-none rounded-[14px] border-[1.5px] border-cardBorder sm:w-[180px]"
-        />
-        <div className="flex flex-col gap-2">
-          <p className="m-0 flex flex-col leading-tight">
-            <span className="font-fraunces text-[24px] font-medium text-deepBrown sm:text-[28px]">{WHO.name}</span>
-            <span className="text-[15px] text-midBrown">{WHO.role}</span>
-          </p>
-          <p className="m-0 max-w-[48ch] text-[16px] text-deepBrown">{ABOUT.body}</p>
-          {CREDENTIAL && <p className="m-0 max-w-[48ch] text-[14px] text-midBrown">{CREDENTIAL}</p>}
-        </div>
-      </div>
       <h1
         id="lp-hero-title"
         className="m-0 font-fraunces text-[clamp(32px,7vw,50px)] font-medium leading-[1.08] tracking-[-0.01em] !text-deepBrown [text-wrap:balance]"
@@ -53,6 +34,32 @@ export default function LandingHero({ hero, market }: { hero: HeroCopy; market: 
           <li key={f}>{f}</li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Gabriela's bio with her photo, placed after the testimonials. */
+export function LandingBio() {
+  return (
+    <section aria-label={WHO.name}>
+      <div className="flex items-start gap-4 sm:gap-6">
+        <Image
+          src={WHO.photo.src}
+          alt={WHO.photo.alt}
+          width={ABOUT.photo.width}
+          height={ABOUT.photo.height}
+          sizes="(min-width: 640px) 180px, 128px"
+          className="h-auto w-[128px] flex-none rounded-[14px] border-[1.5px] border-cardBorder sm:w-[180px]"
+        />
+        <div className="flex flex-col gap-2">
+          <p className="m-0 flex flex-col leading-tight">
+            <span className="font-fraunces text-[24px] font-medium text-deepBrown sm:text-[28px]">{WHO.name}</span>
+            <span className="text-[15px] text-midBrown">{WHO.role}</span>
+          </p>
+          <p className="m-0 max-w-[48ch] text-[16px] text-deepBrown">{ABOUT.body}</p>
+          {CREDENTIAL && <p className="m-0 max-w-[48ch] text-[14px] text-midBrown">{CREDENTIAL}</p>}
+        </div>
+      </div>
     </section>
   );
 }

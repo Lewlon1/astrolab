@@ -1,8 +1,8 @@
 "use client";
 
-// The mockup's middle of the page: what happens on the call, the problem in their words, the Why · Where · How method, the no-pressure note and
-// the closing call to action. All copy comes from content/apply/landing.ts.
-import { CALL, FINAL, METHOD, NO_PRESSURE, PROBLEM } from "@/content/apply/landing";
+// The mockup's middle of the page: what happens on the call (step 2 explains the Why · Where · How
+// method) and the closing call to action. All copy comes from content/apply/landing.ts.
+import { CALL, FINAL, METHOD } from "@/content/apply/landing";
 import { BTN_LIGHT, EYEBROW, cx } from "@/components/lab/classes";
 import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
@@ -35,6 +35,7 @@ export function CallSteps() {
             <span>
               <span className="block font-fraunces text-[19px] font-medium text-deepBrown">{s.title}</span>
               <span className="block text-[16px] text-midBrown">{s.body}</span>
+              {"method" in s && s.method && <MethodRows />}
             </span>
           </li>
         ))}
@@ -44,57 +45,21 @@ export function CallSteps() {
   );
 }
 
-export function Problem() {
+function MethodRows() {
   return (
-    <section aria-label={PROBLEM.eyebrow} className={SECTION}>
-      <p className={cx(EYEBROW, "text-coral2")}>{PROBLEM.eyebrow}</p>
-      <blockquote className="m-0 border-l-[3px] border-coral2 pl-4 font-heading text-[clamp(24px,5vw,30px)] italic leading-[1.25] text-deepBrown">
-        {PROBLEM.quote}
-      </blockquote>
-      {PROBLEM.body.map((p) => (
-        <p key={p} className="m-0 max-w-[62ch]">
-          {p}
-        </p>
+    <dl className="m-0 mt-3 flex flex-col gap-3 border-l-2 border-cardBorder pl-4">
+      {METHOD.rows.map((r) => (
+        <div key={r.word} className="flex flex-col gap-0.5">
+          <dt className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-fraunces text-[20px] font-medium leading-tight text-coral2">{r.word}</span>
+            <span className="font-dm-mono text-[11px] uppercase tracking-[0.08em] text-midBrown">{r.source}</span>
+          </dt>
+          <dd className="m-0 text-[16px] text-midBrown">
+            <span className="font-medium text-deepBrown">{r.line}</span> {r.body}
+          </dd>
+        </div>
       ))}
-      <p className="m-0 max-w-[62ch]">
-        <strong>{PROBLEM.question}</strong> {PROBLEM.after}
-      </p>
-    </section>
-  );
-}
-
-export function Method() {
-  return (
-    <section aria-labelledby="lp-method" className={SECTION}>
-      <p className={cx(EYEBROW, "text-coral2")}>{METHOD.eyebrow}</p>
-      <h2 id="lp-method" className={H2}>
-        {METHOD.title}
-      </h2>
-      <dl className="m-0 flex flex-col border-t border-cardBorder">
-        {METHOD.rows.map((r) => (
-          <div key={r.word} className="grid grid-cols-[76px_1fr] gap-4 border-b border-cardBorder py-4 sm:grid-cols-[96px_1fr]">
-            <dt className="font-fraunces text-[28px] font-medium leading-none text-coral2">{r.word}</dt>
-            <dd className="m-0 flex flex-col gap-1">
-              <span className="font-medium text-deepBrown">{r.line}</span>
-              <span className="font-dm-mono text-[11px] uppercase tracking-[0.08em] text-midBrown">{r.source}</span>
-              <span className="text-[16px] text-midBrown">{r.body}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-export function NoPressure() {
-  return (
-    <section aria-labelledby="lp-nopressure" className="flex flex-col gap-2 rounded-[14px] border-[1.5px] border-sage2 p-5">
-      <p className={EYEBROW}>{NO_PRESSURE.eyebrow}</p>
-      <h2 id="lp-nopressure" className="m-0 font-fraunces text-[22px] font-medium !text-deepBrown">
-        {NO_PRESSURE.title}
-      </h2>
-      <p className="m-0 text-midBrown">{NO_PRESSURE.body}</p>
-    </section>
+    </dl>
   );
 }
 

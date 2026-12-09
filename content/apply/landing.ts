@@ -51,7 +51,8 @@ export const CALL = {
     { title: "Introductions", body: "You meet Gabriela and tell her the goal you want to be different this year." },
     {
       title: "How the method works",
-      body: "How astrology and psychology work together in the Lab, and what each one brings to your goal.",
+      body: "The Astro Psyche Lab method: three questions, worked through in order.",
+      method: true,
     },
     {
       title: "Your Q1, mapped from your chart",
@@ -61,19 +62,8 @@ export const CALL = {
   cta: "Book your free call",
 } as const;
 
-export const PROBLEM = {
-  eyebrow: "What Gabriela hears most in sessions",
-  quote: "“I've tried every routine that works for everyone else. Why won't it stick for me?”",
-  body: [
-    "Because it was built for someone else. The reason is rarely effort, and it isn't discipline. It's a pattern of your own, often a story about yourself you still believe, and a plan that ignores it won't hold past February.",
-  ],
-  question: "So the first question Gabriela asks is: what would you have to stop believing about yourself to reach this goal?",
-  after: "Most people go quiet.",
-} as const;
-
+/** The Why · Where · How method, explained inside step 2 of the call (CALL.steps). */
 export const METHOD = {
-  eyebrow: "The Astro Psyche Lab method",
-  title: "Three questions, worked through in order",
   rows: [
     { word: "Why", line: "Why you still believe it.", source: "Psychology", body: "What the story protects you from, and what it costs you now." },
     { word: "Where", line: "Where it shows up.", source: "Your chart", body: "The chart is the map: it shows where the pattern sits and when it tends to come up." },
@@ -83,12 +73,6 @@ export const METHOD = {
 
 /** Shown under the price in the offer block. */
 export const PAY_AFTER_CALL = "You only pay if you both agree on the call that it fits.";
-
-export const NO_PRESSURE = {
-  eyebrow: "No pressure",
-  title: "The call is free, and it isn't a sales pitch",
-  body: "You'll leave with one clear idea of what's been in the way, whether you join or not.",
-} as const;
 
 export const FINAL = {
   title: "Don't let the same story run 2027",
