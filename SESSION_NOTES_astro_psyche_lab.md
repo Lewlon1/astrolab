@@ -1364,3 +1364,14 @@ Lessons:
 - Files touched: `content/apply/landing.ts`, `concepts.ts`, `offer.ts`, `faq.ts`, `components/apply/Faq.tsx`.
 - Headline revised (same day): "It was never about discipline. *It was about pouring it into the wrong container.*" Lewis wants the hero to say discipline aimed at the wrong goal or the wrong habits is still useless, not a one-liner about results. File: `content/apply/concepts.ts`.
 - Vercel preview showed "Error Code: 404. Cal Link seems to be wrong." after the form. Cause: `NEXT_PUBLIC_APPLY_CAL_LINK` isn't set on Vercel, so `lib/apply/cal.ts` falls back to `theastropsychelab/15min`, which doesn't exist on Cal. Fix is config, not code: create the 15-min event in Cal, set the var in Vercel (Preview + Production), redeploy (NEXT_PUBLIC_ vars are baked in at build). The sandbox can't reach cal.com, so Claude can't check slugs.
+
+## 9 Dec 2026 — landing video added (PR #25)
+
+What changed: Gabs_landing_video_4x5_v4 re-encoded to `public/videos/gabs-landing-q1.mp4` (720×900, H.264 CRF 25, faststart, 8.1 MB from 19.6 MB) with poster `public/images/gabs-landing-q1-poster.jpg`. `content/apply/landing.ts` VIDEO points at it (1:00); `components/apply/Video.tsx` frame is 4:5, no native controls (their bar covered the burned-in captions), a "Tap for sound" button and tap-to-pause instead; new event `lp_video_unmuted`. `middleware.ts` matcher skips .mp4/.webm/.vtt so video range requests don't run the Supabase session check.
+
+Lessons:
+- Playwright waits with `networkidle` never finish on a page with an autoplaying video; use `load`.
+- Native video controls sit over burned-in captions. Check with a screenshot before shipping any captioned video.
+- A 9:16 version also exists (same 60 s). Not used on the page: at phone width it would be about 600 px tall and push the form further down. Keep it for Stories/Reels ads.
+- The video's captions say "psychotherapist and astrologer": the credential is now on the page in both the FAQ and the video.
+- With the bio, the longer headline and the video, the form starts about 1,190 px down on a 390×844 phone (about 1.4 screens).

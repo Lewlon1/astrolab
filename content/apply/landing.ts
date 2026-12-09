@@ -23,15 +23,19 @@ export const OFFER_LINE = {
  * labelled placeholder only in QA mode (?v=a), so the layout can be checked.
  */
 export const VIDEO = {
-  src: null as string | null,
-  /** WebVTT captions, same folder as the video. Needed because the video starts muted. */
+  // Gabs_landing_video_4x5_v4, re-encoded for the web (720×900, H.264, about 8 MB).
+  src: "/videos/gabs-landing-q1.mp4" as string | null,
+  /** WebVTT captions. The current video has its captions burned in, so none is needed. */
   captions: null as string | null,
-  poster: "/images/gabriela_door.jpg",
-  length: "1:35",
+  poster: "/images/gabs-landing-q1-poster.jpg",
+  length: "1:00",
   label: "Watch first",
   caption: "What happens before you book.",
-  // Script: "Gabs — landing page video script (Q1 Lab)" doc, 6 Dec 2026. Vertical 9:16, about 1:35.
-  placeholder: "Video goes here: Gabs, 9:16, about 1:35. Picks up where the ad stopped and ends pointing at the first question.",
+  unmute: "Tap for sound",
+  mute: "Sound off",
+  play: "Play the video",
+  // Script: "Gabs — landing page video script (Q1 Lab)" doc. Delivered 4:5, 1:00, captions burned in.
+  placeholder: "Video goes here: Gabs, 4:5, about 1:00.",
 } as const;
 
 export const QUIZ = {

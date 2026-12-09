@@ -1,19 +1,22 @@
 "use client";
 
-// The page video, right under the headline. It starts muted with captions (most ad
-// clicks arrive with the sound off). While no video file is set in content/apply/landing.ts
+// The page video, right under the headline. It starts muted; its captions are burned in
+// (most ad clicks arrive with the sound off). While no video file is set in content/apply/landing.ts
 // it is hidden, except in QA mode, where a labelled box shows where it will sit.
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { VIDEO } from "@/content/apply/landing";
 import { useLp } from "./LpContext";
 
-// Vertical (9:16), filmed like the ads. Height capped at 42% of the screen so the booking quiz
-// starts just below the first phone screen; the video's last beat points down to it.
-const FRAME = "relative mx-auto aspect-[9/16] h-[min(42svh,560px)] max-w-full overflow-hidden rounded-[14px] bg-deepBrown";
+// 4:5, as delivered. Width capped so the height stays at or under half the screen and
+// the booking quiz follows soon after.
+const FRAME = "relative mx-auto aspect-[4/5] w-full max-w-[min(420px,40svh)] overflow-hidden rounded-[14px] bg-deepBrown";
 
 export default function Video() {
   const { qa, lpTrack } = useLp();
   const played = useRef(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
 
   if (!VIDEO.src) {
     if (!qa) return null;
@@ -32,24 +35,57 @@ export default function Video() {
   return (
     <figure className="m-0 flex flex-col items-center gap-2">
       <div className={FRAME}>
+        {/* No native controls: their bar covers the burned-in captions at the bottom of the frame.
+            Tap the video to pause or play; the button at the top turns the sound on. */}
         <video
-          className="h-full w-full object-cover"
+          ref={ref}
+          className="h-full w-full cursor-pointer object-cover"
           src={VIDEO.src}
           poster={VIDEO.poster}
-          controls
           muted
           autoPlay
           playsInline
           preload="metadata"
+          onClick={(e) => (e.currentTarget.paused ? e.currentTarget.play() : e.currentTarget.pause())}
           onPlay={() => {
+            setPaused(false);
             if (played.current) return;
             played.current = true;
             lpTrack("lp_video_played");
           }}
+          onPause={() => setPaused(true)}
           onEnded={() => lpTrack("lp_video_completed")}
         >
           {VIDEO.captions && <track kind="captions" src={VIDEO.captions} srcLang="en" label="English" default />}
         </video>
+        <button
+          type="button"
+          onClick={() => {
+            const v = ref.current;
+            if (!v) return;
+            v.muted = !v.muted;
+            setMuted(v.muted);
+            if (!v.muted) {
+              if (v.ended) v.currentTime = 0;
+              void v.play();
+              lpTrack("lp_video_unmuted");
+            }
+          }}
+          aria-pressed={!muted}
+          className="absolute right-3 top-3 rounded-full bg-deepBrown/75 px-3 py-[6px] font-dm-mono text-[12px] uppercase tracking-[0.08em] text-cream2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cream2"
+        >
+          {muted ? VIDEO.unmute : VIDEO.mute}
+        </button>
+        {paused && (
+          <button
+            type="button"
+            onClick={() => void ref.current?.play()}
+            aria-label={VIDEO.play}
+            className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-deepBrown/75 text-[22px] text-cream2"
+          >
+            <span aria-hidden="true">▶</span>
+          </button>
+        )}
       </div>
       <figcaption className="text-[14px] italic text-midBrown">
         {VIDEO.label} · {VIDEO.length} · {VIDEO.caption}

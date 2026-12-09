@@ -23,6 +23,7 @@ export type LpEvent =
   | "lp_not_now"
   | "lp_video_played"
   | "lp_video_completed"
+  | "lp_video_unmuted"
   | "lp_call_booked";
 
 /** Funnel milestones are `conversion`; the rest are `interaction`. */
