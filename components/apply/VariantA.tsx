@@ -1,7 +1,7 @@
 "use client";
 
 // Variant A — the "Why · Where · How" mockup layout (docs/prototypes/why-where-how-landing.html):
-// Gabs's bio, headline and video → booking quiz → what happens on the call → the problem →
+// Gabriela's bio and headline → booking quiz → video → what happens on the call → the problem →
 // the method → what the Q1 Lab includes and costs → no pressure → clients → FAQ → closing
 // call to action. Sticky button on phones.
 // The page's one job is booking the free call; Gabs sells the Q1 Lab on the call.
@@ -15,6 +15,7 @@ import { Inclusions } from "./OfferBlocks";
 import { Testimonials } from "./Proof";
 import Faq from "./Faq";
 import StickyCta from "./StickyCta";
+import Video from "./Video";
 
 export default function VariantA({ hero, market }: { hero: HeroCopy; market: Market }) {
   return (
@@ -22,6 +23,7 @@ export default function VariantA({ hero, market }: { hero: HeroCopy; market: Mar
       <div className="flex flex-col gap-6">
         <LandingHero hero={hero} market={market} />
         <ApplicationForm look="card" />
+        <Video />
       </div>
       <CallSteps />
       <Problem />

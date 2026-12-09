@@ -2,14 +2,12 @@
 
 // Top of the page: Gabs's bio with a large photo (it replaces the About section further
 // down) → headline matched to the ad → one line on the programme → short offer facts
-// (free call first, price as a qualifier) → video.
-// The booking quiz follows straight after it in VariantA.
+// (free call first, price as a qualifier). The video sits under the booking quiz (VariantA).
 import Image from "next/image";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import { OFFER_LINE, WHO } from "@/content/apply/landing";
 import { OFFER, type Market } from "@/content/apply/offer";
 import { ABOUT, CREDENTIAL } from "@/content/apply/proof";
-import Video from "./Video";
 
 export default function LandingHero({ hero, market }: { hero: HeroCopy; market: Market }) {
   const facts = [OFFER_LINE.noPayment, OFFER_LINE.program.replace("{price}", OFFER.price[market].full), OFFER.cap].filter(
@@ -55,7 +53,6 @@ export default function LandingHero({ hero, market }: { hero: HeroCopy; market: 
           <li key={f}>{f}</li>
         ))}
       </ul>
-      <Video />
     </section>
   );
 }

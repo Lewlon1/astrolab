@@ -1375,3 +1375,13 @@ Lessons:
 - A 9:16 version also exists (same 60 s). Not used on the page: at phone width it would be about 600 px tall and push the form further down. Keep it for Stories/Reels ads.
 - The video's captions say "psychotherapist and astrologer": the credential is now on the page in both the FAQ and the video.
 - With the bio, the longer headline and the video, the form starts about 1,190 px down on a 390×844 phone (about 1.4 screens).
+
+## 9 Dec 2026 — video below the form, "Gabriela", 20-minute call (PR #25)
+
+What changed: `<Video />` moved from `components/apply/LandingHero.tsx` to just under the form in `components/apply/VariantA.tsx` (form now at about 720 px on a 390×844 phone, video at about 1,425 px). Every visible "Gabs" on /apply is now "Gabriela" (string lines only in `content/apply/*.ts`; code comments and the required `// DRAFT — Gabs to rewrite in her voice` header left alone). Call length 15 → 20 minutes in `content/apply/{application,landing,ui,offer,faq}.ts`; the default Cal slug in `lib/apply/cal.ts` is now `20min`.
+
+Lessons:
+- The video ends with "the first question is right below this video", but the form is now above it. Gabriela would need a re-cut ending, or the line becomes wrong.
+- The rest of the site (Lab, About, blog, emails, AI prompts, admin) still says "Gabs": around 40 files, left out of this PR on purpose.
+- The Cal event itself must be 20 minutes, and `NEXT_PUBLIC_APPLY_CAL_LINK` must point at it. The page copy alone doesn't change the booking length.
+- To rename in content files without breaking the DRAFT-header test, only change lines that aren't comments.

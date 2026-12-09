@@ -6,14 +6,14 @@
 // Gabs's credential is left out until its wording is agreed (OQ 5).
 
 export const WHO = {
-  name: "Gabs",
+  name: "Gabriela",
   role: "Founder, The Astro Psyche Lab",
-  photo: { src: "/images/gabriela_door.jpg", alt: "Gabs" },
+  photo: { src: "/images/gabriela_door.jpg", alt: "Gabriela" },
 } as const;
 
 /** Short facts under the headline. `{price}` and `{cap}` are filled from offer.ts. */
 export const OFFER_LINE = {
-  call: "Free 15-minute call",
+  call: "Free 20-minute call",
   noPayment: "No payment today",
   program: "The Q1 Lab {price} · 4 private sessions",
 } as const;
@@ -35,39 +35,39 @@ export const VIDEO = {
   mute: "Sound off",
   play: "Play the video",
   // Script: "Gabs — landing page video script (Q1 Lab)" doc. Delivered 4:5, 1:00, captions burned in.
-  placeholder: "Video goes here: Gabs, 4:5, about 1:00.",
+  placeholder: "Video goes here: Gabriela, 4:5, about 1:00.",
 } as const;
 
 export const QUIZ = {
   eyebrow: "Start here",
-  title: "Book your free 15-minute call",
+  title: "Book your free 20-minute call",
   intro: "A few quick questions, then pick a time. No payment today.",
 } as const;
 
 export const CALL = {
   eyebrow: "What happens on the call",
-  title: "Fifteen minutes on video, with Gabs herself",
+  title: "Twenty minutes on video, with Gabriela herself",
   steps: [
-    { title: "Introductions", body: "You meet Gabs and tell her the goal you want to be different this year." },
+    { title: "Introductions", body: "You meet Gabriela and tell her the goal you want to be different this year." },
     {
       title: "How the method works",
       body: "How astrology and psychology work together in the Lab, and what each one brings to your goal.",
     },
     {
       title: "Your Q1, mapped from your chart",
-      body: "Gabs will already have your chart. She walks you through what 90 days together would look like, step by step, for the change you're after. Then you decide together if it fits.",
+      body: "Gabriela will already have your chart. She walks you through what 90 days together would look like, step by step, for the change you're after. Then you decide together if it fits.",
     },
   ],
   cta: "Book your free call",
 } as const;
 
 export const PROBLEM = {
-  eyebrow: "What Gabs hears most in sessions",
+  eyebrow: "What Gabriela hears most in sessions",
   quote: "“I've tried every routine that works for everyone else. Why won't it stick for me?”",
   body: [
     "Because it was built for someone else. The reason is rarely effort, and it isn't discipline. It's a pattern of your own, often a story about yourself you still believe, and a plan that ignores it won't hold past February.",
   ],
-  question: "So the first question Gabs asks is: what would you have to stop believing about yourself to reach this goal?",
+  question: "So the first question Gabriela asks is: what would you have to stop believing about yourself to reach this goal?",
   after: "Most people go quiet.",
 } as const;
 
@@ -77,7 +77,7 @@ export const METHOD = {
   rows: [
     { word: "Why", line: "Why you still believe it.", source: "Psychology", body: "What the story protects you from, and what it costs you now." },
     { word: "Where", line: "Where it shows up.", source: "Your chart", body: "The chart is the map: it shows where the pattern sits and when it tends to come up." },
-    { word: "How", line: "How you change it.", source: "90 days with Gabs", body: "Knowing isn't enough. You test one change from January to March, before it runs 2027 for you." },
+    { word: "How", line: "How you change it.", source: "90 days with Gabriela", body: "Knowing isn't enough. You test one change from January to March, before it runs 2027 for you." },
   ],
 } as const;
 
@@ -92,7 +92,7 @@ export const NO_PRESSURE = {
 
 export const FINAL = {
   title: "Don't let the same story run 2027",
-  body: "Book a free 15-minute call. You'll both see if it's the right fit.",
+  body: "Book a free 20-minute call. You'll both see if it's the right fit.",
   cta: "Book your free call",
 } as const;
 

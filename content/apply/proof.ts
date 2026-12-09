@@ -47,10 +47,10 @@ export const TESTIMONIALS: Testimonial[] = [
 export const CREDENTIAL = null as string | null;
 
 export const ABOUT = {
-  title: "About Gabs",
+  title: "About Gabriela",
   // TODO(Gabs): two or three sentences in her own voice.
-  body: "Gabs founded The Astro Psyche Lab to bring astrology and psychology into the same conversation.",
-  photo: { src: "/images/gabriela_door.jpg", alt: "Gabs, founder of The Astro Psyche Lab", width: 1366, height: 2048 },
+  body: "Gabriela founded The Astro Psyche Lab to bring astrology and psychology into the same conversation.",
+  photo: { src: "/images/gabriela_door.jpg", alt: "Gabriela, founder of The Astro Psyche Lab", width: 1366, height: 2048 },
 } as const;
 
 /**

@@ -13,7 +13,7 @@ export const FAQ: FaqItem[] = [
     // wording given by Lewis on 7 Dec 2026, Gabs to confirm. It is allowed in the content test.
     id: "what-kind-of-work",
     q: "Is this therapy?",
-    a: "No, it isn't a substitute for therapy. Gabs is a trained psychotherapist, so the sessions feel like a safe, seen and productive space.",
+    a: "No, it isn't a substitute for therapy. Gabriela is a trained psychotherapist, so the sessions feel like a safe, seen and productive space.",
   },
   {
     id: "birth-time",
@@ -23,7 +23,7 @@ export const FAQ: FaqItem[] = [
   {
     id: "the-call",
     q: "What happens on the call?",
-    a: "Fifteen minutes on video with Gabs. You introduce yourselves, she explains how astrology and psychology work together in the Lab, and, with your chart already in front of her, she walks you through what your 90 days would look like. Then you both decide whether it fits. There's no hard sell.",
+    a: "Twenty minutes on video with Gabriela. You introduce yourselves, she explains how astrology and psychology work together in the Lab, and, with your chart already in front of her, she walks you through what your 90 days would look like. Then you both decide whether it fits. There's no hard sell.",
   },
   {
     id: "flexible-start",

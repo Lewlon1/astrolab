@@ -3,7 +3,7 @@
 // Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
 // Step 2 = email + consent (saved as a partial lead straight away, so a drop-out later
 // is still a lead). Then the steps in content/apply/application.ts; "Not right now" on
-// the price question ends the form and offers the free Lab. Then the 15-minute Cal
+// the price question ends the form and offers the free Lab. Then the 20-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
 // If the email was already given on the page (B's gate), the email step is skipped so it isn't asked twice.
 import Cal, { getCalApi } from "@calcom/embed-react";

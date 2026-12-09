@@ -36,7 +36,7 @@ export const DEMO_STEPS: DemoStep[] = [
     rail: "Read",
     title: "Read it through two lenses",
     lab: "Every Lab reading sets what astrology says beside what psychology studies, and labels which is which.",
-    programme: "Four private sessions with Gabs, each built on what you noticed since the last one.",
+    programme: "Four private sessions with Gabriela, each built on what you noticed since the last one.",
   },
   {
     key: "test",

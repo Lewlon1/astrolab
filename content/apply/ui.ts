@@ -3,7 +3,7 @@
 
 export const PAGE_META = {
   title: "Book a free call | The Astro Psyche Lab",
-  description: "Book a free 15-minute call with Gabs about the Q1 Lab: four private sessions, January to March 2027.",
+  description: "Book a free 20-minute call with Gabriela about the Q1 Lab: four private sessions, January to March 2027.",
 } as const;
 
 export const CTA = {

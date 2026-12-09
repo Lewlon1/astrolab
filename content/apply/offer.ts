@@ -25,7 +25,7 @@ export const OFFER = {
     "Ninety days with your own chart, read through psychology and timed to the turning points of early 2027. Reflective coaching that uses astrology, not prediction, built around the pattern behind one goal.",
   inclusions: [
     { title: "Your chart, prepared", body: "An intake and full chart preparation before your first session." },
-    { title: "Four private sessions", body: "On video. You set the dates together with Gabs on your welcome call." },
+    { title: "Four private sessions", body: "On video. You set the dates together with Gabriela on your welcome call." },
     { title: "Your Q1 sky calendar", body: "The dates in early 2027 that matter for your chart." },
     { title: "Weekly check-ins", body: "Every Sunday, a rundown of your week in your personalised newsletter." },
     { title: "A before and after check-in", body: "One at the start and one at the end, so you can see what changed over the 90 days." },
@@ -46,12 +46,12 @@ export const OFFER = {
   ],
   notFor: [
     "You want predictions or quick answers.",
-    "You need support through a crisis. Gabs will point you to the right help instead.",
+    "You need support through a crisis. Gabriela will point you to the right help instead.",
     "You want a one-off reading. The Lab Draw or a single session suits that better.",
   ],
   howItWorks: [
     { title: "Book", body: "Your email and a few short questions, then pick a time. About two minutes." },
-    { title: "15-minute call", body: "A short video call with Gabs to see whether the Q1 Lab fits you." },
+    { title: "20-minute call", body: "A short video call with Gabriela to see whether the Q1 Lab fits you." },
     { title: "Start", body: "If it fits on both sides, you pay and book your welcome call, where you set your session dates together." },
   ],
   /** Variant B only: ties the instant reading to the offer. `{card}` and `{sun}` are filled in. */

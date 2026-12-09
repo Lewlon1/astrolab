@@ -1,4 +1,4 @@
-// Cal.com 15-minute call for /apply: embed config with metadata, and webhook parsing.
+// Cal.com 20-minute call for /apply: embed config with metadata, and webhook parsing.
 // Cal turns `metadata[key]` booking-page params into booking metadata, which comes
 // back on the webhook payload as `payload.metadata`.
 import { CAL_USERNAME } from "@/lib/booking";
@@ -7,8 +7,8 @@ import { resolveConcept, type ConceptKey } from "@/content/apply/concepts";
 import { isMarket, type Market } from "@/content/apply/offer";
 import { UTM_KEYS, type Utm } from "./validate";
 
-// TODO(Lewis): set NEXT_PUBLIC_APPLY_CAL_LINK to the real 15-minute event, e.g. "theastropsychelab/discovery-15".
-export const APPLY_CAL_LINK = process.env.NEXT_PUBLIC_APPLY_CAL_LINK || `${CAL_USERNAME}/15min`;
+// TODO(Lewis): set NEXT_PUBLIC_APPLY_CAL_LINK to the real 20-minute event, e.g. "theastropsychelab/discovery-20".
+export const APPLY_CAL_LINK = process.env.NEXT_PUBLIC_APPLY_CAL_LINK || `${CAL_USERNAME}/20min`;
 
 export type CalPrefill = {
   leadId: string;

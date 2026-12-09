@@ -1,6 +1,6 @@
 "use client";
 
-// The page video, right under the headline. It starts muted; its captions are burned in
+// The page video, right under the booking quiz. It starts muted; its captions are burned in
 // (most ad clicks arrive with the sound off). While no video file is set in content/apply/landing.ts
 // it is hidden, except in QA mode, where a labelled box shows where it will sit.
 import { useRef, useState } from "react";

@@ -87,7 +87,7 @@ export const STEPS: Step[] = [
   {
     id: "birth",
     title: "Your birth date and place",
-    hint: "Gabs looks at your chart before the call. An approximate time is fine; if you don't know it at all, leave it blank and you'll work it out together.",
+    hint: "Gabriela looks at your chart before the call. An approximate time is fine; if you don't know it at all, leave it blank and you'll work it out together.",
     fields: [
       { id: "birth_date", kind: "date", label: "Date of birth", required: true, maxLength: 10 },
       { id: "birth_place", kind: "text", label: "Town or city of birth", required: true, maxLength: 120 },
@@ -115,8 +115,8 @@ export const APPLICATION_UI = {
   submitting: "Sending…",
   saving: "Saving…",
   doneTitle: "Thank you. Now pick a time.",
-  doneBody: "Choose a time for your free 15-minute call with Gabs.",
-  calendarLabel: "Booking calendar for the 15-minute call",
+  doneBody: "Choose a time for your free 20-minute call with Gabriela.",
+  calendarLabel: "Booking calendar for the 20-minute call",
   bookFallback: "Calendar not loading? Open the booking page",
   errors: {
     email: "Enter an email address, like name@example.com.",
