@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CONCEPTS, CONCEPT_KEYS, resolveConcept } from "../concepts";
+import { CONCEPTS, CONCEPT_KEYS, heroFor, resolveConcept } from "../concepts";
 import { FAQ } from "../faq";
 import { FIT_STEP, NOT_NOW, QUESTIONS, STEPS } from "../application";
 import { CREDENTIAL } from "../proof";
@@ -63,6 +63,10 @@ describe("content/apply", () => {
     for (const k of ["default", ...CONCEPT_KEYS] as const) {
       expect(CONCEPTS[k].headline).not.toMatch(/^\s*(are|do|is) you\b/i);
     }
+  });
+
+  it("every ad shows the one default hero", () => {
+    expect(heroFor()).toBe(CONCEPTS.default);
   });
 
   it("resolves concept keys and falls back to default", () => {

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { track } from "@/lib/analytics/track";
+import { defaultConsent, readGeoCookie } from "@/lib/consent/region";
 
 /**
  * Marketing-cookie consent for GDPR / ePrivacy.
@@ -17,14 +18,17 @@ import { track } from "@/lib/analytics/track";
  * "granted" — marketing cookies allowed → Meta Pixel + ManyChat may load/fire.
  * "denied"  — marketing cookies refused → keep everything off.
  *
- * Only "necessary" cookies (none third-party here) run without consent.
+ * Only "necessary" cookies (none third-party here) run without consent, except in
+ * opt-out countries (US, see lib/consent/region.ts): there marketing starts "granted"
+ * with no banner unless the browser sends Global Privacy Control, and "Cookie Settings"
+ * turns it off. That default is not stored, so it follows the visitor's current country.
  * Vercel Analytics is cookieless and stays always-on.
  */
 export type ConsentState = "unset" | "granted" | "denied";
 
 type ConsentContextValue = {
   consent: ConsentState;
-  /** true only once the visitor has explicitly accepted marketing cookies. */
+  /** true once the visitor accepted marketing cookies, or by default in an opt-out country. */
   marketingAllowed: boolean;
   /** banner is shown when undecided, or when the visitor re-opens settings. */
   bannerVisible: boolean;
@@ -51,6 +55,15 @@ function logChoice(choice: "granted" | "denied") {
   }
 }
 
+/** Global Privacy Control signal (Sec-GPC), which some browsers and extensions send. */
+function gpc(): boolean {
+  try {
+    return (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+  } catch {
+    return false;
+  }
+}
+
 export function ConsentProvider({ children }: { children: ReactNode }) {
   // Start "unset" with the banner hidden so server and first client render match;
   // the real value is read from localStorage in the mount effect below.
@@ -62,6 +75,9 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored === "granted" || stored === "denied") {
         setConsent(stored);
+      } else if (defaultConsent(readGeoCookie(), gpc()) === "granted") {
+        // Opt-out country (US): on by default, no banner. Not persisted.
+        setConsent("granted");
       } else {
         // No prior choice → prompt.
         setBannerVisible(true);
@@ -137,7 +153,9 @@ export function useConsent() {
 export function hasMarketingConsent(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "granted";
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "granted" || stored === "denied") return stored === "granted";
+    return defaultConsent(readGeoCookie(), gpc()) === "granted";
   } catch {
     return false;
   }

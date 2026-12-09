@@ -1,10 +1,10 @@
 // /apply/[market] — ads-only landing page (experiment lp_r1).
 // Market, concept (?c=) and variant (cookie set by middleware) are all resolved
-// here on the server, so the matching hero is in the first HTML.
+// here on the server. Every concept shows the same hero; the concept is only recorded.
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { CONCEPTS, resolveConcept } from "@/content/apply/concepts";
+import { heroFor, resolveConcept } from "@/content/apply/concepts";
 import { isMarket } from "@/content/apply/offer";
 import { PAGE_META } from "@/content/apply/ui";
 import { getVariant, isQa } from "@/lib/experiments";
@@ -31,7 +31,7 @@ export default function ApplyPage({ params, searchParams }: { params: Params; se
   const c = cookies();
   const variant = getVariant(h, c);
   const qa = isQa(h, c);
-  const hero = CONCEPTS[concept];
+  const hero = heroFor();
 
   return (
     <LpProvider value={{ variant, concept, market, qa }}>

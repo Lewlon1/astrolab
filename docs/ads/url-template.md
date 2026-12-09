@@ -1,38 +1,44 @@
-# Meta ad URLs for the /apply split test (lp_r1)
+# Meta ad URLs for the landing page (lp_r1)
 
-Paste these as the ad's **Website URL** in Meta Ads Manager. Use `www.`: the bare domain redirects, which adds a hop on every click.
+Every ad points to one page: **`/apply/us`**, the US (`$`) landing page. All ads show the same headline ("Welcome to the Lab. Where astrology and psychology meet."), whatever the ad says.
 
-`{{ad.name}}` is a Meta dynamic parameter. Meta replaces it with the ad's name, so name ads clearly (for example `c2_static_v1`).
+## The URL
 
-## UK (£), one ad set
+Paste this as each ad's **Website URL** in Meta Ads Manager, changing only the `c=` tag:
 
-| Concept | URL |
-|---|---|
-| c1 | `https://www.theastropsychelab.com/apply/uk?c=c1&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c2 | `https://www.theastropsychelab.com/apply/uk?c=c2&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c3 | `https://www.theastropsychelab.com/apply/uk?c=c3&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c4 | `https://www.theastropsychelab.com/apply/uk?c=c4&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c5 | `https://www.theastropsychelab.com/apply/uk?c=c5&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
+```
+https://www.theastropsychelab.com/apply/us?c=c1&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}
+```
 
-## US ($), one ad set
-
-| Concept | URL |
-|---|---|
-| c1 | `https://www.theastropsychelab.com/apply/us?c=c1&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c2 | `https://www.theastropsychelab.com/apply/us?c=c2&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c3 | `https://www.theastropsychelab.com/apply/us?c=c3&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c4 | `https://www.theastropsychelab.com/apply/us?c=c4&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-| c5 | `https://www.theastropsychelab.com/apply/us?c=c5&utm_source=meta&utm_medium=paid_social&utm_campaign=lp_r1&utm_content={{ad.name}}` |
-
-## Rules for the test
-
-- **One ad set per market.** Don't split the variants by ad set. The site assigns A or B, so Meta's delivery can't bias the split.
+- **Use `www.`**: the bare domain redirects, which adds a hop on every click.
+- **`c=`** labels the ad's creative angle for reporting (`c1`–`c5`, or leave it out). It no longer changes the page; it only shows up in the readout, so you can compare angles.
+- **`{{ad.name}}`** is a Meta dynamic parameter: Meta replaces it with the ad's name. Name ads clearly (for example `c2_static_v1`).
 - **Never put `v=` in an ad URL.** `?v=a` / `?v=b` are for QA only: they mark the visit `qa=true`, and the readout drops it.
-- **Don't edit live ads mid-test.** Editing resets learning and mixes two versions under one name. Duplicate the ad instead, and give the copy a new name.
-- **Optimise for `Lead`** (fired when the email is captured, after cookie consent) in round 1. There won't be enough `Schedule` events (booked calls) to optimise on.
-- A concept key the site doesn't know (`c9`, or a typo) falls back to the default hero. Check each ad's preview link opens the right headline before publishing.
 
-## Checking an ad before launch
+## Campaign settings
 
-1. Open the URL in a private window. The headline should match the ad's concept, and the price should show in the right currency.
-2. To see a specific variant, add `&v=a` or `&v=b`. That browser is then flagged as QA for 30 days. Clear the `lp_v` and `lp_qa` cookies to reset it.
+- **Location: United States, "People living in this location".** Meta's default, "People living in or recently in this location", also reaches tourists. Advantage+ audience can widen who sees the ad, but it keeps location as a hard limit.
+- **One ad set.** There is one page and one market, so there's nothing to split by ad set.
+- **Optimise for `Lead`** (the email given in the booking form). `Schedule` (a booked call) is tracked too, but there won't be enough of them for Meta to optimise on at first.
+- **Don't edit live ads.** Editing resets learning and mixes two versions under one name. Duplicate the ad instead, and give the copy a new name.
+
+## What Meta sees
+
+| Event | When | Sent from |
+|---|---|---|
+| `PageView` | Every page | Browser |
+| `Lead` | Email given in the booking form | Browser |
+| `Schedule` | Call booked in the calendar, or through the Cal.com link | Browser **and** server (Conversions API, same event ID, so Meta counts it once) |
+
+- **US visitors** have the pixel on by default, with no cookie banner. They can turn it off from "Cookie Settings" in the footer. Browsers that send Global Privacy Control still get the banner.
+- **Visitors from anywhere else** (travellers, shared links, VPNs) get the opt-in banner. They can still book, but Meta sees their events only if they tap "Sounds good".
+- **Server-side `Schedule` needs `META_CAPI_ACCESS_TOKEN`** in Vercel (Events Manager → the pixel → Settings → Conversions API → Generate access token). Without it, only the browser sends `Schedule`.
+
+## Checking before launch
+
+1. Open the URL in a private window. Check the headline above and that the price is in dollars.
+2. In Events Manager → **Test Events**, open the page and give an email: `PageView` and `Lead` should arrive. Book a test call (cancel it afterwards): `Schedule` should arrive.
+3. To see the server-side `Schedule` in Test Events, set `META_CAPI_TEST_EVENT_CODE` in Vercel to the code shown there. **Remove it before the ads go live**, or real bookings will only count as test events.
+4. To check variant B (off unless `LP_SPLIT=on`), add `&v=b`. That browser is then flagged as QA for 30 days; clear the `lp_v` and `lp_qa` cookies to reset it.
+
+The UK page (`/apply/uk`, `£`) still works, but no ads point to it.

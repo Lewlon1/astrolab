@@ -1,6 +1,8 @@
 // DRAFT — Gabs to rewrite in her voice
-// One hero per ad concept. The ad's `?c=` key picks the hero, so the page repeats
-// the promise of the ad that sent the click. Unknown or missing keys use `default`.
+// Since 9 Dec 2026 every ad shows the one default hero (heroFor below): /apply/us is the
+// single landing page. The ad's `?c=` key is still read and recorded, so the readout can
+// tell which ad brought each visitor. c1–c5 are kept for reference, not shown.
+// Originally: one hero per ad concept, so the page repeated the promise of the ad.
 // Headlines are each concept's hook 1 from Acquisition Bible v3 section 5, except c2:
 // its hooks name Gabs's training, which waits on the credential wording (OQ 5), so it
 // uses hook 3. Rules (Hard rule 4): no "Are you…?" personal-attribute hooks, no
@@ -21,15 +23,12 @@ export type ConceptKey = (typeof CONCEPT_KEYS)[number] | "default";
 const PROOF = "Led by Gabriela, founder of The Astro Psyche Lab. Ten places in the January cohort.";
 
 export const CONCEPTS: Record<ConceptKey, Hero> = {
-  // Default: written to match the one-tap question (done the work, copied routines, lost
-  // motivation, discipline). Changed 8 Dec 2026, wording direction from Lewis: discipline aimed at the
-  // wrong goal or habits is still useless at Lewis's request; it no longer repeats the
-  // ads' shared body line word for word.
+  // Default: short welcome, changed 9 Dec 2026 at Lewis's request (the discipline headline read
+  // as wordy). "Investing in yourself pays off" was left out: it's an outcome promise (Hard rule 4).
   default: {
-    headline: "It was never about discipline.",
-    emphasis: "It was about pouring it into the wrong container.",
-    subhead:
-      "Discipline spent on the wrong goal, or on habits built for someone else, still gets you nowhere. Ninety days with Gabriela to find what fits you: psychology for the pattern behind your goal, your chart for where it shows up, and four private sessions to change it.",
+    headline: "Welcome to the Lab.",
+    emphasis: "Where astrology and psychology meet.",
+    subhead: "A 90-day experiment in self-discovery: four private sessions with Gabriela, January to March.",
     proof: PROOF,
   },
   // C1 · The Hypothesis
@@ -67,6 +66,11 @@ export const CONCEPTS: Record<ConceptKey, Hero> = {
     proof: PROOF,
   },
 };
+
+/** The hero for a visit. Always the default: every ad lands on the same page. */
+export function heroFor(): Hero {
+  return CONCEPTS.default;
+}
 
 /** Maps a raw `?c=` value to a known concept key. Anything unknown is "default". */
 export function resolveConcept(raw: unknown): ConceptKey {
