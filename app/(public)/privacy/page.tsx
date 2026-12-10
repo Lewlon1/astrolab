@@ -30,15 +30,15 @@ const COOKIES: Row[] = [
       "Measures ad performance and builds retargeting audiences. Sends data to Meta, including via Meta's Conversions API.",
     purposeEs:
       "Mide el rendimiento de los anuncios y crea audiencias de retargeting. Envía datos a Meta, incluso a través de la Conversions API de Meta.",
-    categoryEn: "Marketing / consent required",
-    categoryEs: "Marketing / requiere consentimiento",
+    categoryEn: "Marketing / consent required (on by default in the US)",
+    categoryEs: "Marketing / requiere consentimiento (activa por defecto en EE. UU.)",
   },
   {
     name: "ManyChat",
     purposeEn: "Powers the chat / messaging widget.",
     purposeEs: "Hace funcionar el chat / widget de mensajería.",
-    categoryEn: "Marketing / consent required",
-    categoryEs: "Marketing / requiere consentimiento",
+    categoryEn: "Marketing / consent required (on by default in the US)",
+    categoryEs: "Marketing / requiere consentimiento (activa por defecto en EE. UU.)",
   },
 ];
 
@@ -84,8 +84,8 @@ export default function PrivacyPage() {
           >
             <p className="m-0 mb-5">
               <LangText
-                en="The Astro Psyche Lab (Barcelona, Spain) uses cookies and similar technologies. Necessary cookies run so the site works and so we can measure traffic anonymously. Marketing cookies — the Meta Pixel and our chat widget — only run after you accept them. You can change or withdraw your choice at any time."
-                es="The Astro Psyche Lab (Barcelona, España) usa cookies y tecnologías similares. Las cookies necesarias funcionan para que el sitio opere y para medir el tráfico de forma anónima. Las cookies de marketing — el Meta Pixel y nuestro chat — solo funcionan después de que las aceptes. Puedes cambiar o retirar tu elección en cualquier momento."
+                en="The Astro Psyche Lab (Barcelona, Spain) uses cookies and similar technologies. Necessary cookies run so the site works and so we can measure traffic anonymously. Marketing cookies — the Meta Pixel and our chat widget — only run after you accept them. If you visit from the United States, they are on by default and you can turn them off; we don't turn them on by default if your browser sends a Global Privacy Control signal. You can change or withdraw your choice at any time."
+                es="The Astro Psyche Lab (Barcelona, España) usa cookies y tecnologías similares. Las cookies necesarias funcionan para que el sitio opere y para medir el tráfico de forma anónima. Las cookies de marketing — el Meta Pixel y nuestro chat — solo funcionan después de que las aceptes. Si nos visitas desde Estados Unidos, están activas por defecto y puedes desactivarlas; no las activamos por defecto si tu navegador envía una señal de Global Privacy Control. Puedes cambiar o retirar tu elección en cualquier momento."
               />
             </p>
 
@@ -151,8 +151,8 @@ export default function PrivacyPage() {
             </h2>
             <p className="m-0 mb-5">
               <LangText
-                en="Use the button below (also in the footer of every page) to review or change your cookie consent."
-                es="Usa el botón de abajo (también en el pie de cada página) para revisar o cambiar tu consentimiento de cookies."
+                en="Use the button below (also in the footer of every page) to review or change your cookie consent, or to turn marketing cookies off."
+                es="Usa el botón de abajo (también en el pie de cada página) para revisar o cambiar tu consentimiento de cookies, o para desactivar las cookies de marketing."
               />
             </p>
             <div
