@@ -3,9 +3,9 @@ import Founder from "@/components/Founder";
 import JungRibbon from "@/components/JungRibbon";
 
 export const metadata = {
-  title: "About Gabs",
+  title: "About Gabriela",
   description:
-    "The human behind the charts. Gabs blends astrology with psychology to help you decode your patterns and rewrite your story.",
+    "The human behind the charts. Gabriela blends astrology with psychology to help you decode your patterns and rewrite your story.",
 };
 
 const approaches = [

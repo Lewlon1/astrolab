@@ -257,7 +257,7 @@ export default async function BlogPostPage({ params }: Props) {
                 marginBottom: "0.5rem",
               }}
             >
-              Gabs
+              Gabriela
             </h3>
             <p
               style={{
