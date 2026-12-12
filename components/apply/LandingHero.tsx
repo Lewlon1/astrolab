@@ -15,6 +15,9 @@ export default function LandingHero({ hero, market }: { hero: HeroCopy; market: 
   );
   return (
     <section aria-labelledby="lp-hero-title" className="flex flex-col gap-5">
+      {hero.kicker && (
+        <p className="m-0 font-dm-mono text-[13px] uppercase tracking-[0.12em] text-coral2">{hero.kicker}</p>
+      )}
       <h1
         id="lp-hero-title"
         className="m-0 font-fraunces text-[clamp(32px,7vw,50px)] font-medium leading-[1.08] tracking-[-0.01em] !text-deepBrown [text-wrap:balance]"
@@ -28,6 +31,7 @@ export default function LandingHero({ hero, market }: { hero: HeroCopy; market: 
         )}
       </h1>
       <p className="m-0 max-w-[56ch] text-[17px] text-midBrown">{hero.subhead}</p>
+      {hero.body && <p className="m-0 max-w-[56ch] text-[16px] text-midBrown">{hero.body}</p>}
       <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 font-dm-mono text-[13px] text-deepBrown">
         <li className="font-medium text-coral2">{OFFER_LINE.call}</li>
         {facts.map((f) => (

@@ -40,11 +40,12 @@ export const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-// Hidden until Lewis and Gabs agree the wording (OQ 5); null hides the line on the page.
-// Last draft: "Gabs is an astrologer and coach. Her background includes training in
-// psychotherapy, which shapes how she reads a chart: as a set of questions, not answers."
-// Background only, never a claim about the offer.
-export const CREDENTIAL = null as string | null;
+// Set 12 Dec 2026 at Lewis's request: bio only, never in the hero or ad copy (OQ 5).
+// Background only, never a claim about the offer. Gabs still to confirm the wording.
+export const CREDENTIAL =
+  "Gabriela is a trained psychotherapist and astrologer. That background shapes how she reads a chart: as a set of questions, not answers." as
+    | string
+    | null;
 
 export const ABOUT = {
   title: "About Gabriela",

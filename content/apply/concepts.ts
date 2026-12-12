@@ -9,10 +9,14 @@
 // outcome promises, no "accurate"/"best", no destiny language.
 
 export type Hero = {
+  /** Optional small label above the headline. */
+  kicker?: string;
   headline: string;
   /** Optional end of the headline, set in italic accent colour. */
   emphasis?: string;
   subhead: string;
+  /** Optional second paragraph under the subhead. */
+  body?: string;
   /** First proof line, shown under the button. */
   proof: string;
 };
@@ -25,10 +29,16 @@ const PROOF = "Led by Gabriela, founder of The Astro Psyche Lab. Ten places in t
 export const CONCEPTS: Record<ConceptKey, Hero> = {
   // Default: short welcome, changed 9 Dec 2026 at Lewis's request (the discipline headline read
   // as wordy). "Investing in yourself pays off" was left out: it's an outcome promise (Hard rule 4).
+  // 12 Dec 2026: kicker, subhead and body are Lewis's copy, used in full. The credential
+  // ("trained psychotherapist & astrologer") lives in the bio only (CREDENTIAL in proof.ts),
+  // so the hero doesn't frame the offer as therapy.
   default: {
+    kicker: "Your Q1 experiment for 2027",
     headline: "Welcome to the Lab.",
     emphasis: "Where astrology and psychology meet.",
-    subhead: "A 90-day experiment in self-discovery: four private sessions with Gabriela, January to March.",
+    subhead:
+      "90 days of self-discovery, habit restructuring and intentional action. An opportunity to understand yourself differently, rethink your routines and build habits that support the life you're working towards.",
+    body: "Through a personalized framework combining astrology and psychology, we'll explore what drives you, identify patterns that hold you back and develop a more sustainable approach to discipline.",
     proof: PROOF,
   },
   // C1 · The Hypothesis

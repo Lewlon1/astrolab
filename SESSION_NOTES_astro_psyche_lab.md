@@ -1397,3 +1397,20 @@ Left as "Gabs" on purpose:
 - Outside the repo: blog post bodies stored in Supabase, MailerLite email templates, Cal.com event and profile name, Instagram bio. These must be changed by hand.
 
 Lesson: rename only lines that aren't comments, then check the rendered pages for leftover names (`curl` the page and grep), not just the source.
+
+## 12 Dec 2026 — /apply hero: new Q1 2027 copy, credential in the bio
+
+Files: `content/apply/concepts.ts` (default hero: new `kicker` "Your Q1 experiment for 2027", new subhead, new `body` paragraph; optional `kicker`/`body` fields on `Hero`), `components/apply/LandingHero.tsx` (renders `kicker` above the H1 and `body` under the subhead), `content/apply/proof.ts` (`CREDENTIAL` set: "Gabriela is a trained psychotherapist and astrologer…"; shows in the bio on /apply via `LandingBio` and in `Proof.tsx`).
+
+Decisions (Lewis):
+- "Trained psychotherapist & astrologer" goes in the **bio only**, never the hero or ad copy. Reason: Hard rule 4 / Meta health-claim review, and the FAQ says "it isn't a substitute for therapy" — a therapist-led hero contradicts that. OQ 5 is now partly settled; **Gabs still to confirm the wording and where she is licensed** ("psychotherapist" is a regulated title in many US states and some EU countries).
+- Full copy used, including first-person "we'll explore" (the rest of the page speaks about Gabriela in third person — revisit if it reads oddly).
+
+Checked: `npm run lint` (no new warnings), `npm test` (55 files / 406 passed), `npm run build` (ok), and a screenshot of /apply/us at iPhone 13 size.
+
+Open / risk:
+- **Above the fold:** on a phone the hero now fills the first screen; the booking quiz ("Start here") starts below it, behind the cookie banner. Watch quiz-start rate against last week; if it drops, cut the `body` paragraph first.
+
+Lessons:
+- `Hard rule 4` comes from the Acquisition Bible v3 (not in the repo); the enforced list lives in `content/apply/__tests__/content.test.ts`. A credential with "therapist" passes only through `CREDENTIAL`, which must contain the word "background".
+- Global Playwright isn't found if `NODE_PATH` points at the project's `node_modules`; use `NODE_PATH=$(npm root -g)`. `/apply/us` never reaches `networkidle` (video/analytics), so wait for `load` plus a short delay.
