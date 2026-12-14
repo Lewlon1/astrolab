@@ -6,8 +6,17 @@ declare global {
   }
 }
 
+/**
+ * The only hosts allowed to load the pixel. Vercel preview deployments and localhost
+ * load nothing, so test traffic never reaches the live dataset.
+ */
+export const PIXEL_HOSTS: ReadonlySet<string> = new Set(["theastropsychelab.com", "www.theastropsychelab.com"]);
+
+export const pixelHostAllowed = (hostname: string | null | undefined): boolean =>
+  Boolean(hostname) && PIXEL_HOSTS.has(hostname!.toLowerCase());
+
 const ready = () =>
-  typeof window !== "undefined" && typeof window.fbq === "function";
+  typeof window !== "undefined" && pixelHostAllowed(window.location.hostname) && typeof window.fbq === "function";
 
 export const pageview = () => {
   if (ready()) window.fbq!("track", "PageView");
@@ -18,38 +27,84 @@ export const track = (event: string, params?: Record<string, unknown>) => {
 };
 
 /**
- * Fire the Lead conversion with Advanced Matching.
- *
- * Passing the visitor's email lets the Pixel normalise + SHA-256 hash it
- * (client-side — the raw email never leaves the browser) and attach it to the
- * event. The Conversions API Gateway then forwards that hashed email server-side,
- * which raises Event Match Quality and helps Meta attribute the conversion even
- * when cookies/iOS block the browser pixel.
- *
- * No-ops safely if fbq hasn't loaded (i.e. before cookie consent).
+ * Advanced Matching: re-init with the visitor's email. The pixel normalises and SHA-256
+ * hashes it in the browser (the raw email never leaves it), which helps Meta attribute the
+ * event. Does not re-fire PageView.
  */
-export const trackLead = (email?: string, contentName = "newsletter_signup") => {
-  if (!ready()) return;
+function matchEmail(email?: string) {
   const normalized = email?.trim().toLowerCase();
-  if (FB_PIXEL_ID && normalized) {
-    // Re-init augments the pixel with Advanced Matching data; the library hashes
-    // `em` before it is sent. Does not re-fire PageView.
-    window.fbq!("init", FB_PIXEL_ID, { em: normalized });
-  }
-  window.fbq!("track", "Lead", { content_name: contentName });
-};
+  if (FB_PIXEL_ID && normalized) window.fbq!("init", FB_PIXEL_ID, { em: normalized });
+}
+
+/** Where an email was given. Each sends CompleteRegistration, never Lead. */
+export type RegistrationSource = "lp_email" | "newsletter" | "lab_draw";
 
 /**
- * A booked call (Cal embed `bookingSuccessful`). No-ops before consent, like everything here.
- * `eventId` matches the server's Conversions API event (see scheduleEventId), so Meta
- * counts the booking once when both arrive.
+ * An email given: /apply step 2, a newsletter form or the Lab Draw gate.
+ * CompleteRegistration, not Lead: Lead is kept for booked discovery calls only, so the
+ * Lead count in Ads Manager equals booked calls. No-ops before consent.
  */
-export const trackSchedule = (params?: Record<string, unknown>, eventId?: string) => {
-  if (ready()) window.fbq!("track", "Schedule", params, eventId ? { eventID: eventId } : undefined);
+export const trackRegistration = (email: string | undefined, source: RegistrationSource) => {
+  if (!ready()) return;
+  matchEmail(email);
+  window.fbq!("track", "CompleteRegistration", { content_name: source });
 };
 
 /** Shared browser/server event ID for a booked /apply call. */
 export const scheduleEventId = (leadId: string) => `schedule_${leadId}`;
+/** Event ID for the Lead a booked call sends. A future server-side Lead must reuse it. */
+export const leadEventId = (leadId: string) => `lead_${leadId}`;
+
+const firedThisPage = new Set<string>();
+
+function sessionStore(): Pick<Storage, "getItem" | "setItem"> | null {
+  try {
+    return typeof window !== "undefined" ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Runs `fn` once per browser tab session for `key`, so a re-render, a retried callback or
+ * going back and forward can't send the same conversion twice. Returns whether it ran.
+ */
+export function onceInSession(key: string, fn: () => void, store = sessionStore()): boolean {
+  if (firedThisPage.has(key)) return false;
+  try {
+    if (store?.getItem(key)) {
+      firedThisPage.add(key);
+      return false;
+    }
+  } catch {
+    // storage blocked: the in-page guard still applies
+  }
+  firedThisPage.add(key);
+  try {
+    store?.setItem(key, "1");
+  } catch {
+    // noop
+  }
+  fn();
+  return true;
+}
+
+/**
+ * A booked discovery call on /apply (Cal embed `bookingSuccessful`, so only a confirmed
+ * booking). Sends Lead (the ad set's conversion) and Schedule, each once per lead.
+ * Schedule's event ID matches the server's Conversions API event (lib/apply/booking.ts),
+ * so Meta counts it once when both arrive. No-ops before consent.
+ */
+export const trackBookedCall = ({ leadId, market, email }: { leadId: string; market: string; email?: string }) => {
+  if (!ready()) return;
+  matchEmail(email);
+  onceInSession(`apl.meta.lead.${leadId}`, () =>
+    window.fbq!("track", "Lead", { content_name: "q1_lab_discovery_call", market }, { eventID: leadEventId(leadId) }),
+  );
+  onceInSession(`apl.meta.schedule.${leadId}`, () =>
+    window.fbq!("track", "Schedule", { content_name: "lp_r1_call" }, { eventID: scheduleEventId(leadId) }),
+  );
+};
 
 const readCookie = (name: string): string | null => {
   if (typeof document === "undefined") return null;
@@ -60,10 +115,12 @@ const readCookie = (name: string): string | null => {
 /**
  * Cal booking metadata that lets the Cal webhook send Schedule to Meta from the server:
  * the consent flag (the server sends nothing without it) and Meta's browser and click IDs,
- * which help Meta match the booking to the ad. Empty without marketing consent.
+ * which help Meta match the booking to the ad. Empty without marketing consent, and on any
+ * host that isn't production.
  */
 export function adMatchParams(marketingAllowed: boolean): Record<string, string> {
-  if (!marketingAllowed) return {};
+  // Off a production host (preview deployment, localhost) the server must not send to Meta either.
+  if (!marketingAllowed || typeof window === "undefined" || !pixelHostAllowed(window.location.hostname)) return {};
   const out: Record<string, string> = { "metadata[ad_ok]": "1" };
   const fbp = readCookie("_fbp");
   if (fbp) out["metadata[fbp]"] = fbp;

@@ -19,7 +19,21 @@ export type CalPrefill = {
   concept: ConceptKey;
   market: Market;
   utm: Utm;
+  /** Meta match data, only with consent on a production host (see metaMatchFromHeaders). */
+  match?: MetaMatch | null;
 };
+
+/** The visitor's IP address and user agent, for the Conversions API events sent on booking. */
+export type MetaMatch = { clientIp: string | null; userAgent: string | null };
+
+const IP_RE = /^[0-9a-f.:]{3,45}$/i;
+
+/** Reads the visitor's IP and user agent from their own request to /api/apply. */
+export function metaMatchFromHeaders(headers: { get(name: string): string | null }): MetaMatch {
+  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const ua = headers.get("user-agent")?.trim() ?? "";
+  return { clientIp: IP_RE.test(ip) ? ip : null, userAgent: ua ? ua.slice(0, 400) : null };
+}
 
 /** Booking-page params: prefill + metadata. Empty values are dropped. */
 export function calParams(p: CalPrefill): Record<string, string> {
@@ -36,6 +50,8 @@ export function calParams(p: CalPrefill): Record<string, string> {
     const v = p.utm[k];
     if (v) out[`metadata[${k}]`] = v;
   }
+  if (p.match?.clientIp) out["metadata[client_ip]"] = p.match.clientIp;
+  if (p.match?.userAgent) out["metadata[client_ua]"] = p.match.userAgent;
   return out;
 }
 
@@ -62,6 +78,9 @@ export type LpBooking = {
   fbc: string | null;
   /** The attendee's email, for the hashed Conversions API match. */
   email: string | null;
+  /** The visitor's IP and user agent, captured by /api/apply with consent. */
+  clientIp: string | null;
+  userAgent: string | null;
 };
 
 /** A Cal webhook body for a new /apply booking, or null for anything else. */
@@ -95,5 +114,7 @@ export function parseLpBooking(body: unknown): LpBooking | null {
     fbp: s(m.fbp),
     fbc: s(m.fbc),
     email,
+    clientIp: typeof m.client_ip === "string" && IP_RE.test(m.client_ip) ? m.client_ip : null,
+    userAgent: typeof m.client_ua === "string" && m.client_ua ? m.client_ua.slice(0, 400) : null,
   };
 }

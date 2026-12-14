@@ -1414,3 +1414,23 @@ Open / risk:
 Lessons:
 - `Hard rule 4` comes from the Acquisition Bible v3 (not in the repo); the enforced list lives in `content/apply/__tests__/content.test.ts`. A credential with "therapist" passes only through `CREDENTIAL`, which must contain the word "background".
 - Global Playwright isn't found if `NODE_PATH` points at the project's `node_modules`; use `NODE_PATH=$(npm root -g)`. `/apply/us` never reaches `networkidle` (video/analytics), so wait for `load` plus a short delay.
+
+## 14 Dec 2026 — Meta Lead = booked discovery call; pixel on production only; $589
+
+What broke:
+- The Meta ad set optimises for **Lead**, but Lead fired on any email (booking-form step 2, newsletter, Lab Draw). A booked call sent only Schedule, so Meta was optimising for emails, not calls.
+- Vercel preview deployments (`astrolab-git-…vercel.app`) loaded the pixel and sent PageViews to the live dataset, because the pixel ID env var is set for Preview too.
+- PR #26 was merged before its last commit ($549 → $589) reached it, so `main` kept $549.
+
+Fix:
+- `lib/fbpixel.ts`: `trackBookedCall` sends Lead (`q1_lab_discovery_call`, `eventID: lead_<leadId>`) and Schedule (`schedule_<leadId>`) on Cal's `bookingSuccessful`, once per lead per session (`onceInSession`). Every email now sends `CompleteRegistration` (`lp_email` / `newsletter` / `lab_draw`).
+- Pixel loads only on `theastropsychelab.com` / `www.`: `components/MetaPixel.tsx` checks the browser host after mount, and every `fbq` call and `adMatchParams` (the server Schedule flag) check it too. A hostname check rather than `VERCEL_ENV` because it runs in the browser with no env setup and also covers localhost.
+- Consent unchanged (Lewis): US starts opted in with no banner; everyone else gets the opt-in banner on /apply.
+
+Lessons:
+- "Lead" in Ads Manager is whatever the code calls Lead. Check what fires it before choosing the optimisation event.
+- A browser that once chose "No thanks" shows no banner and no pixel; audit tracking in a fresh private window (and `?geo=US` locally).
+- Before merging a PR, check its head commit is the one you expect; a commit pushed during the merge is left out.
+- Don't run `npm run build` in a folder whose `next dev` preview is running: both write `.next/`.
+- Server Lead and Schedule (added the same day): sent from the **Cal webhook** (`lib/apply/booking.ts` `sendLpConversions`), not from `/api/apply`, because `/api/apply` runs at form submit, before a time is picked. `/api/apply` only captures the visitor's IP and user agent (with consent, on production) into Cal metadata. Same event IDs as the browser; once per booking via the `lp_call_booked` dedupe key. `META_CAPI_ACCESS_TOKEN` and `META_PIXEL_ID` set in Vercel production by Lewis.
+- The Cal webhook doesn't wait for Gabriela to approve a booking: `BOOKING_REQUESTED` counts as booked.

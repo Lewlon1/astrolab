@@ -13,7 +13,7 @@ import type { InstantReading } from "@/lib/lab/reading";
 import { signChip } from "@/content/lab/reading";
 import { drawCards } from "@/lib/lab/deck";
 import { track } from "@/lib/analytics/track";
-import { trackLead } from "@/lib/fbpixel";
+import { trackRegistration } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 import LabDeck, { HAND_SIZE } from "./LabDeck";
 import BirthForm, { type BirthValues, type FormError, type PlaceChoice } from "./BirthForm";
@@ -209,7 +209,7 @@ export default function LabDraw({ src, authError }: Props) {
       setGateError(r.error);
       return;
     }
-    if (marketingAllowed) trackLead(values.email);
+    if (marketingAllowed) trackRegistration(values.email, "lab_draw");
     // The profile is ready now: open it in this tab. Keep the form busy while the page loads.
     if (r.data.profile) {
       router.push(r.data.emailSent === false ? "/lab/profile?mail=failed" : "/lab/profile");

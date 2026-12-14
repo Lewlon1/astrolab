@@ -10,7 +10,7 @@ import Cal, { getCalApi } from "@calcom/embed-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CAL_BRAND } from "@/lib/booking";
 import { flush } from "@/lib/analytics/track";
-import { adMatchParams, scheduleEventId, trackSchedule } from "@/lib/fbpixel";
+import { adMatchParams, trackBookedCall } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 import { APPLICATION_UI, FIT_STEP, NOT_NOW, STEPS, type Question, type Step } from "@/content/apply/application";
 import { NOT_NOW as NOT_NOW_UI, QUIZ } from "@/content/apply/landing";
@@ -173,15 +173,16 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial]);
 
-  // Cal embed: brand it, and record a booked call (plus Meta Schedule after consent; the Cal
-  // webhook sends the same event from the server, with the same event ID).
+  // Cal embed: brand it, and record a booked call. After consent this sends Meta Lead (the ad
+  // set's conversion) and Schedule, once each per lead; the Cal webhook can send the same
+  // Schedule from the server, with the same event ID.
   useEffect(() => {
     if (!cal) return;
     let api: Awaited<ReturnType<typeof getCalApi>> | undefined;
     const onBooked = () => {
       lpTrack("lp_call_booked", { via: "cal_embed" });
       flush();
-      if (marketingAllowed && captured) trackSchedule({ content_name: "lp_r1_call" }, scheduleEventId(captured.leadId));
+      if (marketingAllowed && captured) trackBookedCall({ leadId: captured.leadId, market, email: captured.email });
     };
     (async () => {
       api = await getCalApi();
@@ -189,7 +190,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
       api("on", { action: "bookingSuccessful", callback: onBooked });
     })();
     return () => api?.("off", { action: "bookingSuccessful", callback: onBooked });
-  }, [cal, lpTrack, marketingAllowed, captured]);
+  }, [cal, lpTrack, marketingAllowed, captured, market]);
 
   const price = OFFER.price[market].full;
   const labelFor = (q: Question) => q.label.replace("{price}", price);
@@ -201,6 +202,9 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const submit = async () => {
     if (!captured) return;
     setBusy(true);
+    // Consent flag + Meta IDs ride along as Cal metadata, for the server-side Lead and Schedule.
+    // Empty without consent or off production; then the server adds no IP or user agent either.
+    const ad = adMatchParams(marketingAllowed);
     const r = await postJson<{ ok: true; cal: CalBooking }>("/api/apply", {
       leadId: captured.leadId,
       email: captured.email,
@@ -209,6 +213,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
       concept,
       market,
       utm,
+      adOk: Object.keys(ad).length > 0,
     });
     setBusy(false);
     if (!r.ok) {
@@ -218,8 +223,6 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     }
     lpTrack("lp_application_submitted");
     flush();
-    // Consent flag + Meta IDs ride along as Cal metadata, for the server-side Schedule event.
-    const ad = adMatchParams(marketingAllowed);
     const url = new URL(r.data.cal.url);
     for (const [k, v] of Object.entries(ad)) url.searchParams.set(k, v);
     setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...ad }, url: url.toString() });

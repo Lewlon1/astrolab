@@ -2,7 +2,7 @@
 // Additive: only acts on bookings whose metadata came from /apply. Never throws.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { EXPERIMENT_ID } from "@/lib/experiments";
-import { scheduleEventId } from "@/lib/fbpixel";
+import { leadEventId, scheduleEventId } from "@/lib/fbpixel";
 import { sendCapiEvent } from "@/lib/meta/capi";
 import { parseLpBooking, type LpBooking } from "./cal";
 import { recordLpEvent } from "./events";
@@ -10,29 +10,39 @@ import { recordLpEvent } from "./events";
 const SITE = "https://www.theastropsychelab.com";
 
 /**
- * Meta Schedule from the server (Conversions API), only when the visitor had marketing
- * consent at booking time. Same event ID as the browser pixel, so Meta counts it once;
- * Cal retries are deduplicated the same way.
+ * Meta Lead and Schedule from the server (Conversions API) for a booked discovery call, only
+ * when the visitor had marketing consent on a production host at booking time. Same event IDs
+ * as the browser pixel (lib/fbpixel.ts trackBookedCall), so Meta counts each event once.
+ * Match data: hashed email and lead ID, plus fbp/fbc and the visitor's IP and user agent,
+ * which /api/apply captured from their own request.
  */
-export async function sendLpSchedule(b: LpBooking, send: typeof sendCapiEvent = sendCapiEvent): Promise<boolean> {
-  if (!b.adOk) return false;
-  return send({
-    eventName: "Schedule",
-    eventId: scheduleEventId(b.leadId),
+export async function sendLpConversions(
+  b: LpBooking,
+  send: typeof sendCapiEvent = sendCapiEvent,
+): Promise<{ lead: boolean; schedule: boolean }> {
+  if (!b.adOk) return { lead: false, schedule: false };
+  const base = {
     eventTime: Math.floor(Date.now() / 1000),
     sourceUrl: `${SITE}/apply/${b.market}`,
     email: b.email,
+    externalId: b.leadId,
+    clientIp: b.clientIp,
+    userAgent: b.userAgent,
     fbp: b.fbp,
     fbc: b.fbc,
-    customData: { content_name: "lp_r1_call" },
-  });
+  };
+  const [lead, schedule] = await Promise.all([
+    send({ ...base, eventName: "Lead", eventId: leadEventId(b.leadId), customData: { content_name: "q1_lab_discovery_call", market: b.market } }),
+    send({ ...base, eventName: "Schedule", eventId: scheduleEventId(b.leadId), customData: { content_name: "lp_r1_call" } }),
+  ]);
+  return { lead, schedule };
 }
 
 export async function recordLpBooking(admin: SupabaseClient, body: unknown): Promise<void> {
   try {
     const b = parseLpBooking(body);
     if (!b) return;
-    await recordLpEvent(admin, {
+    const recorded = await recordLpEvent(admin, {
       leadId: b.leadId,
       type: "lp_call_booked",
       // qa isn't carried through Cal; the readout takes it from the lead's earlier events.
@@ -45,7 +55,9 @@ export async function recordLpBooking(admin: SupabaseClient, body: unknown): Pro
       .update({ lead_id: b.leadId, lp_variant: b.lp_variant, experiment_id: EXPERIMENT_ID, concept: b.concept, market: b.market })
       .eq("cal_uid", b.uid);
     if (up.error) console.error("[apply] booking attribution failed, code", up.error.code);
-    await sendLpSchedule(b);
+    // Once per booking: Cal sends BOOKING_REQUESTED and later BOOKING_CREATED (or retries) for
+    // the same uid, and the dedupe key above catches the repeats.
+    if (recorded !== "duplicate") await sendLpConversions(b);
   } catch {
     console.error("[apply] recordLpBooking failed: unexpected error");
   }
