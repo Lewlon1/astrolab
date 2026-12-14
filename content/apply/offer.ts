@@ -50,10 +50,10 @@ export const OFFER = {
       body: "At the end of the 90 days: you look back together at your progress and what changed.",
     },
   ],
-  // Paid in full. Dollar price is v3's guess until Gabs confirms (OQ 1, OQ 6).
+  // Paid in full. Dollar price set to $589 by Lewis on 14 Dec 2026.
   price: {
     uk: { full: "£429", instalments: null },
-    us: { full: "$549", instalments: null },
+    us: { full: "$589", instalments: null },
   } satisfies Record<Market, Price>,
   /** Places line, shown in the hero facts and under the price. Set to null to hide it. */
   cap: "Limited places, offered at Gabriela's discretion." as string | null,
