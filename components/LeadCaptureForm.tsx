@@ -3,7 +3,7 @@
 import { useState, FormEvent } from "react";
 import { getSessionKey, getAttribution } from "@/lib/analytics/session";
 import { track } from "@/lib/analytics/track";
-import { trackLead } from "@/lib/fbpixel";
+import { trackRegistration } from "@/lib/fbpixel";
 import { useLang } from "@/context/LangContext";
 
 type Props = {
@@ -62,9 +62,9 @@ export default function LeadCaptureForm({ placement = "section" }: Props) {
       if (res.ok) {
         setStatus("success");
         track("conversion", "newsletter_signup", { source: "website_form", placement });
-        // Meta Pixel Lead conversion with Advanced Matching (hashed email) so the
-        // CAPI Gateway can match it server-side. Consent-gated (no-ops if fbq absent).
-        trackLead(email);
+        // Meta CompleteRegistration (not Lead: Lead is booked calls only), with the hashed
+        // email for matching. Consent-gated (no-ops if fbq absent).
+        trackRegistration(email, "newsletter");
       } else {
         const data = await res.json();
         setErrorMessage(data.error || t.error);

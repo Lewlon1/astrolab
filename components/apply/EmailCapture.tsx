@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import { getSessionKey } from "@/lib/analytics/session";
 import { flush } from "@/lib/analytics/track";
-import { trackLead } from "@/lib/fbpixel";
+import { trackRegistration } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 import { APPLICATION_UI, APPLY_CONSENT_VERSION } from "@/content/apply/application";
 import { BTN_LIGHT, ERROR_LIGHT, INPUT_LIGHT, LABEL, cx } from "@/components/lab/classes";
@@ -89,7 +89,7 @@ export default function EmailCapture({ reading, submitLabel, placement, onCaptur
     lpTrack("lp_email_captured", { placement });
     // Send now: people often leave right after giving their email.
     flush();
-    if (marketingAllowed) trackLead(email, "lp_r1_email");
+    if (marketingAllowed) trackRegistration(email, "lp_email");
     onCaptured({ email: email.trim().toLowerCase(), leadId: r.data.leadId });
   };
 

@@ -2,8 +2,8 @@
 
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, Suspense } from "react";
-import { FB_PIXEL_ID, pageview } from "@/lib/fbpixel";
+import { useEffect, useRef, useState, Suspense } from "react";
+import { FB_PIXEL_ID, pageview, pixelHostAllowed } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 
 function PixelPageView() {
@@ -23,8 +23,12 @@ function PixelPageView() {
 
 export default function MetaPixel() {
   const { marketingAllowed } = useConsent();
-  // No ID, or no marketing-cookie consent yet → load nothing, fire nothing.
-  if (!FB_PIXEL_ID || !marketingAllowed) return null;
+  // Production hosts only (lib/fbpixel.ts): preview deployments and localhost never load
+  // fbevents.js. Checked after mount, since the server doesn't know the browser's host.
+  const [hostOk, setHostOk] = useState(false);
+  useEffect(() => setHostOk(pixelHostAllowed(window.location.hostname)), []);
+  // No ID, wrong host, or no marketing-cookie consent yet → load nothing, fire nothing.
+  if (!FB_PIXEL_ID || !hostOk || !marketingAllowed) return null;
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">
