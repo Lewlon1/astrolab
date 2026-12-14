@@ -11,11 +11,10 @@ export const WHO = {
   photo: { src: "/images/gabriela_door.jpg", alt: "Gabriela" },
 } as const;
 
-/** Short facts under the headline. `{price}` and `{cap}` are filled from offer.ts. */
+/** Short facts under the headline. The places line (`cap`) comes from offer.ts. */
 export const OFFER_LINE = {
-  call: "Free 20-minute call",
-  noPayment: "No payment today",
-  program: "The Q1 Lab {price} · 4 private sessions",
+  call: "Free discovery call",
+  program: "The Q1 Lab · 4 private sessions",
 } as const;
 
 /**
@@ -40,12 +39,12 @@ export const VIDEO = {
 
 export const QUIZ = {
   eyebrow: "Start here",
-  title: "Book your free 20-minute call",
-  intro: "A few quick questions, then pick a time. No payment today.",
+  title: "Book your free discovery call",
+  intro: "A few quick questions, then pick a time.",
 } as const;
 
 export const CALL = {
-  eyebrow: "What happens on the call",
+  eyebrow: "What happens on the discovery call",
   title: "Twenty minutes on video, with Gabriela herself",
   steps: [
     { title: "Introductions", body: "You meet Gabriela and tell her the goal you want to be different this year." },
@@ -59,7 +58,7 @@ export const CALL = {
       body: "Gabriela will already have your chart. She walks you through what 90 days together would look like, step by step, for the change you're after. Then you decide together if it fits.",
     },
   ],
-  cta: "Book your free call",
+  cta: "Book your free discovery call",
 } as const;
 
 /** The Why · Where · How method, explained inside step 2 of the call (CALL.steps). */
@@ -71,16 +70,14 @@ export const METHOD = {
   ],
 } as const;
 
-/** Shown under the price in the offer block. */
-export const PAY_AFTER_CALL = "You only pay if you both agree on the call that it fits.";
 
 export const FINAL = {
   title: "Don't let the same story run 2027",
-  body: "Book a free 20-minute call. You'll both see if it's the right fit.",
-  cta: "Book your free call",
+  body: "Book your free 20-minute discovery call. You'll both see if it's the right fit.",
+  cta: "Book your free discovery call",
 } as const;
 
-export const STICKY = { cta: "Book your free call" } as const;
+export const STICKY = { cta: "Book your free discovery call" } as const;
 
 /** "Not right now" on the price question: keep the person with the free Lab instead. */
 export const NOT_NOW = {

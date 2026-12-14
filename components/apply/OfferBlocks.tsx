@@ -41,7 +41,7 @@ export function WhoFor() {
   );
 }
 
-export function Inclusions({ market, note }: { market: Market; /** Extra line under the price. */ note?: string }) {
+export function Inclusions({ market }: { market: Market }) {
   const price = OFFER.price[market];
   return (
     <section aria-labelledby="lp-get" className={SECTION}>
@@ -50,24 +50,26 @@ export function Inclusions({ market, note }: { market: Market; /** Extra line un
         {SECTIONS.inclusions}
       </h2>
       <p className="m-0 max-w-[62ch]">{OFFER.outcome}</p>
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-        {OFFER.inclusions.map((i) => (
-          <li key={i.title} className="rounded-[14px] border-[1.5px] border-cardBorder bg-cream2 p-4">
-            <p className="m-0 font-fraunces text-[19px] font-medium !text-deepBrown">{i.title}</p>
-            <p className="m-0 mt-1 text-[15px] text-midBrown">{i.body}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="m-0 flex flex-wrap items-baseline gap-x-3">
-        <span className="font-dm-mono text-[12px] uppercase tracking-[0.12em] text-midBrown">{SECTIONS.priceLabel}</span>
-        <span className="font-fraunces text-[26px] font-medium text-deepBrown">{price.full}</span>
-        <span className="text-[15px] text-midBrown">{price.instalments ?? OFFER.priceNote}</span>
-      </p>
+      <div className="rounded-[14px] border-[1.5px] border-cardBorder bg-cream2 px-4 sm:px-6">
+        <ul className="m-0 list-none p-0">
+          {OFFER.inclusions.map((i) => (
+            <li key={i.title} className="border-b border-cardBorder py-4 last:border-b-0">
+              <span className="block font-fraunces text-[19px] font-medium leading-[1.25] text-deepBrown">{i.title}</span>
+              <span className="mt-1 block text-[15px] text-midBrown">{i.body}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[1.5px] border-deepBrown py-4">
+          <span className="flex flex-col">
+            <span className="font-dm-mono text-[12px] uppercase tracking-[0.12em] text-deepBrown">{SECTIONS.priceLabel}</span>
+            {price.instalments && <span className="text-[14px] text-midBrown">{price.instalments}</span>}
+          </span>
+          <span className="font-fraunces text-[34px] font-medium leading-none text-deepBrown">{price.full}</span>
+        </p>
+      </div>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] text-midBrown">
-        {note && <li>{note}</li>}
         {OFFER.cap && <li>{OFFER.cap}</li>}
         {PRICE_TERMS.refund && <li>{PRICE_TERMS.refund}</li>}
-        <li>{PRICE_TERMS.reassurance}</li>
         {PRICE_TERMS.termsHref && (
           <li>
             <a href={PRICE_TERMS.termsHref} className="text-midBrown underline underline-offset-[3px]">
