@@ -7,7 +7,6 @@
 // The page's one job is booking the free call; Gabs sells the Q1 Lab on the call.
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import type { Market } from "@/content/apply/offer";
-import { PAY_AFTER_CALL } from "@/content/apply/landing";
 import LandingHero, { LandingBio } from "./LandingHero";
 import ApplicationForm from "./ApplicationForm";
 import { CallSteps, FinalCta } from "./LandingSections";
@@ -26,7 +25,7 @@ export default function VariantA({ hero, market }: { hero: HeroCopy; market: Mar
         <Video />
       </div>
       <CallSteps />
-      <Inclusions market={market} note={PAY_AFTER_CALL} />
+      <Inclusions market={market} />
       <Testimonials />
       <LandingBio />
       <Faq />

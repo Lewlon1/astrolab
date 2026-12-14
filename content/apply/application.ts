@@ -75,7 +75,6 @@ export const STEPS: Step[] = [
         kind: "choice",
         // {price} is filled from offer.ts for the market.
         label: "The Q1 Lab is {price} for four sessions, January to March. Is that within reach right now?",
-        hint: "You only pay if you both agree on the call that it fits.",
         required: true,
         options: [
           { value: "yes", label: "Yes" },
@@ -87,7 +86,7 @@ export const STEPS: Step[] = [
   {
     id: "birth",
     title: "Your birth date and place",
-    hint: "Gabriela looks at your chart before the call. An approximate time is fine; if you don't know it at all, leave it blank and you'll work it out together.",
+    hint: "Gabriela looks at your chart before the discovery call. An approximate time is fine; if you don't know it at all, leave it blank and you'll work it out together.",
     fields: [
       { id: "birth_date", kind: "date", label: "Date of birth", required: true, maxLength: 10 },
       { id: "birth_place", kind: "text", label: "Town or city of birth", required: true, maxLength: 120 },
@@ -100,7 +99,7 @@ export const STEPS: Step[] = [
 export const QUESTIONS: Question[] = [FIT_STEP, ...STEPS].flatMap((s) => s.fields);
 
 export const APPLICATION_UI = {
-  title: "Book your free call",
+  title: "Book your free discovery call",
   stepLabel: "Step {n} of {total}",
   emailLabel: "Email",
   emailPlaceholder: "you@example.com",
@@ -115,8 +114,8 @@ export const APPLICATION_UI = {
   submitting: "Sending…",
   saving: "Saving…",
   doneTitle: "Thank you. Now pick a time.",
-  doneBody: "Choose a time for your free 20-minute call with Gabriela.",
-  calendarLabel: "Booking calendar for the 20-minute call",
+  doneBody: "Choose a time for your free discovery call with Gabriela.",
+  calendarLabel: "Booking calendar for the discovery call",
   bookFallback: "Calendar not loading? Open the booking page",
   errors: {
     email: "Enter an email address, like name@example.com.",

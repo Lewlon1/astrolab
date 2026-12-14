@@ -23,22 +23,40 @@ export const OFFER = {
   // Describes what they do, not a result they are promised.
   outcome:
     "Ninety days with your own chart, read through psychology and timed to the turning points of early 2027. Reflective coaching that uses astrology, not prediction, built around the pattern behind one goal.",
+  // In the order the client meets them.
   inclusions: [
-    { title: "Your chart, prepared", body: "An intake and full chart preparation before your first session." },
-    { title: "Four private sessions", body: "On video. You set the dates together with Gabriela on your welcome call." },
-    { title: "Your Q1 sky calendar", body: "The dates in early 2027 that matter for your chart." },
-    { title: "Weekly check-ins", body: "Every Sunday, a rundown of your week in your personalised newsletter." },
-    { title: "A before and after check-in", body: "One at the start and one at the end, so you can see what changed over the 90 days." },
+    {
+      title: "Your chart, prepared",
+      body: "An intake and full chart preparation before anything else.",
+    },
+    {
+      title: "A 30-minute welcome call",
+      body: "Before you start: you align on expectations and set your session dates together.",
+    },
+    {
+      title: "Your Q1 sky calendar",
+      body: "The dates in early 2027 that matter for your chart.",
+    },
+    {
+      title: "Four private 90-minute sessions",
+      body: "One-to-one on video with Gabriela, from January to March.",
+    },
+    {
+      title: "12 weekly check-ins",
+      body: "Every Sunday, in your own time: a rundown of your week in your personalised newsletter.",
+    },
+    {
+      title: "A 30-minute closing call",
+      body: "At the end of the 90 days: you look back together at your progress and what changed.",
+    },
   ],
   // Paid in full. Dollar price is v3's guess until Gabs confirms (OQ 1, OQ 6).
   price: {
     uk: { full: "£429", instalments: null },
     us: { full: "$549", instalments: null },
   } satisfies Record<Market, Price>,
-  /** Shown beside the price. */
-  priceNote: "Paid in full",
-  /** Real cap only. Set to null if Gabs does not confirm one. */
-  cap: "10 places in the January cohort." as string | null,
+  /** Places line, shown in the hero facts and under the price. Set to null to hide it. */
+  cap: "Limited places, offered at Gabriela's discretion." as string | null,
   forWho: [
     "You've done real inner work and still meet the same pattern.",
     "You want a framework, not a fortune.",
@@ -51,8 +69,8 @@ export const OFFER = {
   ],
   howItWorks: [
     { title: "Book", body: "Your email and a few short questions, then pick a time. About two minutes." },
-    { title: "20-minute call", body: "A short video call with Gabriela to see whether the Q1 Lab fits you." },
-    { title: "Start", body: "If it fits on both sides, you pay and book your welcome call, where you set your session dates together." },
+    { title: "Free discovery call", body: "Twenty minutes on video with Gabriela to see whether the Q1 Lab fits you." },
+    { title: "Start", body: "If it's a fit for you both, you book your welcome call and set your session dates together." },
   ],
   /** Variant B only: ties the instant reading to the offer. `{card}` and `{sun}` are filled in. */
   bridgeLine:

@@ -22,7 +22,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: "the-call",
-    q: "What happens on the call?",
+    q: "What happens on the discovery call?",
     a: "Twenty minutes on video with Gabriela. You introduce yourselves, she explains how astrology and psychology work together in the Lab, and, with your chart already in front of her, she walks you through what your 90 days would look like. Then you both decide whether it fits. There's no hard sell.",
   },
   {

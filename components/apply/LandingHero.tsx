@@ -1,7 +1,7 @@
 "use client";
 
 // Top of the page: headline matched to the ad → one line on the programme → short offer facts
-// (free call first, price as a qualifier). The video sits under the booking quiz, and
+// (free discovery call first; the price sits in the offer block). The video sits under the booking quiz, and
 // Gabriela's bio (LandingBio) sits after the testimonials (VariantA).
 import Image from "next/image";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
@@ -9,10 +9,8 @@ import { OFFER_LINE, WHO } from "@/content/apply/landing";
 import { OFFER, type Market } from "@/content/apply/offer";
 import { ABOUT, CREDENTIAL } from "@/content/apply/proof";
 
-export default function LandingHero({ hero, market }: { hero: HeroCopy; market: Market }) {
-  const facts = [OFFER_LINE.noPayment, OFFER_LINE.program.replace("{price}", OFFER.price[market].full), OFFER.cap].filter(
-    (f): f is string => Boolean(f),
-  );
+export default function LandingHero({ hero }: { hero: HeroCopy; market: Market }) {
+  const facts = [OFFER_LINE.program, OFFER.cap].filter((f): f is string => Boolean(f));
   return (
     <section aria-labelledby="lp-hero-title" className="flex flex-col gap-5">
       {hero.kicker && (

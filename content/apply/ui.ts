@@ -2,8 +2,8 @@
 // Page copy for /apply that isn't offer, proof, FAQ or application copy.
 
 export const PAGE_META = {
-  title: "Book a free call | The Astro Psyche Lab",
-  description: "Book a free 20-minute call with Gabriela about the Q1 Lab: four private sessions, January to March 2027.",
+  title: "Book a free discovery call | The Astro Psyche Lab",
+  description: "Book a free 20-minute discovery call with Gabriela about the Q1 Lab: four private sessions, January to March 2027.",
 } as const;
 
 export const CTA = {

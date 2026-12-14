@@ -24,7 +24,7 @@ export type Hero = {
 export const CONCEPT_KEYS = ["c1", "c2", "c3", "c4", "c5"] as const;
 export type ConceptKey = (typeof CONCEPT_KEYS)[number] | "default";
 
-const PROOF = "Led by Gabriela, founder of The Astro Psyche Lab. Ten places in the January cohort.";
+const PROOF = "Led by Gabriela, founder of The Astro Psyche Lab. Limited places, offered at her discretion.";
 
 export const CONCEPTS: Record<ConceptKey, Hero> = {
   // Default: short welcome, changed 9 Dec 2026 at Lewis's request (the discipline headline read

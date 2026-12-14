@@ -60,7 +60,6 @@ export const ABOUT = {
  * - termsHref: the Q1 Lab terms page, once it exists.
  */
 export const PRICE_TERMS = {
-  reassurance: "The call is free and doesn't commit you to anything.",
   refund: null as string | null,
   termsHref: null as string | null,
   termsLabel: "Q1 Lab terms",
