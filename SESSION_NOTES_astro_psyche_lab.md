@@ -1432,4 +1432,5 @@ Lessons:
 - A browser that once chose "No thanks" shows no banner and no pixel; audit tracking in a fresh private window (and `?geo=US` locally).
 - Before merging a PR, check its head commit is the one you expect; a commit pushed during the merge is left out.
 - Don't run `npm run build` in a folder whose `next dev` preview is running: both write `.next/`.
-- Later: a server-side Lead (Conversions API) must reuse `lead_<leadId>`; `META_CAPI_ACCESS_TOKEN` isn't set in Vercel yet, so the server Schedule isn't sending.
+- Server Lead and Schedule (added the same day): sent from the **Cal webhook** (`lib/apply/booking.ts` `sendLpConversions`), not from `/api/apply`, because `/api/apply` runs at form submit, before a time is picked. `/api/apply` only captures the visitor's IP and user agent (with consent, on production) into Cal metadata. Same event IDs as the browser; once per booking via the `lp_call_booked` dedupe key. `META_CAPI_ACCESS_TOKEN` and `META_PIXEL_ID` set in Vercel production by Lewis.
+- The Cal webhook doesn't wait for Gabriela to approve a booking: `BOOKING_REQUESTED` counts as booked.

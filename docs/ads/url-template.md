@@ -28,7 +28,7 @@ https://www.theastropsychelab.com/apply/us?c=c1&utm_source=meta&utm_medium=paid_
 |---|---|---|
 | `PageView` | Every page | Browser |
 | `CompleteRegistration` | Email given: booking form step 2 (`lp_email`), newsletter (`newsletter`), Lab Draw (`lab_draw`) | Browser |
-| `Lead` | Discovery call booked in the calendar on `/apply` (`q1_lab_discovery_call`, event ID `lead_<leadId>`) | Browser |
+| `Lead` | Discovery call booked in the calendar on `/apply` (`q1_lab_discovery_call`, event ID `lead_<leadId>`) | Browser **and** server (Conversions API, same event ID, so Meta counts it once) |
 | `Schedule` | Same booking (event ID `schedule_<leadId>`) | Browser **and** server (Conversions API, same event ID, so Meta counts it once) |
 
 - **Only `theastropsychelab.com` and `www.theastropsychelab.com` load the pixel.** Vercel preview deployments and localhost send nothing, and a booking made there doesn't let the server send `Schedule` either. To test events, use production with Test Events.
@@ -36,7 +36,7 @@ https://www.theastropsychelab.com/apply/us?c=c1&utm_source=meta&utm_medium=paid_
 
 - **US visitors** have the pixel on by default, with no cookie banner. They can turn it off from "Cookie Settings" in the footer. Browsers that send Global Privacy Control still get the banner.
 - **Visitors from anywhere else** (travellers, shared links, VPNs) get the opt-in banner. They can still book, but Meta sees their events only if they tap "Sounds good".
-- **Server-side `Schedule` needs `META_CAPI_ACCESS_TOKEN`** in Vercel (Events Manager → the pixel → Settings → Conversions API → Generate access token). Without it, only the browser sends `Schedule`.
+- **Server-side `Lead` and `Schedule`** come from the Cal webhook when the visitor books (`BOOKING_REQUESTED` or `BOOKING_CREATED`, once per booking). They need `META_CAPI_ACCESS_TOKEN` and `META_PIXEL_ID` (falls back to `NEXT_PUBLIC_META_PIXEL_ID`) in Vercel. They're sent only if the visitor had marketing consent on the production site, with hashed email and lead ID (`external_id`), `fbp`, `fbc`, and the visitor's IP and user agent (captured by `/api/apply` and carried in the Cal booking metadata).
 
 ## Checking before launch
 

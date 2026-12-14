@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateApplication, validatePartial } from "../validate";
-import { calParams, calUrl, parseLpBooking } from "../cal";
+import { calParams, calUrl, metaMatchFromHeaders, parseLpBooking } from "../cal";
 import { variantFromRequest } from "../requestContext";
 import { lpDetail } from "../events";
 import { APPLICATION_UI } from "@/content/apply/application";
@@ -106,6 +106,18 @@ describe("Cal metadata", () => {
     });
     expect("metadata[utm_term]" in p).toBe(false);
     expect(calUrl(prefill)).toContain("metadata%5Blead_id%5D=" + LEAD);
+  });
+
+  it("adds Meta match data only when it's given", () => {
+    expect("metadata[client_ip]" in calParams(prefill)).toBe(false);
+    const p = calParams({ ...prefill, match: { clientIp: "203.0.113.7", userAgent: "UA" } });
+    expect(p).toMatchObject({ "metadata[client_ip]": "203.0.113.7", "metadata[client_ua]": "UA" });
+  });
+
+  it("reads IP and user agent from the request, rejecting junk", () => {
+    const h = (o: Record<string, string>) => new Headers(o);
+    expect(metaMatchFromHeaders(h({ "x-forwarded-for": "2001:db8::1, 10.0.0.1", "user-agent": "UA" }))).toEqual({ clientIp: "2001:db8::1", userAgent: "UA" });
+    expect(metaMatchFromHeaders(h({ "x-forwarded-for": "<script>" }))).toEqual({ clientIp: null, userAgent: null });
   });
 
   it("parses an /apply booking from the webhook, and ignores others", () => {

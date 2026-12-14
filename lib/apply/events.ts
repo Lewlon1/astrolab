@@ -99,7 +99,7 @@ export async function upsertApplyLead(
 export async function recordLpEvent(
   admin: SupabaseClient,
   evt: { leadId: string; type: LpLeadEvent; ctx: LpContext; extra?: Record<string, unknown>; dedupeKey?: string },
-): Promise<void> {
+): Promise<"new" | "duplicate" | "error"> {
   try {
     const ins = await admin.from("lead_events").insert({
       lead_id: evt.leadId,
@@ -109,9 +109,15 @@ export async function recordLpEvent(
       dedupe_key: evt.dedupeKey ?? null,
     });
     // 23505 = the dedupe key already exists: a replay, not an error.
-    if (ins.error && ins.error.code !== "23505") console.error("[apply] lead event insert failed, code", ins.error.code);
+    if (ins.error?.code === "23505") return "duplicate";
+    if (ins.error) {
+      console.error("[apply] lead event insert failed, code", ins.error.code);
+      return "error";
+    }
+    return "new";
   } catch {
     console.error("[apply] recordLpEvent failed: unexpected error");
+    return "error";
   }
 }
 

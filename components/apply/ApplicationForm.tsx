@@ -202,6 +202,9 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const submit = async () => {
     if (!captured) return;
     setBusy(true);
+    // Consent flag + Meta IDs ride along as Cal metadata, for the server-side Lead and Schedule.
+    // Empty without consent or off production; then the server adds no IP or user agent either.
+    const ad = adMatchParams(marketingAllowed);
     const r = await postJson<{ ok: true; cal: CalBooking }>("/api/apply", {
       leadId: captured.leadId,
       email: captured.email,
@@ -210,6 +213,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
       concept,
       market,
       utm,
+      adOk: Object.keys(ad).length > 0,
     });
     setBusy(false);
     if (!r.ok) {
@@ -219,8 +223,6 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     }
     lpTrack("lp_application_submitted");
     flush();
-    // Consent flag + Meta IDs ride along as Cal metadata, for the server-side Schedule event.
-    const ad = adMatchParams(marketingAllowed);
     const url = new URL(r.data.cal.url);
     for (const [k, v] of Object.entries(ad)) url.searchParams.set(k, v);
     setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...ad }, url: url.toString() });

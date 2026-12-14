@@ -102,6 +102,21 @@ describe("/api/apply", () => {
     expect(JSON.stringify(logs)).not.toContain(SECRET_TEXT);
   });
 
+  it("adds the visitor's IP and user agent to the Cal metadata only with adOk", async () => {
+    const withUa = (body: unknown) =>
+      new Request("http://x/api/apply", {
+        method: "POST",
+        headers: { cookie: "lp_v=b", "content-type": "application/json", "x-forwarded-for": "203.0.113.7, 10.0.0.1", "user-agent": "Mozilla/5.0 Test" },
+        body: JSON.stringify(body),
+      });
+    const base = { leadId: LEAD, email: SECRET_EMAIL, answers, market: "us" };
+    const yes = await (await apply(withUa({ ...base, adOk: true }))).json();
+    expect(yes.cal.params).toMatchObject({ "metadata[client_ip]": "203.0.113.7", "metadata[client_ua]": "Mozilla/5.0 Test" });
+    const no = await (await apply(withUa(base))).json();
+    expect("metadata[client_ip]" in no.cal.params).toBe(false);
+    expect("metadata[client_ua]" in no.cal.params).toBe(false);
+  });
+
   it("names the field to fix", async () => {
     const res = await apply(post("http://x/api/apply", { leadId: LEAD, email: SECRET_EMAIL, answers: { ...answers, birth_place: "" }, market: "us" }));
     expect(res.status).toBe(400);

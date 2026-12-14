@@ -1,10 +1,12 @@
 // POST /api/apply: the full application. Saves the answers on the lead, logs
 // lp_application_submitted, moves the subscriber to "Apply — complete", and returns
-// the Cal.com booking params (metadata carries lead_id, variant, concept, UTMs).
+// the Cal.com booking params (metadata carries lead_id, variant, concept, UTMs, and, when the
+// visitor consented on a production host, their IP and user agent for the Meta Conversions
+// API events the Cal webhook sends on booking: lib/apply/booking.ts).
 // Never logs the body, email or answers.
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { calParams, calUrl, APPLY_CAL_LINK } from "@/lib/apply/cal";
+import { calParams, calUrl, metaMatchFromHeaders, APPLY_CAL_LINK } from "@/lib/apply/cal";
 import { moveToComplete } from "@/lib/apply/mailerlite";
 import { recordLpEvent, saveApplication, type LpContext } from "@/lib/apply/events";
 import { applyLimiter } from "@/lib/apply/rateLimit";
@@ -53,7 +55,10 @@ export async function POST(request: Request) {
     moveToComplete(email, { name: null }),
   ]);
 
+  // `adOk`: the browser had marketing consent on a production host (lib/fbpixel.ts adMatchParams).
+  // Only then do the visitor's IP and user agent go to Cal, for the server-side Lead and Schedule.
+  const match = raw.adOk === true ? metaMatchFromHeaders(request.headers) : null;
   // No name question any more: Cal asks for it on the booking form.
-  const prefill = { leadId, name: null, email, lp_variant: ctx.lp_variant, concept: ctx.concept, market: ctx.market, utm: ctx.utm };
+  const prefill = { leadId, name: null, email, lp_variant: ctx.lp_variant, concept: ctx.concept, market: ctx.market, utm: ctx.utm, match };
   return NextResponse.json({ ok: true, cal: { link: APPLY_CAL_LINK, params: calParams(prefill), url: calUrl(prefill) } });
 }
