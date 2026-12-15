@@ -1434,3 +1434,24 @@ Lessons:
 - Don't run `npm run build` in a folder whose `next dev` preview is running: both write `.next/`.
 - Server Lead and Schedule (added the same day): sent from the **Cal webhook** (`lib/apply/booking.ts` `sendLpConversions`), not from `/api/apply`, because `/api/apply` runs at form submit, before a time is picked. `/api/apply` only captures the visitor's IP and user agent (with consent, on production) into Cal metadata. Same event IDs as the browser; once per booking via the `lp_call_booked` dedupe key. `META_CAPI_ACCESS_TOKEN` and `META_PIXEL_ID` set in Vercel production by Lewis.
 - The Cal webhook doesn't wait for Gabriela to approve a booking: `BOOKING_REQUESTED` counts as booked.
+
+## 15 Dec 2026 — /apply application answers in /admin/leads
+
+Built (branch `claude/quirky-gates-k0fi3v`, no PR yet):
+- `/admin/leads` now has an **Application** column (Started / Applied / Booked, blank for non-/apply leads), an **Answers** expand row showing each answer under its live question label, a stage filter (All leads / Any /apply stage / Started / Applied / Booked), a **Hide test leads** toggle (on by default, hides `@example.com`), and the CSV export carries stage, submitted-at and one column per answer.
+- Files: `types/index.ts` (Lead gets `application`, `application_submitted_at`, `lp_variant`, `experiment_id`, `concept`, `market`, `utm_content`, `utm_term`), `app/admin/leads/page.tsx` (reads `lp_*` lead_events, derives stage per lead), `components/admin/LeadsListClient.tsx`, new `components/admin/leads/ApplicationAnswers.tsx`, new `lib/apply/applicationDisplay.ts` + `lib/apply/__tests__/applicationDisplay.test.ts` (14 tests).
+- No migrations, no SQL run anywhere. Checked locally against a mock Supabase server with fake data (scratchpad only).
+
+Findings / lessons:
+- /apply answers lived in `leads.application` with no admin view; the only way to read them was SQL.
+- RLS: migrations 013 and 015 give `lead_events` an admin `FOR ALL USING (public.is_admin())` policy, so admins can SELECT it **per the repo**. Not verified in production (no SQL against prod). If the policy is missing there, the page doesn't break: it logs `[admin/leads] lead_events read failed`, shows an amber banner, and stages come from the lead row only (Booked can't be shown, it degrades to Applied).
+- Stage is "furthest reached": Booked > Applied > Started. A lead with lp events but `experiment_id` null (the email-only fallback in `upsertApplyLead`) still gets a stage, so the badge isn't hidden by the fallback.
+- Migrations are applied by hand with no record of which ran; `017` (`lab_geocode_cache.candidates`) still needs verifying in production.
+- Silent fallbacks hide schema problems: `saveApplication` writes answers to `notes` and `upsertApplyLead` saves an untagged email-only lead when columns are missing. Those leads show as non-/apply here, with answers only in Notes.
+- Test leads (`@example.com`) sit in production and inflate counts; the admin now hides them by default, but the rows still need deleting by hand (Lewis).
+- The lead_events query filters by `type` (not by a list of lead ids) and pages in 1000s, so neither URL length nor PostgREST's row cap truncates it. The `leads` query itself is still unpaged (pre-existing; fine below 1000 leads).
+
+Still open:
+- Verify the lead_events admin policy and 017 in production by hand.
+- Delete the `@example.com` test leads in production.
+- Consolidated Leads section rebuild (out of scope).
