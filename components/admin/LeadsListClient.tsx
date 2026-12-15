@@ -5,6 +5,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Lead } from "@/types";
 import Toast from "@/components/admin/ui/Toast";
+import ApplicationAnswers from "@/components/admin/leads/ApplicationAnswers";
+import {
+  FUNNEL_STAGE_LABELS,
+  applicationCell,
+  applicationColumns,
+  applicationToRows,
+  isTestLead,
+  type FunnelStage,
+} from "@/lib/apply/applicationDisplay";
 import {
   timeAgo,
   leadStatusColors,
@@ -28,6 +37,14 @@ const SOURCE_OPTIONS: NonNullable<Lead["source"]>[] = [
   "manychat",
 ];
 
+const STAGE_OPTIONS: FunnelStage[] = ["started", "applied", "booked"];
+
+const STAGE_COLORS: Record<FunnelStage, string> = {
+  started: "bg-[#f1efe9] text-[#6b6560]",
+  applied: "bg-amber-100 text-amber-800",
+  booked: "bg-emerald-100 text-emerald-800",
+};
+
 function escapeCSV(value: string): string {
   if (value.includes(",") || value.includes('"') || value.includes("\n")) {
     return `"${value.replace(/"/g, '""')}"`;
@@ -35,12 +52,25 @@ function escapeCSV(value: string): string {
   return value;
 }
 
-export default function LeadsListClient({ leads }: { leads: Lead[] }) {
+export default function LeadsListClient({
+  leads,
+  stages = {},
+  eventsUnavailable = false,
+}: {
+  leads: Lead[];
+  /** Funnel stage per lead id (null = not an /apply lead). */
+  stages?: Record<string, FunnelStage | null>;
+  /** lead_events couldn't be read, so stages come from the lead row only. */
+  eventsUnavailable?: boolean;
+}) {
   const router = useRouter();
   const [localLeads, setLocalLeads] = useState<Lead[]>(leads);
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
+  const [stageFilter, setStageFilter] = useState<"all" | "any" | FunnelStage>("all");
+  const [hideTestLeads, setHideTestLeads] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [answersId, setAnswersId] = useState<string | null>(null);
   const [editingStatusId, setEditingStatusId] = useState<string | null>(null);
   const [notesValue, setNotesValue] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
@@ -49,9 +79,15 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
     type: "success" | "error";
   } | null>(null);
 
-  const filteredLeads = localLeads.filter((lead) => {
+  const visibleLeads = hideTestLeads ? localLeads.filter((l) => !isTestLead(l.email)) : localLeads;
+  const hiddenTestCount = localLeads.length - visibleLeads.length;
+
+  const filteredLeads = visibleLeads.filter((lead) => {
     if (statusFilter !== "all" && lead.status !== statusFilter) return false;
     if (sourceFilter !== "all" && lead.source !== sourceFilter) return false;
+    const stage = stages[lead.id] ?? null;
+    if (stageFilter === "any" && !stage) return false;
+    if (stageFilter !== "all" && stageFilter !== "any" && stage !== stageFilter) return false;
     return true;
   });
 
@@ -110,15 +146,32 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
   }
 
   function handleExportCSV() {
-    const headers = ["Name", "Email", "Source", "Status", "Notes", "Created At"];
-    const rows = filteredLeads.map((lead) => [
-      escapeCSV(lead.name || "Anonymous"),
-      escapeCSV(lead.email),
-      escapeCSV(lead.source ? formatSource(lead.source) : ""),
-      escapeCSV(formatStatus(lead.status)),
-      escapeCSV(lead.notes || ""),
-      escapeCSV(new Date(lead.created_at).toISOString()),
-    ]);
+    const appCols = applicationColumns(filteredLeads.map((l) => l.application));
+    const headers = [
+      "Name",
+      "Email",
+      "Source",
+      "Status",
+      "Notes",
+      "Created At",
+      "Application stage",
+      "Application submitted at",
+      ...appCols.map((c) => c.label),
+    ].map(escapeCSV);
+    const rows = filteredLeads.map((lead) => {
+      const stage = stages[lead.id];
+      return [
+        escapeCSV(lead.name || "Anonymous"),
+        escapeCSV(lead.email),
+        escapeCSV(lead.source ? formatSource(lead.source) : ""),
+        escapeCSV(formatStatus(lead.status)),
+        escapeCSV(lead.notes || ""),
+        escapeCSV(new Date(lead.created_at).toISOString()),
+        escapeCSV(stage ? FUNNEL_STAGE_LABELS[stage] : ""),
+        escapeCSV(lead.application_submitted_at ? new Date(lead.application_submitted_at).toISOString() : ""),
+        ...appCols.map((c) => escapeCSV(applicationCell(lead.application, c.key))),
+      ];
+    });
 
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -176,6 +229,31 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
           ))}
         </select>
 
+        <select
+          value={stageFilter}
+          onChange={(e) => setStageFilter(e.target.value as typeof stageFilter)}
+          aria-label="Application stage"
+          className="px-3 py-2 border border-[#e8e5df] rounded-lg text-sm text-[#1a1a18] bg-white focus:outline-none focus:ring-2 focus:ring-deep/20"
+        >
+          <option value="all">All leads</option>
+          <option value="any">Any /apply stage</option>
+          {STAGE_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {FUNNEL_STAGE_LABELS[s]}
+            </option>
+          ))}
+        </select>
+
+        <label className="flex items-center gap-2 text-sm text-[#1a1a18] select-none">
+          <input
+            type="checkbox"
+            checked={hideTestLeads}
+            onChange={(e) => setHideTestLeads(e.target.checked)}
+            className="rounded border-[#e8e5df]"
+          />
+          Hide test leads
+        </label>
+
         <button
           onClick={handleExportCSV}
           className="ml-auto bg-white border border-[#e8e5df] text-[#1a1a18] px-4 py-2 rounded-lg hover:bg-[#f5f3ef] text-sm font-medium transition-colors"
@@ -187,7 +265,14 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
       {/* Results count */}
       <p className="text-sm text-[#6b6560]">
         Showing {filteredLeads.length} of {localLeads.length} leads
+        {hiddenTestCount > 0 && ` (${hiddenTestCount} @example.com test lead${hiddenTestCount !== 1 ? "s" : ""} hidden)`}
       </p>
+      {eventsUnavailable && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          Couldn&apos;t read lead_events, so application stages come from the lead record only and
+          &ldquo;Booked&rdquo; can&apos;t be shown.
+        </p>
+      )}
 
       {/* Table */}
       <div className="bg-white border border-[#e8e5df] rounded-xl overflow-hidden">
@@ -198,6 +283,7 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
               <th className="px-4 py-3 font-medium">Email</th>
               <th className="px-4 py-3 font-medium">Source</th>
               <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium">Application</th>
               <th className="px-4 py-3 font-medium">Date</th>
               <th className="px-4 py-3 font-medium text-right">Actions</th>
             </tr>
@@ -252,10 +338,32 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
                       </button>
                     )}
                   </td>
+                  <td className="px-4 py-3">
+                    {(() => {
+                      const stage = stages[lead.id];
+                      if (!stage) return null;
+                      return (
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${STAGE_COLORS[stage]}`}
+                        >
+                          {stage === "started" ? "Started" : FUNNEL_STAGE_LABELS[stage]}
+                        </span>
+                      );
+                    })()}
+                  </td>
                   <td className="px-4 py-3 text-[#6b6560]">
                     {timeAgo(lead.created_at)}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    {applicationToRows(lead.application).length > 0 && (
+                      <button
+                        onClick={() => setAnswersId(answersId === lead.id ? null : lead.id)}
+                        aria-expanded={answersId === lead.id}
+                        className="text-sm text-deep hover:underline mr-4"
+                      >
+                        {answersId === lead.id ? "Hide answers" : "Answers"}
+                      </button>
+                    )}
                     <button
                       onClick={() => handleExpandNotes(lead)}
                       className="text-sm text-deep hover:underline"
@@ -265,11 +373,22 @@ export default function LeadsListClient({ leads }: { leads: Lead[] }) {
                   </td>
                 </tr>
 
+                {answersId === lead.id && (
+                  <tr className="border-b border-[#e8e5df] last:border-0 bg-[#fafaf8]">
+                    <td colSpan={7} className="px-4 py-4">
+                      <ApplicationAnswers
+                        application={lead.application}
+                        submittedAt={lead.application_submitted_at}
+                      />
+                    </td>
+                  </tr>
+                )}
+
                 {expandedId === lead.id && (
                   <tr
                     className="border-b border-[#e8e5df] last:border-0 bg-[#fafaf8]"
                   >
-                    <td colSpan={6} className="px-4 py-4">
+                    <td colSpan={7} className="px-4 py-4">
                       <div className="flex gap-3 items-start max-w-2xl">
                         <textarea
                           value={notesValue}

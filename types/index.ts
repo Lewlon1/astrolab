@@ -101,6 +101,16 @@ export interface Lead {
   last_activity_at?: string | null;
   last_actioned_at?: string | null;
   last_synced_at?: string | null;
+  // /apply funnel (supabase/sql/lp_variants_v1.sql, applied by hand). Optional
+  // so rows from a database without those columns stay type-safe.
+  application?: Record<string, string> | null;
+  application_submitted_at?: string | null;
+  lp_variant?: string | null;
+  experiment_id?: string | null;
+  concept?: string | null;
+  market?: string | null;
+  utm_content?: string | null;
+  utm_term?: string | null;
 }
 
 // Component prop types
