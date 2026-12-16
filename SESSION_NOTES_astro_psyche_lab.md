@@ -1475,3 +1475,11 @@ Lessons:
 - Ads Manager days line up with US time: 15 Dec spend $34.64 (the day's cost per lead), so 16 Dec spend ≈ $25.84 and 14 Dec ≈ $0. LPVs 12 / 47 = 15 / 16 Dec. Our sessions (PT/ET days): 14 Dec 8, 15 Dec 22, 16 Dec 10 before 19:00 UTC.
 - 16 Dec 19:00–21:00 UTC: a burst of 300+ `utm_source=meta` sessions (~5/min, up to 12/min), ~45% desktop, half with no referrer, 2 real actions out of 312. Meta's 47 LPVs on 16 Dec need part of this burst to be real ad clicks, but the behaviour looks low-quality or non-human. The 18% link CTR (1–2% is typical) points the same way. Check the placement breakdown (Audience Network) in Ads Manager.
 - Lessons: read Ads Manager's day split in the account timezone; a cost per lead shown per day gives that day's spend; our sessions (one per tab) aren't clicks and aren't LPVs (LPV needs the pixel to load).
+
+### Resolved: the 16 Dec burst is Audience Network (Ads Manager placements + read-only SQL)
+- Ad account timezone is **AST (UTC−4)**. Meta's day split 12 / 47 LPV = 15 / 16 Dec AST.
+- 16 Dec AST: Meta 372 link clicks, 121 LPV, 0 leads; Audience Network = 365 of 372 clicks (98%), $9.84 of $28.07, CPC $0.02–0.03, CTR 38–52%. Supabase (UTM or FB/IG referrer, AST day): 381 sessions, 173 "desktop", 182 no referrer, 3 sessions did anything. Sessions ≈ clicks, so the burst was paid Audience Network clicks.
+- 15 Dec AST (mostly Facebook placements): $34.64, 12 LPV; Supabase 19 sessions, 5 acted, 1 booked call = Meta's 1 Lead.
+- "Desktop" is our fallback: `lib/analytics/device.ts` returns desktop for any UA without a mobile/tablet marker, so in-app SDK webviews or ad-verification fetchers land there. The raw UA isn't stored, so it can't be proven.
+- Settings: Advantage+ placements, no account-level placement exclusions, $30/day campaign budget, URL params `utm_source=meta&utm_medium=paid_social&utm_campaign=q1lab_dec_us&utm_content={{ad.name}}` (no placement macro).
+- Lessons: an 18%+ link CTR is a placement problem, not a creative win; add `{{placement}}` / `{{site_source_name}}` to URL params so Supabase can split by placement; judge the landing page on Facebook/Instagram traffic only.
