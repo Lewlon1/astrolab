@@ -1594,3 +1594,17 @@ Build `/start` from `docs/prototypes/why-where-how-landing.html` once Gabs confi
 - Cal.com event settings (not code): 24 h + 1 h reminders on the fit-call event type
 - `SESSION_NOTES_astro_psyche_lab.md` — append notes
 **Do not touch:** admin, Supabase production, existing `/lab` flow.
+
+## 16 Dec 2026 — first read of Meta ad traffic to /apply (read-only SQL)
+
+Read-only SELECTs on the production project (no writes, no migrations), around midday 16 Dec. Ad traffic = `lp_view` with `utm_source=meta`, excluding QA and bot sessions.
+- ~142 ad sessions since 14 Dec (most of them on 16 Dec). One campaign (`q1lab_dec_us`), one ad (`US_Q1_Lab_Experiment`), variant A only, market US.
+- Funnel: CTA click 5 (3.5%) → fit answered 4 (2.8%) → email 3 (2.1%) → application 0 → booked 0. 2 of the 3 emails chose "Not right now" on the price question; at least one went on to the free Lab.
+- Attention: median session ~4 s; 66 of 112 sessions with a session_end lasted under 5 s; only 10 lasted over 30 s. `lp_video_played` (22%) is mostly autoplay: median session for players ~4.7 s, 4 completions, 1 unmute.
+- Desktop is 1/3 of sessions (47) with zero form starts and p75 ~6 s. ~9% of sessions came from outside the US although the campaign targets the US.
+- The booked call on 15 Dec didn't come from an ad (no UTMs).
+
+Lessons:
+- `/apply` sends no `section_view`, so there's no scroll depth; time-on-page has to come from session_start → session_end.
+- `lp_video_played` fires on autoplay, so it doesn't measure interest; use `lp_video_unmuted` / `lp_video_completed`.
+- Spend, impressions and CTR aren't in Supabase; cost per email needs Ads Manager numbers.
