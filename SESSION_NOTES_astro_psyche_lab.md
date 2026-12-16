@@ -1469,3 +1469,9 @@ Lessons:
 - `/apply` sends no `section_view`, so there's no scroll depth; time-on-page has to come from session_start → session_end.
 - `lp_video_played` fires on autoplay, so it doesn't measure interest; use `lp_video_unmuted` / `lp_video_completed`.
 - Spend, impressions and CTR aren't in Supabase; cost per email needs Ads Manager numbers.
+
+### Correction, same day: reconciling with Ads Manager (read-only SQL)
+- **I was wrong that ads had no booked calls.** Meta's 1 Lead (15 Dec) is the booked call at 16:19 UTC on 15 Dec. That visit came from `l.facebook.com` with **no UTMs**, so a `utm_source=meta` filter misses it. Count ad traffic as UTM **or** a facebook.com/instagram.com referrer, and remember Facebook-referred visits also existed on 13 Dec, before the campaign started (organic).
+- Ads Manager days line up with US time: 15 Dec spend $34.64 (the day's cost per lead), so 16 Dec spend ≈ $25.84 and 14 Dec ≈ $0. LPVs 12 / 47 = 15 / 16 Dec. Our sessions (PT/ET days): 14 Dec 8, 15 Dec 22, 16 Dec 10 before 19:00 UTC.
+- 16 Dec 19:00–21:00 UTC: a burst of 300+ `utm_source=meta` sessions (~5/min, up to 12/min), ~45% desktop, half with no referrer, 2 real actions out of 312. Meta's 47 LPVs on 16 Dec need part of this burst to be real ad clicks, but the behaviour looks low-quality or non-human. The 18% link CTR (1–2% is typical) points the same way. Check the placement breakdown (Audience Network) in Ads Manager.
+- Lessons: read Ads Manager's day split in the account timezone; a cost per lead shown per day gives that day's spend; our sessions (one per tab) aren't clicks and aren't LPVs (LPV needs the pixel to load).
