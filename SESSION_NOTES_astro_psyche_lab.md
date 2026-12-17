@@ -584,6 +584,55 @@ execution model, and the one that would have caught the helper-table bug the fir
 **Lesson for next time:** when adding a unique index to a table that has existed without one,
 assume duplicates exist. Reading the column list is not the same as reading the constraints.
 
+## ManyChat is a dead end — and a bigger gap it exposed
+
+**ManyChat cannot export contacts to CSV. Not on Free, not on any paid tier.** The session
+prompt assumed "ManyChat CSV upload (Free tier, no API assumed)" and Step 0 said to request
+a real export before writing the parser. That step never got satisfied, and this is why —
+there is no such export.
+
+ManyChat's help doc lists exactly two ways out: the **Google Sheets integration** (~250
+contacts per 100s) and **External Request** (JSON POST to your own server). Both are
+paid-tier. "Export contacts to CSV" is still an open feature request on their community
+board. ManyChat also re-tiered on **2 March 2026** into Free/Essential/Pro/Business, with
+the new Free plan capped at **25 contacts** — which is the plan this account is on. Several
+secondary sources claim API access now sits on a ~$200/mo tier; unverified, their help site
+is egress-blocked from this environment.
+
+**Decision: parked.** At 25 contacts there is no audience worth building a pipeline for.
+The CSV uploader stays — it is a generic alias-detecting merger, not ManyChat-specific, so
+any spreadsheet with an email or handle column still works.
+
+Cost of parking it: `ig_handle` stays null (action cards deep-link to the generic IG inbox
+rather than a DM thread), Instagram-only contacts never enter the queue, and
+`w_manychat_optin` never fires. All minor.
+
+### The real finding: four of seven scoring signals are never written
+
+Checking the ManyChat impact surfaced something larger, and it is a gap in this build rather
+than a ManyChat problem. `EVENT_WEIGHT_KEYS` in `lib/leadScoring.ts` rewards seven event
+types. Only three are ever inserted by any code path — `subscribed`, `opened`, `clicked`,
+all from the MailerLite sync. These four are **never written by anything**:
+
+- `pricing_click` (weight 30 — the highest in the rubric)
+- `story_reply` (25)
+- `code_delivered` (20)
+- `event_attended` (18)
+
+Consequence: three of the five Tier 1 generators are inert. `booking_nudge` needs
+`pricing_click`, `story_reply_answer` needs `story_reply`, and the kit-pattern-4
+`follow_up` needs `code_delivered`. What still fires is `voice_note` (status `new` with any
+score) and the stage-driven `follow_up` (voice note sent 14+ days ago) — both driven by
+stage rather than events. The engine works, it is just running on a fraction of its inputs.
+
+**The cheap fix, not yet built:** `pricing_click` is already being collected. The public
+site records a `booking_click` conversion in `analytics_events` from every service card,
+tarot card, booking grid and the magazine modal, and `leads.session_key` joins a lead to its
+analytics session (migration 009). Deriving `lead_events` rows from `analytics_events` over
+that join would light up the highest-weighted signal in the rubric with no new integration
+and no third-party dependency. That is the highest-value next piece of work on this tool —
+worth more than ManyChat ever was.
+
 ## What the time-budget guard gets wrong (known)
 
 - **Tier 1 can exceed 45 minutes and the guard allows it.** Read literally — "conversion work
@@ -1455,3 +1504,121 @@ Still open:
 - Verify the lead_events admin policy and 017 in production by hand.
 - Delete the `@example.com` test leads in production.
 - Consolidated Leads section rebuild (out of scope).
+
+### Migration audit: which migrations main still needs (2026-11-08)
+
+**Files touched:** `SESSION_NOTES_astro_psyche_lab.md` only (read-only audit; nothing applied to production).
+
+- Compared `supabase/migrations/` on `main` (dfc93f8) with the "Astro lab" project (`nekpalyvjeaskdchrgih`), using `list_migrations` plus read-only catalog `SELECT`s.
+- **Outstanding: `018_lab_reading_feedback.sql` only.** Missing in prod: table `lab_reading_feedback`, views `lab_reading_signal` / `lab_reading_signal_summary`, index `idx_bookings_attendee_email_lower`.
+- 001–017 are all present by schema, even though 001–003, 005, 006, 009, 010, 012 and 013 are not in `supabase_migrations.schema_migrations` (they were run in the SQL editor).
+- `events` has 0 rows, so the 005 seed is not present (or was deleted). Its May 2026 dates are past, so it doesn't need re-running.
+- Prod history has `061_user_hypotheses` and a `bill-documents` bucket, and neither is in this repo. They're from another app on the same project, or unknown.
+
+**Lessons learned**
+- `list_migrations` isn't a reliable view of prod here, because much was applied by hand. Check catalog objects (tables/views/indexes/columns) to judge what's applied.
+- Don't run `supabase db push` against prod as-is: the CLI would see 001–003, 005, 006, 009, 010, 012, 013 and 018 as pending, and re-running the 003/009 `CREATE POLICY` statements (no `IF NOT EXISTS`) would fail, while 002/005/006 would duplicate seed rows.
+
+### Exploration: love / career lenses on the Lab read (2026-11-08)
+
+**Files touched:** this notes file only (research session, no code).
+
+- **Question:** how to add life-area angles (love, career) to the instant read without losing the lab-report style.
+- **Finding:** the read already has one lens axis: 8 themes (`content/lab/themes.ts`) chosen by the card. Love/career would be a second, orthogonal axis (domain). Content cost scales with themes × domains (8 × 2 = 16 blocks), not cards × signs, as long as the domain layer hangs off the theme.
+- **Chart hooks already exist:** `PLACEMENTS.Venus` and `PLACEMENTS.Saturn` (`content/lab/placements.ts`) give a love and a work placement per sign; a real career read wants the MC / 10th house, which only exists with a birth time.
+- **Options compared:** A keep as is; B ask the area before the draw; C reading-level toggle after the read; D domain lenses only on the gated profile; E full per-card domain readings (rejected: content explosion). Recommended: C first, measure toggle clicks, then decide on B or D.
+- **Signal gap:** `lab_reading_signal` / summary (018) has no domain column, so measuring C needs a new migration file. Write it, test on local Postgres; do not apply to production.
+
+**Lessons learned**
+- Before adding an "angle", check whether it is a new axis or a renaming of an existing one; here the 8 themes are already lenses, so the new work is the domain axis.
+
+---
+
+# Ad landing page mockup — "Why · Where · How" (€499, 90 days, 1:1)
+
+**Session date:** 2026-11-20
+**Status:** Standalone HTML mockup only. Nothing in `app/` changed. No DB, no Supabase, no migrations.
+
+## What was made
+- `docs/prototypes/why-where-how-landing.html` — mockup source (photo is an `__IMG__` placeholder; swap for `/images/gabriela_door.jpg`).
+- Published as a private claude.ai artifact for review.
+
+## Structure (Hormozi + the LeadAdvisor-style VSL example)
+Hook headline that repeats the ad's shared body line → offer line (price, 4 sessions, free call, scarcity) →
+video → multi-step quiz above the fold → two avatars (from Hook 1) → problem in client's words (Hook 3) →
+mechanism (WHY · WHERE · HOW) → value stack → guarantee → about Gabs → testimonials → FAQ → repeat CTA. Sticky CTA on mobile.
+
+## Decisions / deviations from the ad brief
+- **Quiz order changed.** Q1 is now a one-tap "which sounds like you" (same wall / past the wall / both).
+  The brief's Q1 (open-text goal) is high-friction as a first step; tap-first raises start rate. Brief Q1 moved to step 2.
+- **Price qualifier "Not right now" routes to the free Lab** instead of a dead end (downsell, keeps the lead).
+- **Birth data folded into the contact step** as optional, not its own step.
+
+## Open items for Gabs (highlighted in the mockup)
+- Real number of places (scarcity must be true).
+- Value stack: only 4 sessions / 90 days / 1:1 are confirmed. Session length, chart prep, between-session prompts,
+  message access and "2027 map" are **proposals**; each needs a yes/no and a stand-alone price.
+- Guarantee wording (proposed: refund if session 1 isn't right).
+- Payment plan amount (placeholder 2 × €259).
+- Two real, outcome-specific testimonials.
+- Language/location, "is this therapy?" wording.
+- Landing-page video (≈90 s: ad body + who it's for + what happens on the call).
+
+## Lessons
+- Video upload had no transcript and the Whisper model host is blocked by the session proxy; frames were enough
+  to read the example's structure, but the narration was not available. Ask for a transcript next time.
+- The ad brief (hooks, body, ad text, booking questions) was not in the repo or Drive; it came from chat. Worth saving
+  it to `docs/` so future sessions can match landing copy to ad copy.
+
+## Revision 2026-11-22: page goal = book the intro call (not sell the program)
+Lewis confirmed the page's only job is booking the free 20-min call; Gabs converts to €499 on the call.
+- Offer line and quiz header now lead with "Free 20-min call · No payment today"; €499 stays visible as a qualifier.
+- Added "What happens on the call" (3 steps) right under the quiz, to take away the fear of a sales call.
+- Value stack: per-item prices and "total value" anchor **removed from the page** and moved to Gabs' call script.
+- Guarantee block reframed as "the call is free and isn't a pitch"; the program refund stays as a proposal.
+- Added a post-booking note: thank-you video + reminders 24 h / 1 h before, to protect show-up rate.
+- **Lesson:** confirm the page's single conversion action before writing copy. Version 1 assumed a sell-on-page
+  structure and had to be reworked.
+- **Metrics to judge the ads by:** cost per booked call, show-up rate, call→paid close rate (the ad brief already says
+  judge on booked calls after ~7 days).
+
+## Next session prompt (build into the app)
+Build `/start` from `docs/prototypes/why-where-how-landing.html` once Gabs confirms the highlighted items.
+**Files to touch:**
+- `app/(public)/start/page.tsx` — new route (noindex; ad traffic only)
+- `components/start/QualifyQuiz.tsx` — new multi-step form; on submit POST `/api/leads` with answers, then show Cal.com inline embed prefilled
+- `app/api/leads/route.ts` — accept quiz answers (`source: 'ad_99d'` or similar); check the `leads.source` CHECK constraint first, a schema change is a **hand-run SQL file**, never applied to production by Claude
+- `components/CalendlyBooking.tsx` / Cal.com embed — reuse, new event type for the 20-min fit call
+- `lib/fbpixel.ts` — fire `Lead` on quiz submit and `Schedule` on Cal booking (consent-gated via `ConsentContext`). Optimise the Meta campaign for `Schedule`, not `Lead`
+- `app/(public)/start/booked/page.tsx` — thank-you page: what-to-bring video, add-to-calendar
+- Cal.com event settings (not code): 24 h + 1 h reminders on the fit-call event type
+- `SESSION_NOTES_astro_psyche_lab.md` — append notes
+**Do not touch:** admin, Supabase production, existing `/lab` flow.
+
+## 16 Dec 2026 — first read of Meta ad traffic to /apply (read-only SQL)
+
+Read-only SELECTs on the production project (no writes, no migrations), around midday 16 Dec. Ad traffic = `lp_view` with `utm_source=meta`, excluding QA and bot sessions.
+- ~142 ad sessions since 14 Dec (most of them on 16 Dec). One campaign (`q1lab_dec_us`), one ad (`US_Q1_Lab_Experiment`), variant A only, market US.
+- Funnel: CTA click 5 (3.5%) → fit answered 4 (2.8%) → email 3 (2.1%) → application 0 → booked 0. 2 of the 3 emails chose "Not right now" on the price question; at least one went on to the free Lab.
+- Attention: median session ~4 s; 66 of 112 sessions with a session_end lasted under 5 s; only 10 lasted over 30 s. `lp_video_played` (22%) is mostly autoplay: median session for players ~4.7 s, 4 completions, 1 unmute.
+- Desktop is 1/3 of sessions (47) with zero form starts and p75 ~6 s. ~9% of sessions came from outside the US although the campaign targets the US.
+- The booked call on 15 Dec didn't come from an ad (no UTMs).
+
+Lessons:
+- `/apply` sends no `section_view`, so there's no scroll depth; time-on-page has to come from session_start → session_end.
+- `lp_video_played` fires on autoplay, so it doesn't measure interest; use `lp_video_unmuted` / `lp_video_completed`.
+- Spend, impressions and CTR aren't in Supabase; cost per email needs Ads Manager numbers.
+
+### Correction, same day: reconciling with Ads Manager (read-only SQL)
+- **I was wrong that ads had no booked calls.** Meta's 1 Lead (15 Dec) is the booked call at 16:19 UTC on 15 Dec. That visit came from `l.facebook.com` with **no UTMs**, so a `utm_source=meta` filter misses it. Count ad traffic as UTM **or** a facebook.com/instagram.com referrer, and remember Facebook-referred visits also existed on 13 Dec, before the campaign started (organic).
+- Ads Manager days line up with US time: 15 Dec spend $34.64 (the day's cost per lead), so 16 Dec spend ≈ $25.84 and 14 Dec ≈ $0. LPVs 12 / 47 = 15 / 16 Dec. Our sessions (PT/ET days): 14 Dec 8, 15 Dec 22, 16 Dec 10 before 19:00 UTC.
+- 16 Dec 19:00–21:00 UTC: a burst of 300+ `utm_source=meta` sessions (~5/min, up to 12/min), ~45% desktop, half with no referrer, 2 real actions out of 312. Meta's 47 LPVs on 16 Dec need part of this burst to be real ad clicks, but the behaviour looks low-quality or non-human. The 18% link CTR (1–2% is typical) points the same way. Check the placement breakdown (Audience Network) in Ads Manager.
+- Lessons: read Ads Manager's day split in the account timezone; a cost per lead shown per day gives that day's spend; our sessions (one per tab) aren't clicks and aren't LPVs (LPV needs the pixel to load).
+
+### Resolved: the 16 Dec burst is Audience Network (Ads Manager placements + read-only SQL)
+- Ad account timezone is **AST (UTC−4)**. Meta's day split 12 / 47 LPV = 15 / 16 Dec AST.
+- 16 Dec AST: Meta 372 link clicks, 121 LPV, 0 leads; Audience Network = 365 of 372 clicks (98%), $9.84 of $28.07, CPC $0.02–0.03, CTR 38–52%. Supabase (UTM or FB/IG referrer, AST day): 381 sessions, 173 "desktop", 182 no referrer, 3 sessions did anything. Sessions ≈ clicks, so the burst was paid Audience Network clicks.
+- 15 Dec AST (mostly Facebook placements): $34.64, 12 LPV; Supabase 19 sessions, 5 acted, 1 booked call = Meta's 1 Lead.
+- "Desktop" is our fallback: `lib/analytics/device.ts` returns desktop for any UA without a mobile/tablet marker, so in-app SDK webviews or ad-verification fetchers land there. The raw UA isn't stored, so it can't be proven.
+- Settings: Advantage+ placements, no account-level placement exclusions, $30/day campaign budget, URL params `utm_source=meta&utm_medium=paid_social&utm_campaign=q1lab_dec_us&utm_content={{ad.name}}` (no placement macro).
+- Lessons: an 18%+ link CTR is a placement problem, not a creative win; add `{{placement}}` / `{{site_source_name}}` to URL params so Supabase can split by placement; judge the landing page on Facebook/Instagram traffic only.
