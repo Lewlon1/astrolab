@@ -5,11 +5,14 @@
 // Server validation reads this file too, so ids and kinds are the contract between
 // the form and /api/apply.
 
+/** Extra explanation behind an info button next to a field's label. */
+export type Tip = { buttonLabel: string; text: string };
+
 export type Question =
   | { id: string; kind: "text"; label: string; hint?: string; required: boolean; maxLength: number; autoComplete?: string }
   | { id: string; kind: "textarea"; label: string; hint?: string; required: boolean; maxLength: number }
   | { id: string; kind: "date"; label: string; hint?: string; required: boolean; maxLength: number }
-  | { id: string; kind: "time"; label: string; hint?: string; required: boolean; maxLength: number }
+  | { id: string; kind: "time"; label: string; hint?: string; tip?: Tip; required: boolean; maxLength: number }
   | { id: string; kind: "choice"; label: string; hint?: string; required: boolean; options: { value: string; label: string }[] };
 
 /** One screen of the form. A step with one field uses the field's label as its heading. */
@@ -89,8 +92,18 @@ export const STEPS: Step[] = [
     hint: "Gabriela looks at your chart before the discovery call. An approximate time is fine; if you don't know it at all, leave it blank and you'll work it out together.",
     fields: [
       { id: "birth_date", kind: "date", label: "Date of birth", required: true, maxLength: 10 },
-      { id: "birth_place", kind: "text", label: "Town or city of birth", required: true, maxLength: 120 },
-      { id: "birth_time", kind: "time", label: "Time of birth (optional)", required: false, maxLength: 5 },
+      { id: "birth_place", kind: "text", label: "Town/city and country of birth", required: true, maxLength: 120 },
+      {
+        id: "birth_time",
+        kind: "time",
+        label: "Time of birth",
+        tip: {
+          buttonLabel: "Why your time of birth matters",
+          text: "Your birth time sets your rising sign and the houses in your chart, so it makes your reading more personal. An approximate time works too.",
+        },
+        required: false,
+        maxLength: 5,
+      },
     ],
   },
 ];

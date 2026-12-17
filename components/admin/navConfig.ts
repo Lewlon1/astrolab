@@ -61,6 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Insights",
     icon: "insights",
     items: [
+      { label: "Landing page", href: "/admin/landing-page" },
       { label: "Analytics", href: "/admin/analytics" },
       { label: "Lab signal", href: "/admin/lab-signal" },
     ],

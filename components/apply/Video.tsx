@@ -5,6 +5,7 @@
 // it is hidden, except in QA mode, where a labelled box shows where it will sit.
 import { useRef, useState } from "react";
 import { VIDEO } from "@/content/apply/landing";
+import { milestonesPassed, playedBetween, visiblePx } from "@/lib/apply/dropoff";
 import { useLp } from "./LpContext";
 
 // 4:5, as delivered. Width capped so the height stays at or under half the screen and
@@ -12,11 +13,27 @@ import { useLp } from "./LpContext";
 const FRAME = "relative mx-auto aspect-[4/5] w-full max-w-[min(420px,40svh)] overflow-hidden rounded-[14px] bg-deepBrown";
 
 export default function Video() {
-  const { qa, lpTrack } = useLp();
+  const { qa, lpTrack, progress } = useLp();
   const played = useRef(false);
+  const lastTime = useRef(0);
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
+
+  // It autoplays, so "played" doesn't mean watched: count only seconds played with at least half
+  // the frame on screen. A replay can't push it past 100%.
+  const onTimeUpdate = (v: HTMLVideoElement) => {
+    const seconds = playedBetween(lastTime.current, v.currentTime);
+    lastTime.current = v.currentTime;
+    if (!seconds || !v.duration || document.visibilityState !== "visible") return;
+    const box = v.getBoundingClientRect();
+    if (visiblePx(box, window.innerHeight) < box.height / 2) return;
+    const p = progress.current;
+    const before = p.videoPct;
+    p.videoSeconds = Math.min(v.duration, p.videoSeconds + seconds);
+    p.videoPct = (p.videoSeconds / v.duration) * 100;
+    for (const pct of milestonesPassed(before, p.videoPct)) lpTrack("lp_video_progress", { pct, sound: !v.muted });
+  };
 
   if (!VIDEO.src) {
     if (!qa) return null;
@@ -53,6 +70,7 @@ export default function Video() {
             played.current = true;
             lpTrack("lp_video_played");
           }}
+          onTimeUpdate={(e) => onTimeUpdate(e.currentTarget)}
           onPause={() => setPaused(true)}
           onEnded={() => lpTrack("lp_video_completed")}
         >
@@ -68,6 +86,7 @@ export default function Video() {
             if (!v.muted) {
               if (v.ended) v.currentTime = 0;
               void v.play();
+              progress.current.videoSound = true;
               lpTrack("lp_video_unmuted");
             }
           }}

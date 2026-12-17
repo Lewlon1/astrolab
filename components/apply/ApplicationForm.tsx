@@ -19,6 +19,7 @@ import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/compo
 import EmailCapture, { postJson, type Captured } from "./EmailCapture";
 import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
+import InfoTip from "./InfoTip";
 
 type CalBooking = { link: string; params: Record<string, string>; url: string };
 
@@ -122,11 +123,21 @@ function QuestionField({
     ) : (
       <input type="text" autoComplete={q.autoComplete} {...common} />
     );
+  const labelEl = (
+    <label htmlFor={id} className={small ? SMALL_LABEL : BIG_LABEL}>
+      {label ?? q.label}
+    </label>
+  );
   return (
     <div className={cx("flex flex-col", small ? "gap-2" : "gap-3")}>
-      <label htmlFor={id} className={small ? SMALL_LABEL : BIG_LABEL}>
-        {label ?? q.label}
-      </label>
+      {q.kind === "time" && q.tip ? (
+        <div className="relative flex items-center gap-2">
+          {labelEl}
+          <InfoTip tip={q.tip} />
+        </div>
+      ) : (
+        labelEl
+      )}
       {hint}
       {input}
     </div>
@@ -145,7 +156,7 @@ type Props = {
 };
 
 export default function ApplicationForm({ captured: initial = null, autoStart = false, onCaptured, look = "section" }: Props) {
-  const { variant, concept, market, utm, lpTrack } = useLp();
+  const { variant, concept, market, utm, lpTrack, progress } = useLp();
   const { marketingAllowed } = useConsent();
   const [captured, setCaptured] = useState<Captured | null>(initial);
   const [fitDone, setFitDone] = useState(false);
@@ -165,6 +176,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const markStarted = () => {
     if (started.current) return;
     started.current = true;
+    progress.current.formStarted = true;
     lpTrack("lp_application_started", { prefilled: Boolean(initial) });
   };
   // B arrives with the email done: the application starts when this form appears.
@@ -196,6 +208,11 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const labelFor = (q: Question) => q.label.replace("{price}", price);
   const current: Step = STEPS[stepIndex];
   const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 3;
+  // For the drop-off readout: which step they were on when they left.
+  const stepId = cal ? "calendar" : notNow ? "not_now" : !fitDone ? "fit" : !captured ? "email" : current.id;
+  useEffect(() => {
+    progress.current.formStep = stepId;
+  }, [progress, stepId]);
   const last = stepIndex === STEPS.length - 1;
   const keepInView = () => requestAnimationFrame(() => qRef.current?.scrollIntoView({ block: "nearest" }));
 
