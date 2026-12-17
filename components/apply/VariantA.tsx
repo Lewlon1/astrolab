@@ -15,22 +15,42 @@ import { Testimonials } from "./Proof";
 import Faq from "./Faq";
 import StickyCta from "./StickyCta";
 import Video from "./Video";
+import { LpLeave, LpSection } from "./LpSection";
 
 export default function VariantA({ hero, market }: { hero: HeroCopy; market: Market }) {
   return (
     <div className="flex flex-col gap-12 pb-20 sm:pb-0">
       <div className="flex flex-col gap-6">
-        <LandingHero hero={hero} market={market} />
-        <ApplicationForm look="card" />
-        <Video />
+        <LpSection name="hero">
+          <LandingHero hero={hero} market={market} />
+        </LpSection>
+        <LpSection name="booking_form">
+          <ApplicationForm look="card" />
+        </LpSection>
+        <LpSection name="video">
+          <Video />
+        </LpSection>
       </div>
-      <CallSteps />
-      <Inclusions market={market} />
-      <Testimonials />
-      <LandingBio />
-      <Faq />
-      <FinalCta />
+      <LpSection name="call_steps">
+        <CallSteps />
+      </LpSection>
+      <LpSection name="offer">
+        <Inclusions market={market} />
+      </LpSection>
+      <LpSection name="testimonials">
+        <Testimonials />
+      </LpSection>
+      <LpSection name="bio">
+        <LandingBio />
+      </LpSection>
+      <LpSection name="faq">
+        <Faq />
+      </LpSection>
+      <LpSection name="final_cta">
+        <FinalCta />
+      </LpSection>
       <StickyCta />
+      <LpLeave />
     </div>
   );
 }

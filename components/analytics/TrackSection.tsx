@@ -17,6 +17,9 @@ import {
  *   foregrounded, emitting `section_dwell` (summed server-side) on each exit /
  *   tab-hide / unmount. Sub-`MIN_DWELL_MS` glimpses are ignored.
  *
+ * `onView` / `onDwell` replace those two events with the caller's own (the /apply page
+ * does this). Pass stable callbacks: a new function restarts the observer.
+ *
  * It is a client component but renders server-component children untouched, so
  * sections can be wrapped in page.tsx without editing each section file.
  */
@@ -24,12 +27,18 @@ export default function TrackSection({
   name,
   index,
   children,
+  onView,
+  onDwell,
 }: {
   name: string;
   index: number;
   children: ReactNode;
+  onView?: () => void;
+  onDwell?: (ms: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Outside the effect, so a restarted observer never counts the same section twice.
+  const viewed = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -40,7 +49,6 @@ export default function TrackSection({
       timing: false,
       enteredAt: 0,
       accumulated: 0,
-      viewed: false,
     };
 
     const pause = () => {
@@ -62,7 +70,8 @@ export default function TrackSection({
     const emit = () => {
       pause();
       if (st.accumulated >= MIN_DWELL_MS) {
-        trackSectionDwell(name, st.accumulated, index);
+        if (onDwell) onDwell(st.accumulated);
+        else trackSectionDwell(name, st.accumulated, index);
       }
       st.accumulated = 0;
     };
@@ -80,9 +89,10 @@ export default function TrackSection({
             });
           st.intersecting = isVisible;
           if (isVisible) {
-            if (!st.viewed) {
-              st.viewed = true;
-              trackSectionView(name, index);
+            if (!viewed.current) {
+              viewed.current = true;
+              if (onView) onView();
+              else trackSectionView(name, index);
             }
             resume();
           } else {
@@ -110,7 +120,7 @@ export default function TrackSection({
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", emit);
     };
-  }, [name, index]);
+  }, [name, index, onView, onDwell]);
 
   return (
     <div ref={ref} data-track-section={name}>

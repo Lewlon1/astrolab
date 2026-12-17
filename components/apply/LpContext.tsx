@@ -2,10 +2,11 @@
 
 // Experiment context for the /apply page and a tracker that stamps every lp_* event
 // with lp_variant, experiment_id, concept, market, qa and the UTMs (Phase 3).
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { track } from "@/lib/analytics/track";
 import { EXPERIMENT_ID, type Variant } from "@/lib/experiments";
 import { UTM_KEYS, type Utm } from "@/lib/apply/validate";
+import { newProgress, type LpProgress } from "@/lib/apply/dropoff";
 import type { ConceptKey } from "@/content/apply/concepts";
 import type { Market } from "@/content/apply/offer";
 
@@ -24,6 +25,10 @@ export type LpEvent =
   | "lp_video_played"
   | "lp_video_completed"
   | "lp_video_unmuted"
+  | "lp_video_progress"
+  | "lp_section_viewed"
+  | "lp_section_dwell"
+  | "lp_leave"
   | "lp_call_booked";
 
 /** Funnel milestones are `conversion`; the rest are `interaction`. */
@@ -34,6 +39,8 @@ export type LpCtx = { variant: Variant; concept: ConceptKey; market: Market; qa:
 type Value = LpCtx & {
   utm: Utm;
   lpTrack: (name: LpEvent, props?: Record<string, unknown>) => void;
+  /** How far this visitor has got (form step, video watched); read by LpLeave. */
+  progress: MutableRefObject<LpProgress>;
 };
 
 const Ctx = createContext<Value | null>(null);
@@ -51,6 +58,8 @@ export function LpProvider({ value, children }: { value: LpCtx; children: ReactN
   if (utmRef.current === null && typeof window !== "undefined") utmRef.current = readUtm();
   const utm = utmRef.current ?? readUtm();
 
+  const progress = useRef<LpProgress>(newProgress());
+
   const lpTrack = useCallback(
     (name: LpEvent, props: Record<string, unknown> = {}) => {
       track(CONVERSIONS.has(name) ? "conversion" : "interaction", name, {
@@ -66,7 +75,7 @@ export function LpProvider({ value, children }: { value: LpCtx; children: ReactN
     [value.variant, value.concept, value.market, value.qa, utm],
   );
 
-  const v = useMemo(() => ({ ...value, utm, lpTrack }), [value, utm, lpTrack]);
+  const v = useMemo(() => ({ ...value, utm, lpTrack, progress }), [value, utm, lpTrack]);
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>;
 }
 
