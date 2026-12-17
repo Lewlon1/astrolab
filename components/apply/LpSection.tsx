@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import TrackSection from "@/components/analytics/TrackSection";
 import { flush } from "@/lib/analytics/track";
-import { LP_SECTIONS, furthestOf, mostVisible, type LpSectionName } from "@/lib/apply/dropoff";
+import { LP_SECTIONS, furthestOf, leftAt, type LpSectionName } from "@/lib/apply/dropoff";
 import { useLp } from "./LpContext";
 
 export function LpSection({ name, children }: { name: LpSectionName; children: ReactNode }) {
@@ -67,7 +67,7 @@ export function LpLeave() {
       });
       const p = progress.current;
       lpTrack("lp_leave", {
-        section: mostVisible(boxes, window.innerHeight),
+        section: leftAt(boxes, window.innerHeight, p.formStarted),
         furthest_section: p.furthest,
         form_step: p.formStep,
         form_started: p.formStarted,
