@@ -60,6 +60,23 @@ export function mostVisible<T extends string>(sections: (Box & { name: T })[], v
   return best;
 }
 
+/**
+ * The section to blame for a leave. Usually the one filling most of the screen, but a visitor who
+ * has started the booking form and can still see a good part of it left from the form: on a phone
+ * the later form steps are short, so the video below can take up more of the screen.
+ */
+export function leftAt<T extends string>(
+  sections: (Box & { name: T })[],
+  viewportHeight: number,
+  formStarted: boolean,
+): T | null {
+  if (formStarted) {
+    const form = sections.find((s) => s.name === "booking_form");
+    if (form && visiblePx(form, viewportHeight) >= viewportHeight / 4) return form.name;
+  }
+  return mostVisible(sections, viewportHeight);
+}
+
 /** Seconds of playback between two timeupdates. Jumps (replay, stalls, a hidden tab) count as nothing. */
 export function playedBetween(prev: number, now: number): number {
   const d = now - prev;
