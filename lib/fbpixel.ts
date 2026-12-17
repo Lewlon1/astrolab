@@ -18,6 +18,17 @@ export const track = (event: string, params?: Record<string, unknown>) => {
 };
 
 /**
+ * Booking funnel events, so Meta can optimise and retarget towards bookings
+ * rather than page views. Consent-gated like everything else here (no-ops if
+ * fbq absent). `content_name` is the service slug.
+ */
+export const trackInitiateCheckout = (serviceSlug?: string) =>
+  track("InitiateCheckout", { content_name: serviceSlug, currency: "EUR" });
+
+export const trackSchedule = (serviceSlug?: string) =>
+  track("Schedule", { content_name: serviceSlug });
+
+/**
  * Fire the Lead conversion with Advanced Matching.
  *
  * Passing the visitor's email lets the Pixel normalise + SHA-256 hash it

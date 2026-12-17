@@ -4,8 +4,10 @@ import { useState, FormEvent } from "react";
 import { getSessionKey, getAttribution } from "@/lib/analytics/session";
 import { track } from "@/lib/analytics/track";
 import { trackLead } from "@/lib/fbpixel";
+import { useLang } from "@/context/LangContext";
 
 export default function LeadCaptureForm() {
+  const { lang } = useLang();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -42,19 +44,31 @@ export default function LeadCaptureForm() {
         trackLead(email);
       } else {
         const data = await res.json();
-        setErrorMessage(data.error || "Something went wrong");
+        setErrorMessage(
+          data.error ||
+            (lang === "es" ? "Algo salió mal" : "Something went wrong")
+        );
         setStatus("error");
       }
     } catch {
-      setErrorMessage("Something went wrong. Please try again.");
+      setErrorMessage(
+        lang === "es"
+          ? "Algo salió mal. Inténtalo de nuevo."
+          : "Something went wrong. Please try again."
+      );
       setStatus("error");
     }
   }
 
+  // The section heading promises the new moon letter, so the button and the
+  // success message must promise the same thing (and nothing delivered by DM —
+  // the visitor only gave us an email).
   if (status === "success") {
     return (
       <p className="text-gold font-medium">
-        You&apos;re in! Check your DMs for your free Love &amp; Career Code.
+        {lang === "es"
+          ? "¡Ya estás dentro! Tu primera carta llega con la próxima luna nueva."
+          : "You're in! Your first letter arrives with the next new moon."}
       </p>
     );
   }
@@ -65,7 +79,8 @@ export default function LeadCaptureForm() {
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="Your email"
+        placeholder={lang === "es" ? "Tu email" : "Your email"}
+        aria-label={lang === "es" ? "Tu email" : "Your email"}
         required
         className="flex-1 bg-white/5 border border-white/10 rounded-[22px] px-4 py-2.5 text-sm text-cream placeholder:text-cream/30 focus:outline-none focus:border-gold/40 transition-colors"
       />
@@ -74,7 +89,13 @@ export default function LeadCaptureForm() {
         disabled={status === "loading"}
         className="bg-gold text-midnight text-sm font-medium px-6 py-2.5 rounded-[22px] hover:bg-gold/90 transition-colors disabled:opacity-50"
       >
-        {status === "loading" ? "Sending..." : "Get my free code"}
+        {status === "loading"
+          ? lang === "es"
+            ? "Enviando..."
+            : "Sending..."
+          : lang === "es"
+            ? "Quiero la carta"
+            : "Send me the letter"}
       </button>
       {status === "error" && (
         <p className="text-coral text-sm sm:absolute sm:mt-12">{errorMessage}</p>

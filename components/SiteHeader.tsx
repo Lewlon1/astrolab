@@ -196,12 +196,12 @@ export default function SiteHeader({ editorialDate }: Props) {
       </nav>
 
       {/* Mobile masthead */}
-      <div className="flex md:hidden items-center justify-between px-5 py-4">
+      <div className="flex md:hidden items-center justify-between gap-2 px-4 py-4">
         <Link
           href="/"
-          className="font-fraunces"
+          className="font-fraunces whitespace-nowrap"
           style={{
-            fontSize: 18,
+            fontSize: 17,
             fontWeight: 400,
             letterSpacing: "-0.01em",
             color: "var(--ed-ink)",
@@ -213,13 +213,13 @@ export default function SiteHeader({ editorialDate }: Props) {
           </em>{" "}
           Lab
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="flex" style={{ fontSize: 10 }}>
             <button
               onClick={() => setLang("en")}
               className="border-0 cursor-pointer font-medium font-dm-mono"
               style={{
-                padding: "3px 8px",
+                padding: "3px 6px",
                 background: lang === "en" ? "var(--ed-ink)" : "transparent",
                 color:
                   lang === "en" ? "var(--ed-paper)" : "var(--ed-text-mute)",
@@ -232,7 +232,7 @@ export default function SiteHeader({ editorialDate }: Props) {
               onClick={() => setLang("es")}
               className="border-0 cursor-pointer font-medium font-dm-mono"
               style={{
-                padding: "3px 8px",
+                padding: "3px 6px",
                 background: lang === "es" ? "var(--ed-ink)" : "transparent",
                 color:
                   lang === "es" ? "var(--ed-paper)" : "var(--ed-text-mute)",
@@ -242,16 +242,24 @@ export default function SiteHeader({ editorialDate }: Props) {
               ES
             </button>
           </div>
-          <a
-            href={BRAND.site.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center hover:opacity-70 transition-opacity"
-            style={{ color: "var(--ed-ink-soft)" }}
-            aria-label="Instagram"
+          {/* Always-visible booking entry on phones (half of all visits);
+              Instagram lives in the menu instead so it isn't the first exit. */}
+          <Link
+            href={BOOK_LINK.href}
+            data-analytics="cta_book_header"
+            data-section="mobile_masthead"
+            className="font-medium font-dm-mono uppercase whitespace-nowrap"
+            style={{
+              background: "var(--ed-ink)",
+              color: "var(--ed-paper)",
+              padding: "10px 12px",
+              fontSize: 10,
+              letterSpacing: "0.14em",
+              textDecoration: "none",
+            }}
           >
-            <InstagramIcon size={18} />
-          </a>
+            <LangText en="Book" es="Reservar" />
+          </Link>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="flex flex-col gap-1.5 p-2"
@@ -322,6 +330,21 @@ export default function SiteHeader({ editorialDate }: Props) {
             >
               <LangText en={BOOK_LINK.labelEn} es={BOOK_LINK.labelEs} />
             </Link>
+            <a
+              href={BRAND.site.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 font-dm-mono uppercase"
+              style={{
+                fontSize: 11,
+                letterSpacing: "0.18em",
+                color: "var(--ed-ink-soft)",
+                textDecoration: "none",
+                padding: "8px 0",
+              }}
+            >
+              <InstagramIcon size={16} /> Instagram
+            </a>
           </div>
         </div>
       )}

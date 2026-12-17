@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import LangText from "@/components/LangText";
 import { useLang } from "@/context/LangContext";
 import EnvelopePenArt from "@/components/EnvelopePenArt";
@@ -24,16 +24,9 @@ export default function Hero({ editorialDate }: Props) {
   // When opened from the envelope mock-up, the letter unfolds on its own.
   const [autoUnfold, setAutoUnfold] = useState(false);
 
-  // On first mount: open the welcome letter unless the user has already dismissed it.
-  useEffect(() => {
-    try {
-      const dismissed = window.localStorage.getItem("apl.welcome.dismissed");
-      if (dismissed !== "true") setLetterOpen(true);
-    } catch {
-      // localStorage unavailable (private mode, etc.) — fall back to auto-open
-      setLetterOpen(true);
-    }
-  }, []);
+  // The letter is opt-in (envelope below). It used to auto-open on first visit,
+  // which put a modal — stacked on the cookie banner — between an Instagram
+  // visitor and any explanation of what the Lab offers.
 
   const handleEnter = () => {
     setLetterOpen(false);
@@ -69,7 +62,118 @@ export default function Hero({ editorialDate }: Props) {
           <LangText en={coverEn} es={coverEs} />
         </div>
 
-        {/* 2. Unopened-letter mock-up — click to unfold the note (modal) */}
+        {/* 2. Headline + what this is, who it is for, from what price */}
+        <h1
+          className="font-fraunces text-center m-0"
+          style={{
+            fontSize: "clamp(56px, 11vw, 124px)",
+            fontWeight: 300,
+            lineHeight: 0.92,
+            letterSpacing: "-0.04em",
+            color: "var(--ed-ink)",
+          }}
+        >
+          <LangText
+            en={
+              <>
+                Your chart
+                <br />
+                is a{" "}
+                <em
+                  style={{
+                    fontStyle: "italic",
+                    color: "var(--ed-rust)",
+                  }}
+                >
+                  map.
+                </em>
+              </>
+            }
+            es={
+              <>
+                Tu carta
+                <br />
+                es un{" "}
+                <em
+                  style={{
+                    fontStyle: "italic",
+                    color: "var(--ed-rust)",
+                  }}
+                >
+                  mapa.
+                </em>
+              </>
+            }
+          />
+        </h1>
+        <h2
+          className="font-instrument text-center m-0 mt-5"
+          style={{
+            fontStyle: "italic",
+            fontWeight: 400,
+            fontSize: "clamp(24px, 3.5vw, 38px)",
+            color: "var(--ed-ink-soft)",
+            lineHeight: 1.1,
+            letterSpacing: "-0.01em",
+          }}
+        >
+          <LangText en="Let's read it together." es="Leámoslo juntas." />
+        </h2>
+        <p
+          className="font-spectral text-center mx-auto mt-6 mb-8"
+          style={{
+            maxWidth: 560,
+            fontSize: "clamp(16px, 2vw, 18px)",
+            lineHeight: 1.6,
+            color: "var(--ed-ink-soft)",
+          }}
+        >
+          <LangText
+            en="Astrology readings with Gabriela, a psychotherapist with 10+ years in practice. Your patterns, relationships and timing — in English or Spanish. From €25."
+            es="Lecturas de astrología con Gabriela, psicoterapeuta con más de 10 años de práctica. Tus patrones, relaciones y momentos — en español o inglés. Desde 25 €."
+          />
+        </p>
+        {/* 3. Primary path: choose a reading */}
+        <div className="flex flex-col items-center gap-4 mb-14 md:mb-20">
+          <div className="flex flex-wrap justify-center gap-3.5">
+            {/* Analytics name kept from the old "Draw a Card" CTA for trend continuity. */}
+            <a
+              href="#tarot"
+              data-analytics="cta_draw_card"
+              className="font-dm-mono uppercase"
+              style={{
+                background: "var(--ed-ink)",
+                color: "var(--ed-paper)",
+                padding: "14px 26px",
+                fontSize: 11,
+                letterSpacing: "0.2em",
+                fontWeight: 500,
+                textDecoration: "none",
+              }}
+            >
+              <LangText en="Find your reading →" es="Encuentra tu lectura →" />
+            </a>
+            <a
+              href="#founder"
+              data-analytics="cta_meet_gabriela"
+              className="font-dm-mono uppercase"
+              style={{
+                background: "transparent",
+                color: "var(--ed-ink)",
+                border: "1px solid var(--ed-ink)",
+                padding: "14px 26px",
+                fontSize: 11,
+                letterSpacing: "0.2em",
+                fontWeight: 500,
+                textDecoration: "none",
+              }}
+            >
+              <LangText en="Meet Gabriela" es="Conoce a Gabriela" />
+            </a>
+          </div>
+        </div>
+
+        {/* 4. Unopened-letter mock-up — click to unfold the note (modal) */}
         <div className="mb-8 md:mb-10 flex justify-center">
           <button
             type="button"
@@ -178,7 +282,11 @@ export default function Hero({ editorialDate }: Props) {
           <LevitatingStrip />
         </div>
 
-        {/* 3. Big Jung pull-quote */}
+        <div className="flex justify-center mb-12 md:mb-16">
+          <DeckPeek />
+        </div>
+
+        {/* 5. Big Jung pull-quote */}
         <blockquote
           className="m-0 mx-auto text-center mb-16 md:mb-24"
           style={{ maxWidth: 820 }}
@@ -212,104 +320,6 @@ export default function Hero({ editorialDate }: Props) {
             — C.G. Jung
           </div>
         </blockquote>
-
-        {/* 4. Cards + CTAs */}
-        <div className="flex flex-col items-center gap-4 mb-16 md:mb-24">
-          <DeckPeek />
-          <div className="flex flex-wrap justify-center gap-3.5">
-            <a
-              href="#tarot"
-              data-analytics="cta_draw_card"
-              className="font-dm-mono uppercase"
-              style={{
-                background: "var(--ed-ink)",
-                color: "var(--ed-paper)",
-                padding: "14px 26px",
-                fontSize: 11,
-                letterSpacing: "0.2em",
-                fontWeight: 500,
-                textDecoration: "none",
-              }}
-            >
-              <LangText en="Draw a Card →" es="Saca una Carta →" />
-            </a>
-            <a
-              href="#founder"
-              data-analytics="cta_meet_gabriela"
-              className="font-dm-mono uppercase"
-              style={{
-                background: "transparent",
-                color: "var(--ed-ink)",
-                border: "1px solid var(--ed-ink)",
-                padding: "14px 26px",
-                fontSize: 11,
-                letterSpacing: "0.2em",
-                fontWeight: 500,
-                textDecoration: "none",
-              }}
-            >
-              <LangText en="Meet Gabriela" es="Conoce a Gabriela" />
-            </a>
-          </div>
-        </div>
-
-        {/* 5. Closing headline */}
-        <h1
-          className="font-fraunces text-center m-0"
-          style={{
-            fontSize: "clamp(56px, 11vw, 124px)",
-            fontWeight: 300,
-            lineHeight: 0.92,
-            letterSpacing: "-0.04em",
-            color: "var(--ed-ink)",
-          }}
-        >
-          <LangText
-            en={
-              <>
-                Your chart
-                <br />
-                is a{" "}
-                <em
-                  style={{
-                    fontStyle: "italic",
-                    color: "var(--ed-rust)",
-                  }}
-                >
-                  map.
-                </em>
-              </>
-            }
-            es={
-              <>
-                Tu carta
-                <br />
-                es un{" "}
-                <em
-                  style={{
-                    fontStyle: "italic",
-                    color: "var(--ed-rust)",
-                  }}
-                >
-                  mapa.
-                </em>
-              </>
-            }
-          />
-        </h1>
-        <h2
-          className="font-instrument text-center m-0 mt-6"
-          style={{
-            fontStyle: "italic",
-            fontWeight: 400,
-            fontSize: "clamp(24px, 3.5vw, 38px)",
-            color: "var(--ed-ink-soft)",
-            lineHeight: 1.1,
-            letterSpacing: "-0.01em",
-          }}
-        >
-          <LangText en="Let's read it together." es="Leámoslo juntas." />
-        </h2>
       </div>
 
       <WelcomeLetterModal

@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /test
 
-Sitemap: https://theastropsychelab.com/sitemap.xml
+Sitemap: https://www.theastropsychelab.com/sitemap.xml

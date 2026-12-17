@@ -77,6 +77,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
+  // www is the canonical host (the bare domain redirects to it). Also makes
+  // relative OG image URLs absolute, which IG/WhatsApp/FB previews require.
+  metadataBase: new URL("https://www.theastropsychelab.com"),
   title: {
     default: "The Astro Psyche Lab | Astrology Meets Psychology",
     template: "%s | The Astro Psyche Lab",
@@ -87,10 +90,22 @@ export const metadata: Metadata = {
     title: "The Astro Psyche Lab",
     description:
       "Astrology meets psychology. Birth chart readings, synastry, astrocartography, and cosmic workshops in Barcelona.",
-    url: "https://theastropsychelab.com",
     siteName: "The Astro Psyche Lab",
     locale: "en_GB",
+    alternateLocale: ["es_ES"],
     type: "website",
+    images: [
+      {
+        url: "/images/og-default.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Gabriela, psychotherapist and astrologer — The Astro Psyche Lab",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/images/og-default.jpg"],
   },
 };
 
@@ -104,6 +119,10 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${outfit.variable} ${syne.variable} ${fraunces.variable} ${instrumentSerif.variable} ${spectral.variable} ${dmMono.variable} ${caveat.variable}`}
     >
+      <head>
+        {/* Booking popups load from Cal.com — open the connection early. */}
+        <link rel="preconnect" href="https://app.cal.com" />
+      </head>
       <body className="antialiased font-body">
         <ConsentProvider>
           <MetaPixel />

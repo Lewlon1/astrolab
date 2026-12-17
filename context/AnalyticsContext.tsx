@@ -14,6 +14,8 @@ import {
   trackSessionEnd,
   flush,
 } from "@/lib/analytics/track";
+import { setBookingIntent } from "@/lib/analytics/bookingIntent";
+import { trackInitiateCheckout } from "@/lib/fbpixel";
 import type { AnalyticsEventType } from "@/types";
 
 type AnalyticsContextValue = {
@@ -110,6 +112,15 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       // Some CTAs are also conversions (e.g. a booking handoff link).
       if (el.dataset.analyticsConversion) {
         track("conversion", el.dataset.analyticsConversion, props);
+      }
+
+      // A booking handoff (Cal popup or Stripe link) is the top of the paid
+      // funnel: tell Meta, and remember the service so the Cal success event
+      // can be attributed to it.
+      if (el.dataset.analyticsConversion === "booking_click") {
+        const slug = el.dataset.serviceSlug;
+        if (slug) setBookingIntent(slug);
+        trackInitiateCheckout(slug);
       }
     };
 

@@ -17,14 +17,22 @@ type Props = {
   inset?: boolean;
 };
 
+// Visually an underlined text link, but padded out to a ~44px touch target —
+// half of visitors are on phones, and the bare 11px text was ~20px tall.
 const ctaStyle = {
+  display: "inline-block",
   fontSize: 11,
   letterSpacing: "0.22em",
   color: "var(--ed-rust)",
-  textDecoration: "none",
-  borderBottom: "1px solid var(--ed-rust)",
-  paddingBottom: 2,
+  textDecoration: "underline",
+  textUnderlineOffset: 5,
+  padding: "14px 0",
+  border: "none",
 } as const;
+
+// Admin sometimes stores a bare number ("60"); show it as minutes.
+const formatDuration = (d: string | null) =>
+  d && /^\d+$/.test(d.trim()) ? `${d.trim()} min` : d;
 
 export default function ServiceRowCard({
   item,
@@ -34,6 +42,7 @@ export default function ServiceRowCard({
   inset,
 }: Props) {
   const ctaLabel = item.isFree ? labels.free : labels.book;
+  const duration = formatDuration(item.duration);
 
   return (
     <div
@@ -117,8 +126,8 @@ export default function ServiceRowCard({
         }}
       >
         {item.priceLabel}
-        {item.priceLabel && item.duration ? " · " : ""}
-        {item.duration}
+        {item.priceLabel && duration ? " · " : ""}
+        {duration}
       </div>
 
       <div className="font-dm-mono uppercase mt-auto">
