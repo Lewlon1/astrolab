@@ -1,5 +1,5 @@
 // DRAFT — Gabs to rewrite in her voice
-// The application (Acquisition Bible v3 section 4): step 1 is email + consent, then
+// The application (Acquisition Bible v3 section 4): step 1 is first name, email + consent, then
 // three steps: what they want different by April, what keeps repeating, and birth
 // date and place (time optional). After it, the Cal.com calendar shows inline.
 // Server validation reads this file too, so ids and kinds are the contract between
@@ -60,6 +60,7 @@ export const QUESTIONS: Question[] = STEPS.flatMap((s) => s.fields);
 export const APPLICATION_UI = {
   title: "Apply for a place",
   stepLabel: "Step {n} of {total}",
+  firstNameLabel: "First name",
   emailLabel: "Email",
   emailPlaceholder: "you@example.com",
   consent: {
@@ -73,10 +74,16 @@ export const APPLICATION_UI = {
   submitting: "Sending…",
   saving: "Saving…",
   doneTitle: "Thank you. Your application is in.",
-  doneBody: "Now pick a time for your 15-minute call with Gabs.",
+  doneBody: "Now pick a time for your 15-minute video call with Gabs.",
+  /** Gabs's evening call block (Barcelona 17:00–22:00), in the visitor's market time. */
+  callHours: {
+    uk: "Calls run in the evening, between 4pm and 9pm UK time.",
+    us: "Calls run between 11am and 4pm US Eastern time.",
+  },
   calendarLabel: "Booking calendar for the 15-minute call",
   bookFallback: "Calendar not loading? Open the booking page",
   errors: {
+    firstName: "Enter your first name, so Gabs knows who she's talking to.",
     email: "Enter an email address, like name@example.com.",
     consent: "Tick the box so we can email you about your application.",
     required: "Answer this question to continue.",

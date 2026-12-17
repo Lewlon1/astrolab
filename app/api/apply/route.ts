@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
   const v = validateApplication(body);
   if (!v.ok) return NextResponse.json({ field: v.field, error: v.message }, { status: 400 });
-  const { leadId, email, answers } = v.value;
+  const { leadId, email, firstName, answers } = v.value;
 
   const raw = body as Record<string, unknown>;
   if (!isMarket(raw.market)) return NextResponse.json({ error: APPLICATION_UI.errors.generic }, { status: 400 });
@@ -50,10 +50,10 @@ export async function POST(request: Request) {
       ctx,
       extra: { has_birth_time: Boolean(answers.birth_time) },
     }),
-    moveToComplete(email, { name: null }),
+    moveToComplete(email, { name: firstName }),
   ]);
 
-  // No name question any more: Cal asks for it on the booking form.
-  const prefill = { leadId, name: null, email, lp_variant: ctx.lp_variant, concept: ctx.concept, market: ctx.market, utm: ctx.utm };
+  // First name from step 1 prefills the Cal form (null when the email came from the demo).
+  const prefill = { leadId, name: firstName, email, lp_variant: ctx.lp_variant, concept: ctx.concept, market: ctx.market, utm: ctx.utm };
   return NextResponse.json({ ok: true, cal: { link: APPLY_CAL_LINK, params: calParams(prefill), url: calUrl(prefill) } });
 }

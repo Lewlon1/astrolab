@@ -43,10 +43,12 @@ export const OFFER = {
   priceNote: "Paid in full",
   /** Real cap only. Set to null if Gabs does not confirm one. */
   cap: "10 places in the January cohort." as string | null,
+  // Gabs's wording from the ad-to-call journey (20 Nov).
   forWho: [
-    "You've done real inner work and still meet the same pattern.",
-    "You want a framework, not a fortune.",
-    "You can give four sessions and five minutes a week, from January to March.",
+    "You've done the inner work, but somehow keep finding yourself in the same patterns.",
+    "You're ready for a disciplined framework, not another fortune-telling session.",
+    "You want to understand yourself more deeply and turn that awareness into meaningful action.",
+    "You're willing to commit to four sessions through 90 days and just five minutes of weekly reflection.",
   ],
   notFor: [
     "You want predictions or quick answers.",

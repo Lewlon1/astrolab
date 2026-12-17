@@ -55,6 +55,11 @@ export type LpBooking = {
   concept: ConceptKey;
   market: Market;
   utm: Utm;
+  /** The name typed on the Cal form, for leads that skipped step 1 (email from the demo). */
+  attendeeName: string | null;
+  /** The booker's time zone: lunch break or evening? */
+  timeZone: string | null;
+  startTime: string | null;
 };
 
 /** A Cal webhook body for a new /apply booking, or null for anything else. */
@@ -69,6 +74,11 @@ export function parseLpBooking(body: unknown): LpBooking | null {
   const leadId = typeof m.lead_id === "string" && UUID_RE.test(m.lead_id) ? m.lead_id : null;
   if (!leadId || !isVariant(m.lp_variant) || !isMarket(m.market)) return null;
   const s = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 300) : null);
+  const attendee =
+    Array.isArray(payload.attendees) && payload.attendees[0] && typeof payload.attendees[0] === "object"
+      ? (payload.attendees[0] as Record<string, unknown>)
+      : null;
+  const name = attendee && typeof attendee.name === "string" ? attendee.name.trim().slice(0, 80) : "";
   return {
     uid,
     leadId,
@@ -82,5 +92,8 @@ export function parseLpBooking(body: unknown): LpBooking | null {
       utm_content: s(m.utm_content),
       utm_term: s(m.utm_term),
     },
+    attendeeName: name || null,
+    timeZone: attendee ? s(attendee.timeZone) : null,
+    startTime: s(payload.startTime),
   };
 }

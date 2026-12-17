@@ -43,6 +43,8 @@ export function normaliseEmail(v: unknown): string | null {
 
 export type PartialInput = {
   email: string;
+  /** Application step 1 only. */
+  firstName: string | null;
   consentVersion: string;
   concept: ConceptKey;
   market: Market;
@@ -71,6 +73,7 @@ export function validatePartial(body: unknown): Validated<PartialInput> {
     ok: true,
     value: {
       email,
+      firstName: shortStr(b.firstName, 60),
       consentVersion: shortStr(b.consentVersion, 40) ?? "unknown",
       concept: resolveConcept(b.concept),
       market: b.market,
@@ -96,6 +99,8 @@ export function isBirthDate(v: string, now: Date = new Date()): boolean {
 export type ApplicationInput = {
   leadId: string;
   email: string;
+  /** From step 1, sent again so the Cal form is prefilled. */
+  firstName: string | null;
   answers: Record<string, string>;
 };
 
@@ -127,5 +132,7 @@ export function validateApplication(body: unknown): Validated<ApplicationInput> 
     }
     answers[q.id] = v;
   }
-  return { ok: true, value: { leadId, email, answers } };
+  const firstName = shortStr(b.firstName, 60);
+  if (firstName) answers.first_name = firstName;
+  return { ok: true, value: { leadId, email, firstName, answers } };
 }

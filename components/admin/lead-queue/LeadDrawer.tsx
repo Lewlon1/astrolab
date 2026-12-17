@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ScoredLead } from "@/types";
 import { timeAgo } from "@/lib/utils";
+import CallPrepCard from "./CallPrepCard";
 
 const STAGES = [
   "new",
@@ -75,6 +76,9 @@ export default function LeadDrawer({ scored, onClose, notify, onChanged }: Props
         </div>
 
         <div className="px-6 py-5 space-y-6">
+          {/* /apply leads: everything Gabs needs for the 15-minute call */}
+          <CallPrepCard lead={lead} events={scored.events} notify={notify} />
+
           {/* Score breakdown */}
           <div>
             <div className="flex items-baseline gap-2 mb-2">
