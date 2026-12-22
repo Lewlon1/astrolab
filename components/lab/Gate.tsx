@@ -4,6 +4,7 @@ import Link from "next/link";
 import { forwardRef, useState, type FormEvent } from "react";
 import { CONSENT_TEXT } from "@/content/lab/privacy";
 import { ERRORS, GATE, GATE_EXTRA, SENT } from "@/content/lab/ui";
+import { givenEmail } from "@/lib/apply/givenEmail";
 import type { FormError } from "./BirthForm";
 import { BTN_DARK, ERROR_DARK, INPUT_DARK, LABEL, LABEL_ASIDE, LEDE, cx } from "./classes";
 import { MOTIF_COLORS, SunMotif } from "./motifs";
@@ -40,7 +41,7 @@ const Gate = forwardRef<HTMLHeadingElement, Props>(function Gate(
   { defaultTime, onSubmit, error, submitting, sent },
   sentRef,
 ) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(givenEmail);
   const [time, setTime] = useState(defaultTime);
   const [consent, setConsent] = useState(false);
   const [localError, setLocalError] = useState<FormError>(null);

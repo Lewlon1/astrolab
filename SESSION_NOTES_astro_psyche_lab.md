@@ -1485,7 +1485,7 @@ Open:
 
 ## 22 Dec 2026 — Keep every /apply answer, and show everything we hold per lead
 
-Branch `claude/lead-answers-admin`, built on PR #35 (merged 22 Dec 2026). **Deployed: _add date and time (UTC) when merged_.** No migrations, env vars or production writes.
+Branch `claude/lead-answers-admin`, built on PR #35 (merged 22 Dec 2026). **Deployed: 22 Dec 2026, 22:09 UTC** (PR #36). No migrations, env vars or production writes.
 
 Built:
 - **Answers saved as people go:** new `POST /api/apply/progress`, called after the email step and after each completed step, including "Not right now". Merges into `leads.application`; never sets `application_submitted_at` and never changes a finished application.
@@ -1503,3 +1503,10 @@ Lessons:
 Open:
 - Legal review of the new Lab consent sentence and both privacy sections before merging, including whether one tick box can cover the profile, the notes and personal follow-up.
 - Check Details against the real database after deploy (only tested with fake data).
+
+## 22 Dec 2026 — Fill in the Lab sign-up email
+
+Branch `claude/lab-prefill-email`. **Deployed: _add date and time (UTC) when merged_.** Some /apply visitors who chose the free Lab drew a card and entered birth details, then left at the sign-up, where they had to type their email again. The email given on `/apply` is now filled in there.
+
+- `lib/apply/givenEmail.ts` (new) keeps it in the tab's sessionStorage: not in the URL, gone when the tab closes. `EmailCapture.tsx` saves it, `components/lab/Gate.tsx` reads it. The consent box still starts empty.
+- Measure: `lab_email_submitted` against `lab_birth_submitted`, for visits that came from `/apply`.
