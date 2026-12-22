@@ -1,6 +1,6 @@
 // Validation for the /apply POST routes. Pure; shared by routes and tests.
 // Error messages say what to fix and never echo the input back.
-import { APPLICATION_UI, QUESTIONS } from "@/content/apply/application";
+import { APPLICATION_UI, QUESTIONS, type Question } from "@/content/apply/application";
 import { resolveConcept, type ConceptKey } from "@/content/apply/concepts";
 import { isMarket, type Market } from "@/content/apply/offer";
 
@@ -99,6 +99,30 @@ export type ApplicationInput = {
   answers: Record<string, string>;
 };
 
+/** What to fix in a non-empty answer, or null when it's fine. */
+function answerProblem(q: Question, v: string): string | null {
+  if (q.kind === "choice") return q.options.some((o) => o.value === v) ? null : APPLICATION_UI.errors.choice;
+  if (q.kind === "date") return isBirthDate(v) ? null : APPLICATION_UI.errors.date;
+  if (q.kind === "time") return TIME_RE.test(v) ? null : APPLICATION_UI.errors.time;
+  return v.length > q.maxLength ? APPLICATION_UI.errors.tooLong.replace("{max}", String(q.maxLength)) : null;
+}
+
+/** The lead and whichever answers are valid so far, or null if there is nothing to save. */
+export function validateProgress(body: unknown): ApplicationInput | null {
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const email = normaliseEmail(b.email);
+  if (!email || typeof b.leadId !== "string" || !UUID_RE.test(b.leadId)) return null;
+  const raw = b.answers && typeof b.answers === "object" ? (b.answers as Record<string, unknown>) : {};
+  const answers: Record<string, string> = {};
+  for (const q of QUESTIONS) {
+    const given = raw[q.id];
+    const v = typeof given === "string" ? given.trim() : "";
+    if (v && !answerProblem(q, v)) answers[q.id] = v;
+  }
+  return Object.keys(answers).length ? { leadId: b.leadId, email, answers } : null;
+}
+
 /** Validates the full application against content/apply/application.ts. */
 export function validateApplication(body: unknown): Validated<ApplicationInput> {
   if (!body || typeof body !== "object") return fail("form", APPLICATION_UI.errors.generic);
@@ -116,15 +140,8 @@ export function validateApplication(body: unknown): Validated<ApplicationInput> 
       if (q.required) return fail(q.id, q.kind === "choice" ? APPLICATION_UI.errors.choice : APPLICATION_UI.errors.required);
       continue;
     }
-    if (q.kind === "choice") {
-      if (!q.options.some((o) => o.value === v)) return fail(q.id, APPLICATION_UI.errors.choice);
-    } else if (q.kind === "date") {
-      if (!isBirthDate(v)) return fail(q.id, APPLICATION_UI.errors.date);
-    } else if (q.kind === "time") {
-      if (!TIME_RE.test(v)) return fail(q.id, APPLICATION_UI.errors.time);
-    } else if (v.length > q.maxLength) {
-      return fail(q.id, APPLICATION_UI.errors.tooLong.replace("{max}", String(q.maxLength)));
-    }
+    const problem = answerProblem(q, v);
+    if (problem) return fail(q.id, problem);
     answers[q.id] = v;
   }
   return { ok: true, value: { leadId, email, answers } };

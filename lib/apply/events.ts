@@ -156,3 +156,31 @@ export async function saveApplication(
     return false;
   }
 }
+
+/**
+ * Adds the answers given so far to the lead (id and email must match). A finished application is
+ * left alone: the update only applies while application_submitted_at is empty, so a late request
+ * can't overwrite it.
+ */
+export async function saveProgress(
+  admin: SupabaseClient,
+  leadId: string,
+  email: string,
+  answers: Record<string, string>,
+): Promise<void> {
+  try {
+    const cur = await admin.from("leads").select("application").eq("id", leadId).eq("email", email).is("application_submitted_at", null).maybeSingle();
+    if (cur.error) return console.error("[apply] progress read failed, code", cur.error.code);
+    if (!cur.data) return;
+    const before = (cur.data as { application: Record<string, string> | null }).application;
+    const up = await admin
+      .from("leads")
+      .update({ application: { ...before, ...answers } })
+      .eq("id", leadId)
+      .eq("email", email)
+      .is("application_submitted_at", null);
+    if (up.error) console.error("[apply] progress save failed, code", up.error.code);
+  } catch {
+    console.error("[apply] saveProgress failed: unexpected error");
+  }
+}

@@ -2,12 +2,20 @@
 // NEEDS LEGAL REVIEW before launch: the privacy section below is draft wording, not legal advice.
 
 /** Bump this whenever CONSENT_TEXT or LAB_PRIVACY_SECTION changes meaning. Stored with each consent. */
-export const CONSENT_TEXT_VERSION = "2026-10-25.v1";
+export const CONSENT_TEXT_VERSION = "2026-12-22.v2";
+
+/**
+ * Versions whose wording lets Gabriela use someone's birth details to follow up personally.
+ * 2026-10-25.v1 limited them to the profile and the monthly notes, so it must never be added.
+ */
+const FOLLOW_UP_VERSIONS: readonly string[] = ["2026-12-22.v2"];
+export const allowsPersonalFollowUp = (version: string | null | undefined): boolean =>
+  Boolean(version) && FOLLOW_UP_VERSIONS.includes(version as string);
 
 /** The consent sentence. The UI renders "Privacy notice" as a link to the Lab section of the privacy page. */
 export const CONSENT_TEXT = {
   before:
-    "Use my birth data and email to build my profile and send monthly Lab notes. I can delete my profile at any time. ",
+    "Use my birth data and email to build my profile, send monthly Lab notes and let Gabriela follow up with me personally. I can delete my profile at any time. ",
   linkLabel: "Privacy notice",
   after: ".",
 } as const;
@@ -25,7 +33,7 @@ export const LAB_PRIVACY_SECTION = {
     },
     {
       title: "Why",
-      body: "To build your profile and to send you monthly Lab notes. We do not use your birth data for anything else.",
+      body: "To build your profile, to send you monthly Lab notes, and so Gabriela can follow up with you personally by email, using your card, birth details and chart. We do not use your birth data for anything else. If you created your profile before we added personal follow-up, we use your birth data only for your profile and the monthly notes.",
     },
     {
       title: "Where",

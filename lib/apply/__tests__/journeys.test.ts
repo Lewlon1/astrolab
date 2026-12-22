@@ -88,6 +88,14 @@ describe("buildJourneys", () => {
   });
 });
 
+it("shows form answers in the timeline, by name only for the text questions", () => {
+  const [j] = build(visit("a", [...open, [5, "lp_fit_answered", { fit: "discipline" }], [30, "lp_step_completed", { step: "april", step_number: 3 }], [60, "lp_step_completed", { step: "budget", step_number: 5 }]]));
+  const labels = j.steps.map((s) => s.label);
+  expect(labels.some((l) => l.startsWith("First answer: Discipline with my own goals"))).toBe(true);
+  expect(labels).toContain("Answered: What they want by April");
+  expect(labels).toContain("Said yes to the price");
+});
+
 describe("summarise", () => {
   it("counts every visit in exactly one ending, and finds who watched then left", () => {
     const js = build([

@@ -1,5 +1,6 @@
 import LangText from "@/components/LangText";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
+import { APPLY_PRIVACY_SECTION } from "@/content/apply/privacy";
 import { LAB_PRIVACY_SECTION } from "@/content/lab/privacy";
 
 export const metadata = {
@@ -40,6 +41,11 @@ const COOKIES: Row[] = [
     categoryEn: "Marketing / consent required (on by default in the US)",
     categoryEs: "Marketing / requiere consentimiento (activa por defecto en EE. UU.)",
   },
+];
+
+const SECTIONS = [
+  { id: "apply", section: APPLY_PRIVACY_SECTION },
+  { id: "lab", section: LAB_PRIVACY_SECTION },
 ];
 
 export default function PrivacyPage() {
@@ -167,10 +173,11 @@ export default function PrivacyPage() {
               <CookieSettingsButton />
             </div>
 
-            {/* The Lab Draw: English only, see content/lab/privacy.ts. */}
-            <section id="lab" aria-labelledby="lab-privacy-heading" style={{ scrollMarginTop: "6rem" }}>
+            {/* English only: see content/apply/privacy.ts and content/lab/privacy.ts. */}
+            {SECTIONS.map(({ id, section }) => (
+            <section key={id} id={id} aria-labelledby={`${id}-privacy-heading`} style={{ scrollMarginTop: "6rem" }}>
               <h2
-                id="lab-privacy-heading"
+                id={`${id}-privacy-heading`}
                 className="font-fraunces mt-10 mb-4"
                 style={{
                   fontStyle: "italic",
@@ -179,14 +186,14 @@ export default function PrivacyPage() {
                   color: "var(--ed-ink)",
                 }}
               >
-                {LAB_PRIVACY_SECTION.heading}
+                {section.heading}
               </h2>
-              <p className="m-0 mb-5">{LAB_PRIVACY_SECTION.intro}</p>
+              <p className="m-0 mb-5">{section.intro}</p>
               <div
                 className="grid gap-px mb-6"
                 style={{ background: "var(--ed-rule)", border: "1px solid var(--ed-rule)" }}
               >
-                {LAB_PRIVACY_SECTION.items.map((item) => (
+                {section.items.map((item) => (
                   <div
                     key={item.title}
                     className="grid grid-cols-1 md:grid-cols-[1fr_1.6fr] gap-1 md:gap-6 p-4"
@@ -205,6 +212,7 @@ export default function PrivacyPage() {
                 ))}
               </div>
             </section>
+            ))}
 
             <p
               className="m-0 mt-10"

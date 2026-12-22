@@ -211,7 +211,11 @@ describe("reading templates", () => {
 
 describe("privacy", () => {
   it("has the version and consent link label", () => {
-    expect(privacy.CONSENT_TEXT_VERSION).toBe("2026-10-25.v1");
+    expect(privacy.CONSENT_TEXT_VERSION).toBe("2026-12-22.v2");
+    expect(privacy.CONSENT_TEXT.before).toMatch(/follow up with me personally/);
+    expect(privacy.allowsPersonalFollowUp(privacy.CONSENT_TEXT_VERSION)).toBe(true);
+    expect(privacy.allowsPersonalFollowUp("2026-10-25.v1")).toBe(false);
+    expect(privacy.allowsPersonalFollowUp(null)).toBe(false);
     expect(privacy.CONSENT_TEXT.linkLabel).toBe("Privacy notice");
     expect(privacy.LAB_PRIVACY_SECTION.items.length).toBeGreaterThanOrEqual(5);
   });

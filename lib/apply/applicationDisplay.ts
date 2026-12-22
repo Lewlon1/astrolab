@@ -2,7 +2,7 @@
 // Labels and option labels are read from content/apply/application.ts so the
 // admin can never drift from the live form. Unknown keys (older form versions)
 // are kept with their raw key as the label: nothing is silently dropped.
-import { QUESTIONS, type Question } from "@/content/apply/application";
+import { NOT_NOW, QUESTIONS, type Question } from "@/content/apply/application";
 
 export type AnswerRow = { key: string; label: string; value: string };
 
@@ -10,7 +10,7 @@ export type AnswerRow = { key: string; label: string; value: string };
 export type FunnelStage = "started" | "applied" | "booked";
 
 export const FUNNEL_STAGE_LABELS: Record<FunnelStage, string> = {
-  started: "Started (email only)",
+  started: "Started, not finished",
   applied: "Applied",
   booked: "Booked",
 };
@@ -96,15 +96,36 @@ export function deriveFunnelStage(
 ): FunnelStage | null {
   const types = new Set(eventTypes);
   if (types.has("lp_call_booked")) return "booked";
-  if (types.has("lp_application_submitted") || lead.application_submitted_at || hasAnswers(lead.application)) {
+  if (types.has("lp_application_submitted") || lead.application_submitted_at || isComplete(lead.application)) {
     return "applied";
   }
   if (types.has("lp_email_captured") || lead.experiment_id) return "started";
   return null;
 }
 
-function hasAnswers(application: unknown): boolean {
-  return !!application && typeof application === "object" && Object.keys(application).length > 0;
+/** Every required question answered. Answers are saved as people go, so having some isn't enough. */
+function isComplete(application: unknown): boolean {
+  if (!application || typeof application !== "object") return false;
+  const app = application as Record<string, unknown>;
+  return QUESTIONS.every((q) => !q.required || Boolean(app[q.id]));
+}
+
+/**
+ * Fills in the two answers the visit's analytics events also hold (the first question and the
+ * price), for people who left before answers were saved as they went. Saved answers win.
+ * `events` must be oldest first, so the latest answer counts.
+ */
+export function withEventAnswers<T>(
+  application: T,
+  events: { event_name: string | null; props: Record<string, unknown> | null }[],
+): T | Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const e of events) {
+    if (e.event_name === "lp_fit_answered" && typeof e.props?.fit === "string") found.fit = e.props.fit;
+    if (e.event_name === "lp_not_now") found.budget = NOT_NOW;
+    if (e.event_name === "lp_step_completed" && e.props?.step === "budget") found.budget = "yes";
+  }
+  return Object.keys(found).length ? { ...found, ...(application as Record<string, string> | null) } : application;
 }
 
 /** Test leads (`@example.com`) sit in production and inflate counts. */
