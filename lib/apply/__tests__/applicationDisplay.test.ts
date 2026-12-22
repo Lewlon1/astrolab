@@ -6,6 +6,7 @@ import {
   deriveFunnelStage,
   isTestLead,
   questionLabel,
+  withEventAnswers,
 } from "../applicationDisplay";
 import { FIT_STEP, QUESTIONS } from "@/content/apply/application";
 
@@ -103,6 +104,10 @@ describe("deriveFunnelStage", () => {
     expect(deriveFunnelStage({ experiment_id: "lp_r1", application_submitted_at: "2026-12-01T00:00:00Z" })).toBe("applied");
     expect(deriveFunnelStage({ experiment_id: null, application: full })).toBe("applied");
   });
+  it("is still started when only part of the form was answered", () => {
+    const part = { fit: "results_gap", want_by_april: "x", budget: "not_now" };
+    expect(deriveFunnelStage({ experiment_id: "lp_r1", application: part }, ["lp_email_captured"])).toBe("started");
+  });
   it("is booked when a call was booked", () => {
     expect(deriveFunnelStage({ experiment_id: "lp_r1" }, ["lp_application_submitted", "lp_call_booked"])).toBe("booked");
   });
@@ -115,5 +120,22 @@ describe("isTestLead", () => {
     expect(isTestLead("someone@example.com.au")).toBe(false);
     expect(isTestLead("me@notexample.org")).toBe(false);
     expect(isTestLead(null)).toBe(false);
+  });
+});
+
+describe("withEventAnswers", () => {
+  const ev = (event_name: string, props: Record<string, unknown> = {}) => ({ event_name, props });
+
+  it("recovers the first answer and the price answer from the visit", () => {
+    expect(withEventAnswers(null, [ev("lp_fit_answered", { fit: "discipline" }), ev("lp_not_now")])).toEqual({ fit: "discipline", budget: "not_now" });
+  });
+  it("takes the latest price answer", () => {
+    expect(withEventAnswers(null, [ev("lp_not_now"), ev("lp_step_completed", { step: "budget" })])).toEqual({ budget: "yes" });
+  });
+  it("never replaces a saved answer", () => {
+    expect(withEventAnswers({ fit: "results_gap" }, [ev("lp_fit_answered", { fit: "discipline" })])).toEqual({ fit: "results_gap" });
+  });
+  it("leaves a lead with nothing to show as it was", () => {
+    expect(withEventAnswers(null, [ev("lp_view")])).toBeNull();
   });
 });

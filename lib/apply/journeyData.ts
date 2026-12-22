@@ -12,7 +12,7 @@ const PARALLEL = 8;
 
 type Result<T> = { data: T[] | null; error: { code?: string } | null };
 
-async function readAll<T>(page: (from: number, to: number) => PromiseLike<Result<T>>): Promise<T[]> {
+export async function readAll<T>(page: (from: number, to: number) => PromiseLike<Result<T>>): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await page(from, from + PAGE - 1);
@@ -23,7 +23,7 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<Result
 }
 
 /** Runs `read` over the keys in chunks, a few at a time. */
-async function byChunk<T>(keys: string[], read: (chunk: string[]) => Promise<T[]>): Promise<T[]> {
+export async function byChunk<T>(keys: string[], read: (chunk: string[]) => Promise<T[]>): Promise<T[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < keys.length; i += CHUNK) chunks.push(keys.slice(i, i + CHUNK));
   const out: T[] = [];
@@ -49,8 +49,11 @@ export async function loadJourneys(
       .range(a, b),
   );
   const all = Array.from(new Set(views.map((v) => v.session_key)));
-  const keys = all.slice(0, MAX_VISITS);
+  return { journeys: await loadJourneysFor(supabase, all.slice(0, MAX_VISITS)), capped: all.length > MAX_VISITS };
+}
 
+/** The journeys for these visits (analytics session keys), newest first. */
+export async function loadJourneysFor(supabase: SupabaseClient, keys: string[]): Promise<Journey[]> {
   const [events, sessions, leads] = await Promise.all([
     byChunk(keys, (chunk) =>
       readAll<JourneyEvent>((a, b) =>
@@ -82,8 +85,5 @@ export async function loadJourneys(
       ),
   );
 
-  return {
-    journeys: buildJourneys({ events, sessions, leads, bookedLeadIds: booked.map((b) => b.lead_id) }),
-    capped: all.length > MAX_VISITS,
-  };
+  return buildJourneys({ events, sessions, leads, bookedLeadIds: booked.map((b) => b.lead_id) });
 }

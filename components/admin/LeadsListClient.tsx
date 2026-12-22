@@ -4,13 +4,13 @@ import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Lead } from "@/types";
+import { NOT_NOW } from "@/content/apply/application";
 import Toast from "@/components/admin/ui/Toast";
-import ApplicationAnswers from "@/components/admin/leads/ApplicationAnswers";
+import LeadDetails from "@/components/admin/leads/LeadDetails";
 import {
   FUNNEL_STAGE_LABELS,
   applicationCell,
   applicationColumns,
-  applicationToRows,
   isTestLead,
   type FunnelStage,
 } from "@/lib/apply/applicationDisplay";
@@ -70,7 +70,7 @@ export default function LeadsListClient({
   const [stageFilter, setStageFilter] = useState<"all" | "any" | FunnelStage>("all");
   const [hideTestLeads, setHideTestLeads] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [answersId, setAnswersId] = useState<string | null>(null);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
   const [editingStatusId, setEditingStatusId] = useState<string | null>(null);
   const [notesValue, setNotesValue] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
@@ -344,9 +344,10 @@ export default function LeadsListClient({
                       if (!stage) return null;
                       return (
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${STAGE_COLORS[stage]}`}
+                          className={`inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-medium ${STAGE_COLORS[stage]}`}
                         >
                           {stage === "started" ? "Started" : FUNNEL_STAGE_LABELS[stage]}
+                          {stage === "started" && lead.application?.budget === NOT_NOW && " · Not right now"}
                         </span>
                       );
                     })()}
@@ -355,15 +356,13 @@ export default function LeadsListClient({
                     {timeAgo(lead.created_at)}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    {applicationToRows(lead.application).length > 0 && (
-                      <button
-                        onClick={() => setAnswersId(answersId === lead.id ? null : lead.id)}
-                        aria-expanded={answersId === lead.id}
-                        className="text-sm text-deep hover:underline mr-4"
-                      >
-                        {answersId === lead.id ? "Hide answers" : "Answers"}
-                      </button>
-                    )}
+                    <button
+                      onClick={() => setDetailsId(detailsId === lead.id ? null : lead.id)}
+                      aria-expanded={detailsId === lead.id}
+                      className="text-sm text-deep hover:underline mr-4"
+                    >
+                      {detailsId === lead.id ? "Hide details" : "Details"}
+                    </button>
                     <button
                       onClick={() => handleExpandNotes(lead)}
                       className="text-sm text-deep hover:underline"
@@ -373,13 +372,10 @@ export default function LeadsListClient({
                   </td>
                 </tr>
 
-                {answersId === lead.id && (
+                {detailsId === lead.id && (
                   <tr className="border-b border-[#e8e5df] last:border-0 bg-[#fafaf8]">
                     <td colSpan={7} className="px-4 py-4">
-                      <ApplicationAnswers
-                        application={lead.application}
-                        submittedAt={lead.application_submitted_at}
-                      />
+                      <LeadDetails lead={lead} />
                     </td>
                   </tr>
                 )}

@@ -1,7 +1,7 @@
 // Turns raw analytics events into one journey per visit to /apply, for /admin/landing-page.
 // Pure: the page fetches, this decides. A visit = one analytics session (one browser tab),
 // which carries on when the visitor goes from /apply to the free Lab.
-import { STEPS } from "@/content/apply/application";
+import { FIT_STEP, STEPS } from "@/content/apply/application";
 import { LP_SECTIONS, type LpSectionName } from "./dropoff";
 
 export const JOURNEY_EVENTS = [
@@ -14,7 +14,9 @@ export const JOURNEY_EVENTS = [
   "lp_video_unmuted",
   "lp_cta_clicked",
   "lp_application_started",
+  "lp_fit_answered",
   "lp_email_captured",
+  "lp_step_completed",
   "lp_not_now",
   "lp_application_submitted",
   "lp_call_booked",
@@ -138,6 +140,13 @@ function stepLabel(e: JourneyEvent): string | null {
       return "Started the booking form";
     case "lp_email_captured":
       return "Gave their email";
+    case "lp_fit_answered": {
+      const q = FIT_STEP.fields[0];
+      const option = q.kind === "choice" ? q.options.find((o) => o.value === p.fit) : undefined;
+      return option ? `First answer: ${option.label}` : "Answered the first question";
+    }
+    case "lp_step_completed":
+      return p.step === "budget" ? "Said yes to the price" : `Answered: ${formStepLabel(str(p.step))}`;
     case "lp_not_now":
       return "Said they can't pay now";
     case "lp_application_submitted":

@@ -3,7 +3,8 @@ import { Lead } from "@/types";
 import AdminPageHeader from "@/components/admin/ui/AdminPageHeader";
 import LeadsListClient from "@/components/admin/LeadsListClient";
 import { LP_LEAD_EVENTS } from "@/lib/apply/events";
-import { deriveFunnelStage, type FunnelStage } from "@/lib/apply/applicationDisplay";
+import { deriveFunnelStage, withEventAnswers, type FunnelStage } from "@/lib/apply/applicationDisplay";
+import { byChunk, readAll } from "@/lib/apply/journeyData";
 
 const PAGE = 1000;
 
@@ -34,12 +35,51 @@ async function loadLpEvents(supabase: Awaited<ReturnType<typeof createClient>>):
   }
 }
 
+type AnswerEvent = { session_key: string; event_name: string | null; props: Record<string, unknown> | null };
+
+/** The answers held in each lead's visit (first question, price), oldest first. Empty if unreadable. */
+async function loadAnswerEvents(supabase: Awaited<ReturnType<typeof createClient>>, leads: Lead[]): Promise<Map<string, AnswerEvent[]>> {
+  const out = new Map<string, AnswerEvent[]>();
+  const keys = leads.map((l) => l.session_key).filter((k): k is string => Boolean(k));
+  try {
+    const events = await byChunk(keys, (chunk) =>
+      readAll<AnswerEvent>((a, b) =>
+        supabase
+          .from("analytics_events")
+          .select("session_key, event_name, props")
+          .in("session_key", chunk)
+          .in("event_name", ["lp_fit_answered", "lp_not_now", "lp_step_completed"])
+          .order("occurred_at")
+          .order("id")
+          .range(a, b),
+      ),
+    );
+    for (const e of events) out.set(e.session_key, [...(out.get(e.session_key) ?? []), e]);
+  } catch (e) {
+    console.error("[admin/leads] answer events:", e instanceof Error ? e.message : "unexpected error");
+  }
+  return out;
+}
+
+/** Names given to Cal when booking, by lead id: the form itself doesn't ask for one. */
+async function loadBookingNames(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Map<string, string>> {
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("lead_id, attendee_name")
+    .not("lead_id", "is", null)
+    .not("attendee_name", "is", null)
+    .returns<{ lead_id: string; attendee_name: string }[]>();
+  if (error) console.error("[admin/leads] booking names read failed, code", error.code);
+  return new Map((data ?? []).map((b) => [b.lead_id, b.attendee_name]));
+}
+
 export default async function LeadsPage() {
   const supabase = await createClient();
 
-  const [{ data: leads }, events] = await Promise.all([
+  const [{ data: leads }, events, bookingNames] = await Promise.all([
     supabase.from("leads").select("*").order("created_at", { ascending: false }).returns<Lead[]>(),
     loadLpEvents(supabase),
+    loadBookingNames(supabase),
   ]);
 
   const allLeads = leads ?? [];
@@ -56,13 +96,20 @@ export default async function LeadsPage() {
   const stages: Record<string, FunnelStage | null> = {};
   for (const lead of allLeads) stages[lead.id] = deriveFunnelStage(lead, typesByLead.get(lead.id));
 
+  const answerEvents = await loadAnswerEvents(supabase, allLeads);
+  const shownLeads = allLeads.map((lead) => ({
+    ...lead,
+    name: lead.name ?? bookingNames.get(lead.id) ?? null,
+    application: withEventAnswers(lead.application, answerEvents.get(lead.session_key ?? "") ?? []),
+  }));
+
   return (
     <div className="space-y-8">
       <AdminPageHeader
         title="Leads"
         description={`${allLeads.length} total lead${allLeads.length !== 1 ? "s" : ""}`}
       />
-      <LeadsListClient leads={allLeads} stages={stages} eventsUnavailable={events === null} />
+      <LeadsListClient leads={shownLeads} stages={stages} eventsUnavailable={events === null} />
     </div>
   );
 }

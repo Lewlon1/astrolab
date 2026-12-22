@@ -1482,3 +1482,24 @@ Open:
 - Lewis to confirm the ad set's live settings.
 
 **Review results: 4 Jan 2027.** Compare form starts, "Not right now" and `lp_step_completed` with the baseline, using visits since the 21 Dec audience edit only.
+
+## 22 Dec 2026 — Keep every /apply answer, and show everything we hold per lead
+
+Branch `claude/lead-answers-admin`, stacked on `claude/apply-counting-price-hero`. **Deployed: _add date and time (UTC) when merged_.** No migrations, env vars or production writes.
+
+Built:
+- **Answers saved as people go:** new `POST /api/apply/progress`, called after the email step and after each completed step, including "Not right now". Merges into `leads.application`; never sets `application_submitted_at` and never changes a finished application.
+- **`/admin/leads`:** a **Details** button on every lead: answers, contact and source, bookings, history, visit, Lab card. Loaded on opening from `GET /api/admin/leads/[id]` (admin only). For older leads the first answer and the price answer are filled in from analytics. Names come from the booking when the lead has none.
+- **Lab consent wording `2026-12-22.v2`:** adds personal follow-up from Gabriela. Birth details show only for profiles whose stored version allows it (`allowsPersonalFollowUp` in `content/lab/privacy.ts`). Profiles under `2026-10-25.v1` show the card only.
+- **Privacy page:** new section for the Q1 Lab booking form, which it didn't mention before.
+
+Decisions (Lewis): capture all future answers; show all info per email in the leads tab; update the Lab consent text so birth details can be used for follow-up.
+
+Lessons:
+- "Has answers" no longer means "applied". `deriveFunnelStage` now needs a submission or every required answer.
+- When consent wording changes, gate on the stored version; old profiles don't inherit the new wording.
+- Text typed but not submitted (no Continue) is not saved, on purpose.
+
+Open:
+- Legal review of the new Lab consent sentence and both privacy sections before merging, including whether one tick box can cover the profile, the notes and personal follow-up.
+- Check Details against the real database after deploy (only tested with fake data).

@@ -16,11 +16,11 @@ export default function ApplicationAnswers({
 
   return (
     <div className="max-w-3xl space-y-3">
-      {submittedAt && (
-        <p className="text-xs text-[#6b6560]">
-          Submitted {new Date(submittedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-        </p>
-      )}
+      <p className="text-xs text-[#6b6560]">
+        {submittedAt
+          ? `Submitted ${new Date(submittedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}`
+          : "Didn't finish the form. These are the answers they gave."}
+      </p>
       <dl className="space-y-3">
         {rows.map((row) => (
           <div key={row.key}>

@@ -22,6 +22,19 @@ import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
 import InfoTip from "./InfoTip";
 
+/**
+ * Saves the answers so far on the lead, so they're kept if the visitor stops here. Runs in the
+ * background (keepalive survives leaving the page) and never gets in the visitor's way.
+ */
+function keepAnswers(lead: Captured, answers: Record<string, string>) {
+  void fetch("/api/apply/progress", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ leadId: lead.leadId, email: lead.email, answers }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 type CalBooking = { link: string; params: Record<string, string>; url: string };
 /** `countBooking`: this lead hasn't booked before, so the booking counts as a Meta Lead. */
 type Applied = { ok: true; cal: CalBooking; countBooking?: boolean };
@@ -272,6 +285,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     if (done) {
       lpTrack(done.name, done.props);
       flush();
+      if (captured) keepAnswers(captured, all);
     }
     if (done?.name === "lp_not_now") {
       setNotNow(true);
@@ -290,6 +304,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     if (id === FIT_STEP.fields[0].id) {
       lpTrack("lp_fit_answered", { fit: v });
       setFitDone(true);
+      if (captured) keepAnswers(captured, { ...answers, [id]: v });
       return keepInView();
     }
     advance({ [id]: v });
@@ -390,6 +405,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
                 onCaptured={(c) => {
                   setCaptured(c);
                   onCaptured?.(c);
+                  keepAnswers(c, answers);
                   keepInView();
                 }}
               />
