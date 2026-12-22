@@ -21,6 +21,7 @@ export type LpEvent =
   | "lp_application_submitted"
   | "lp_booking_clicked"
   | "lp_fit_answered"
+  | "lp_step_completed"
   | "lp_not_now"
   | "lp_video_played"
   | "lp_video_completed"

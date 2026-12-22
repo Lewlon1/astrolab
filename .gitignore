@@ -40,3 +40,6 @@ next-env.d.ts
 
 # local astro test fixtures (real birth data)
 lib/astro/__tests__/fixtures.local.json
+
+# analysis exports (Meta + Cal.com CSVs, may hold personal data) — never commit
+/analysis-input/

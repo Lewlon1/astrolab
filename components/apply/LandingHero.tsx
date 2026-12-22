@@ -1,7 +1,8 @@
 "use client";
 
-// Top of the page: headline matched to the ad → one line on the programme → short offer facts
-// (free discovery call first; the price sits in the offer block). The video sits under the booking quiz, and
+// Top of the page: Gabriela's face and a small label → headline → the ad's promise in one line →
+// short offer facts (free discovery call first; the price sits in the offer block). The facts are
+// hidden on phones, so the first question of the booking quiz fits on the first screen. The video sits under the booking quiz, and
 // Gabriela's bio (LandingBio) sits after the testimonials (VariantA).
 import Image from "next/image";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
@@ -13,9 +14,23 @@ export default function LandingHero({ hero }: { hero: HeroCopy; market: Market }
   const facts = [OFFER_LINE.program, OFFER.cap].filter((f): f is string => Boolean(f));
   return (
     <section aria-labelledby="lp-hero-title" className="flex flex-col gap-5">
-      {hero.kicker && (
-        <p className="m-0 font-dm-mono text-[13px] uppercase tracking-[0.12em] text-coral2">{hero.kicker}</p>
-      )}
+      <div className="flex items-center gap-3">
+        {/* The bio photo, zoomed to her face (she fills the lower middle of a tall photo). */}
+        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-full border-[1.5px] border-cardBorder">
+          <Image
+            src={WHO.photo.src}
+            alt={WHO.photo.alt}
+            width={ABOUT.photo.width}
+            height={ABOUT.photo.height}
+            sizes="160px"
+            priority
+            className="absolute left-[-92%] top-[-185%] h-auto w-[285%] max-w-none"
+          />
+        </div>
+        {hero.kicker && (
+          <p className="m-0 font-dm-mono text-[13px] uppercase tracking-[0.12em] text-coral2">{hero.kicker}</p>
+        )}
+      </div>
       <h1
         id="lp-hero-title"
         className="m-0 font-fraunces text-[clamp(32px,7vw,50px)] font-medium leading-[1.08] tracking-[-0.01em] !text-deepBrown [text-wrap:balance]"
@@ -29,8 +44,7 @@ export default function LandingHero({ hero }: { hero: HeroCopy; market: Market }
         )}
       </h1>
       <p className="m-0 max-w-[56ch] text-[17px] text-midBrown">{hero.subhead}</p>
-      {hero.body && <p className="m-0 max-w-[56ch] text-[16px] text-midBrown">{hero.body}</p>}
-      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 font-dm-mono text-[13px] text-deepBrown">
+      <ul className="m-0 hidden list-none flex-wrap gap-x-4 gap-y-1 p-0 font-dm-mono text-[13px] text-deepBrown sm:flex">
         <li className="font-medium text-coral2">{OFFER_LINE.call}</li>
         {facts.map((f) => (
           <li key={f}>{f}</li>

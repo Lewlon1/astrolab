@@ -52,7 +52,7 @@ export const trackRegistration = (email: string | undefined, source: Registratio
 
 /** Shared browser/server event ID for a booked /apply call. */
 export const scheduleEventId = (leadId: string) => `schedule_${leadId}`;
-/** Event ID for the Lead a booked call sends. A future server-side Lead must reuse it. */
+/** Shared browser/server event ID for the Lead a booked call sends. */
 export const leadEventId = (leadId: string) => `lead_${leadId}`;
 
 const firedThisPage = new Set<string>();
@@ -90,10 +90,11 @@ export function onceInSession(key: string, fn: () => void, store = sessionStore(
 }
 
 /**
- * A booked discovery call on /apply (Cal embed `bookingSuccessful`, so only a confirmed
- * booking). Sends Lead (the ad set's conversion) and Schedule, each once per lead.
- * Schedule's event ID matches the server's Conversions API event (lib/apply/booking.ts),
- * so Meta counts it once when both arrive. No-ops before consent.
+ * A discovery call booked on /apply (Cal embed `bookingSuccessful`, which fires as soon as the
+ * visitor books, before Gabriela confirms when the Cal event needs confirmation). Sends Lead (the
+ * ad set's conversion) and Schedule, each once per lead; the caller skips anyone who has booked
+ * before. Both event IDs match the server's Conversions API events (lib/apply/booking.ts), so
+ * Meta counts each once when both arrive. No-ops before consent.
  */
 export const trackBookedCall = ({ leadId, market, email }: { leadId: string; market: string; email?: string }) => {
   if (!ready()) return;

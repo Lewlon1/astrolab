@@ -44,10 +44,9 @@ describe("applicationToRows", () => {
     expect(applicationToRows({ budget: "not_now" })[0].value).toBe("Not right now");
   });
 
-  it("replaces {price} in the budget label", () => {
+  it("shows the budget question without a market's price", () => {
     const label = applicationToRows({ budget: "yes" })[0].label;
-    expect(label).toContain("the price");
-    expect(label).not.toContain("{price}");
+    expect(label).toBe("Is the price within reach right now?");
   });
 
   it("keeps an unknown choice value as-is", () => {

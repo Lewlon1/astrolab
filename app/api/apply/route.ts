@@ -2,11 +2,13 @@
 // lp_application_submitted, moves the subscriber to "Apply — complete", and returns
 // the Cal.com booking params (metadata carries lead_id, variant, concept, UTMs, and, when the
 // visitor consented on a production host, their IP and user agent for the Meta Conversions
-// API events the Cal webhook sends on booking: lib/apply/booking.ts).
+// API events the Cal webhook sends on booking: lib/apply/booking.ts). `countBooking` is false
+// when this lead has already booked, so the browser doesn't send Meta a second Lead.
 // Never logs the body, email or answers.
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calParams, calUrl, metaMatchFromHeaders, APPLY_CAL_LINK } from "@/lib/apply/cal";
+import { hasBookedCall } from "@/lib/apply/booking";
 import { moveToComplete } from "@/lib/apply/mailerlite";
 import { recordLpEvent, saveApplication, type LpContext } from "@/lib/apply/events";
 import { applyLimiter } from "@/lib/apply/rateLimit";
@@ -44,7 +46,8 @@ export async function POST(request: Request) {
   const saved = await saveApplication(admin, leadId, email, answers);
   if (!saved) return NextResponse.json({ error: APPLICATION_UI.errors.generic }, { status: 500 });
 
-  await Promise.all([
+  const [bookedBefore] = await Promise.all([
+    hasBookedCall(admin, leadId),
     // Only non-free-text answers go in the event, so the analytics never hold personal prose.
     recordLpEvent(admin, {
       leadId,
@@ -60,5 +63,5 @@ export async function POST(request: Request) {
   const match = raw.adOk === true ? metaMatchFromHeaders(request.headers) : null;
   // No name question any more: Cal asks for it on the booking form.
   const prefill = { leadId, name: null, email, lp_variant: ctx.lp_variant, concept: ctx.concept, market: ctx.market, utm: ctx.utm, match };
-  return NextResponse.json({ ok: true, cal: { link: APPLY_CAL_LINK, params: calParams(prefill), url: calUrl(prefill) } });
+  return NextResponse.json({ ok: true, countBooking: !bookedBefore, cal: { link: APPLY_CAL_LINK, params: calParams(prefill), url: calUrl(prefill) } });
 }

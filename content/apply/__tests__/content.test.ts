@@ -96,6 +96,17 @@ describe("content/apply", () => {
     expect(budget.label).toContain("{price}");
   });
 
+  it("the price question says what the price covers, in line with the offer and the FAQ", () => {
+    const budget = QUESTIONS.find((q) => q.id === "budget");
+    if (budget?.kind !== "choice") throw new Error("budget must be a choice");
+    // One phrase per OFFER inclusion, so a dropped or added inclusion fails here.
+    const covered = ["chart preparation", "30-minute call at the start", "sky calendar", "four private 90-minute", "12 weekly check-ins", "at the end"];
+    expect(covered).toHaveLength(OFFER.inclusions.length);
+    for (const phrase of covered) expect(budget.hint).toContain(phrase);
+    expect(budget.note).toContain("25% deposit");
+    expect(FAQ.some((f) => f.a.includes("25% deposit"))).toBe(true);
+  });
+
   it("application steps: by April, what repeats, price, birth date and place", () => {
     expect(STEPS.map((st) => st.id)).toEqual(["april", "repeats", "budget", "birth"]);
     expect(QUESTIONS.find((q) => q.id === "want_by_april")?.kind).toBe("textarea");
