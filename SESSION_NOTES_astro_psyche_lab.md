@@ -1458,7 +1458,7 @@ Still open:
 
 ## 22 Dec 2026 — /apply/us conversion: counting fix, price question, first phone screen
 
-Phase 1 was a read-only analysis of the US ad funnel. Phase 2 built the three changes Lewis approved (branch `claude/apply-counting-price-hero`). **Deployed: _add date and time (UTC) when merged_**, so before and after can be compared.
+Phase 1 was a read-only analysis of the US ad funnel. Phase 2 built the three changes Lewis approved (branch `claude/apply-counting-price-hero`). **Deployed: 22 Dec 2026, 22:04 UTC** (PR #35), so before and after can be compared.
 
 Built:
 - **Counting:** Meta Lead and Schedule are sent once per person. The Cal webhook and `/api/apply` both check for an earlier `lp_call_booked` (`hasBookedCall`). Event names and IDs are unchanged. Every booking is still recorded.
@@ -1485,7 +1485,7 @@ Open:
 
 ## 22 Dec 2026 — Keep every /apply answer, and show everything we hold per lead
 
-Branch `claude/lead-answers-admin`, stacked on `claude/apply-counting-price-hero`. **Deployed: _add date and time (UTC) when merged_.** No migrations, env vars or production writes.
+Branch `claude/lead-answers-admin`, built on PR #35 (merged 22 Dec 2026). **Deployed: _add date and time (UTC) when merged_.** No migrations, env vars or production writes.
 
 Built:
 - **Answers saved as people go:** new `POST /api/apply/progress`, called after the email step and after each completed step, including "Not right now". Merges into `leads.application`; never sets `application_submitted_at` and never changes a finished application.
