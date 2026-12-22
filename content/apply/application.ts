@@ -13,7 +13,18 @@ export type Question =
   | { id: string; kind: "textarea"; label: string; hint?: string; required: boolean; maxLength: number }
   | { id: string; kind: "date"; label: string; hint?: string; required: boolean; maxLength: number }
   | { id: string; kind: "time"; label: string; hint?: string; tip?: Tip; required: boolean; maxLength: number }
-  | { id: string; kind: "choice"; label: string; hint?: string; required: boolean; options: { value: string; label: string }[] };
+  | {
+      id: string;
+      kind: "choice";
+      label: string;
+      hint?: string;
+      /** Second paragraph under the hint. */
+      note?: string;
+      /** Label in the admin, when the form's label holds a placeholder. */
+      adminLabel?: string;
+      required: boolean;
+      options: { value: string; label: string }[];
+    };
 
 /** One screen of the form. A step with one field uses the field's label as its heading. */
 export type Step = { id: string; title?: string; hint?: string; fields: Question[] };
@@ -77,7 +88,12 @@ export const STEPS: Step[] = [
         id: "budget",
         kind: "choice",
         // {price} is filled from offer.ts for the market.
-        label: "The Q1 Lab is {price} for four sessions, January to March. Is that within reach right now?",
+        label: "The Q1 Lab is {price}. Is that within reach right now?",
+        adminLabel: "Is the price within reach right now?",
+        // Says what the price covers: most people who said "Not right now" hadn't reached the offer
+        // section below. Keep in line with OFFER.inclusions and the deposit answer in faq.ts.
+        hint: "It covers your chart preparation, four private 90-minute video sessions with Gabriela from January to March, 12 weekly check-ins, your Q1 sky calendar, and a 30-minute call at the start and at the end.",
+        note: "Can't start in January? You can hold your place with a 25% deposit and start later.",
         required: true,
         options: [
           { value: "yes", label: "Yes" },

@@ -38,10 +38,32 @@ export async function sendLpConversions(
   return { lead, schedule };
 }
 
-export async function recordLpBooking(admin: SupabaseClient, body: unknown): Promise<void> {
+/**
+ * Whether this lead has already booked a call. Lead and Schedule count people, and Meta only
+ * matches a repeated event ID within 48 hours, so repeat bookings have to be skipped here.
+ * A failed lookup says no: a lost Lead is worse than a repeated one.
+ */
+export async function hasBookedCall(admin: SupabaseClient, leadId: string): Promise<boolean> {
+  try {
+    const { data, error } = await admin.from("lead_events").select("id").eq("lead_id", leadId).eq("type", "lp_call_booked").limit(1);
+    if (error) console.error("[apply] earlier booking lookup failed, code", error.code);
+    return !error && (data?.length ?? 0) > 0;
+  } catch {
+    console.error("[apply] hasBookedCall failed: unexpected error");
+    return false;
+  }
+}
+
+export async function recordLpBooking(
+  admin: SupabaseClient,
+  body: unknown,
+  send: typeof sendCapiEvent = sendCapiEvent,
+): Promise<void> {
   try {
     const b = parseLpBooking(body);
     if (!b) return;
+    // Read before this booking is recorded, or it would find itself.
+    const bookedBefore = await hasBookedCall(admin, b.leadId);
     const recorded = await recordLpEvent(admin, {
       leadId: b.leadId,
       type: "lp_call_booked",
@@ -55,9 +77,9 @@ export async function recordLpBooking(admin: SupabaseClient, body: unknown): Pro
       .update({ lead_id: b.leadId, lp_variant: b.lp_variant, experiment_id: EXPERIMENT_ID, concept: b.concept, market: b.market })
       .eq("cal_uid", b.uid);
     if (up.error) console.error("[apply] booking attribution failed, code", up.error.code);
-    // Once per booking: Cal sends BOOKING_REQUESTED and later BOOKING_CREATED (or retries) for
-    // the same uid, and the dedupe key above catches the repeats.
-    if (recorded !== "duplicate") await sendLpConversions(b);
+    // Once per person. The dedupe key above catches Cal's repeats for one booking
+    // (BOOKING_REQUESTED, then BOOKING_CREATED, or retries); bookedBefore catches a second booking.
+    if (recorded !== "duplicate" && !bookedBefore) await sendLpConversions(b, send);
   } catch {
     console.error("[apply] recordLpBooking failed: unexpected error");
   }

@@ -1455,3 +1455,30 @@ Still open:
 - Verify the lead_events admin policy and 017 in production by hand.
 - Delete the `@example.com` test leads in production.
 - Consolidated Leads section rebuild (out of scope).
+
+## 22 Dec 2026 — /apply/us conversion: counting fix, price question, first phone screen
+
+Phase 1 was a read-only analysis of the US ad funnel. Phase 2 built the three changes Lewis approved (branch `claude/apply-counting-price-hero`). **Deployed: _add date and time (UTC) when merged_**, so before and after can be compared.
+
+Built:
+- **Counting:** Meta Lead and Schedule are sent once per person. The Cal webhook and `/api/apply` both check for an earlier `lp_call_booked` (`hasBookedCall`). Event names and IDs are unchanged. Every booking is still recorded.
+- **Form steps:** new analytics event `lp_step_completed` with `step` (`april`, `repeats`, `budget`) and `step_number` (3 to 5). `budget` means a "Yes" to the price; "Not right now" is still `lp_not_now`. No answers are sent.
+- **Price question:** says what the price covers and mentions the 25% deposit from the FAQ. Shared with `/apply/uk`. The admin shows it as "Is the price within reach right now?".
+- **First phone screen:** the ad's promise as the subhead, second paragraph removed, facts list hidden on phones, Gabriela's photo beside the top label. At 390px wide the first answer moved from 898px to 620px down the page.
+
+Files: `lib/apply/booking.ts`, `lib/apply/formSteps.ts` (new), `lib/apply/applicationDisplay.ts`, `app/api/apply/route.ts`, `lib/fbpixel.ts` (comments), `components/apply/ApplicationForm.tsx`, `components/apply/LandingHero.tsx`, `components/apply/LpContext.tsx`, `content/apply/application.ts`, `content/apply/concepts.ts`, `.gitignore`, tests. No migrations, no env vars.
+
+Baseline numbers: in `analysis/landing_page_findings.md` on Lewis's machine. This repo is public, so that report (ad spend, booking counts) is not committed.
+
+Decisions (Lewis): build the counting fix, the price question and the first phone screen. No A/B test: there isn't enough traffic.
+
+Lessons:
+- Meta matches a repeated event ID only within 48 hours, so an event ID alone doesn't stop a later repeat booking counting twice.
+- Lead fires when the call is requested, not when Gabriela confirms it.
+- To test the pixel locally, serve the local page under the production hostname inside the test browser with a fake `fbq`; the host check blocks localhost.
+
+Open:
+- Meta exports (day, placement, age and gender) and the Cal export (attendance, sales) are still needed.
+- Lewis to confirm the ad set's live settings.
+
+**Review results: 4 Jan 2027.** Compare form starts, "Not right now" and `lp_step_completed` with the baseline, using visits since the 21 Dec audience edit only.

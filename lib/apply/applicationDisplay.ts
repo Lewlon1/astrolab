@@ -17,9 +17,9 @@ export const FUNNEL_STAGE_LABELS: Record<FunnelStage, string> = {
 
 const QUESTION_BY_ID = new Map<string, Question>(QUESTIONS.map((q) => [q.id, q]));
 
-/** A question's label as the admin shows it ({price} differs per market, so it is neutralised). */
+/** A question's label as the admin shows it (the price differs per market, so it is left out). */
 export function questionLabel(q: Question): string {
-  return q.label.replace("{price}", "the price");
+  return (q.kind === "choice" && q.adminLabel) || q.label;
 }
 
 function stringify(value: unknown): string {

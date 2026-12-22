@@ -12,7 +12,8 @@ import { CAL_BRAND } from "@/lib/booking";
 import { flush } from "@/lib/analytics/track";
 import { adMatchParams, trackBookedCall } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
-import { APPLICATION_UI, FIT_STEP, NOT_NOW, STEPS, type Question, type Step } from "@/content/apply/application";
+import { STEPS_BEFORE, stepDoneEvent } from "@/lib/apply/formSteps";
+import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
 import { NOT_NOW as NOT_NOW_UI, QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
 import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/components/lab/classes";
@@ -22,8 +23,10 @@ import { useLp } from "./LpContext";
 import InfoTip from "./InfoTip";
 
 type CalBooking = { link: string; params: Record<string, string>; url: string };
+/** `countBooking`: this lead hasn't booked before, so the booking counts as a Meta Lead. */
+type Applied = { ok: true; cal: CalBooking; countBooking?: boolean };
 
-const TOTAL = STEPS.length + 2; // one-tap step + email step + question steps
+const TOTAL = STEPS.length + STEPS_BEFORE; // one-tap step + email step + question steps
 
 function ProgressBar({ step }: { step: number }) {
   const pct = Math.round((step / TOTAL) * 100);
@@ -69,7 +72,8 @@ function QuestionField({
   autoFocus?: boolean;
 }) {
   const id = useId();
-  const describedBy = [q.hint ? `${id}-hint` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
+  const note = q.kind === "choice" ? q.note : undefined;
+  const describedBy = [q.hint ? `${id}-hint` : null, note ? `${id}-note` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
   const hint = q.hint ? (
     <p id={`${id}-hint`} className="m-0 text-[14px] text-midBrown">
       {q.hint}
@@ -82,6 +86,11 @@ function QuestionField({
       <fieldset className="m-0 flex flex-col gap-3 border-0 p-0" aria-describedby={describedBy}>
         <legend className={cx("mb-3", small ? SMALL_LABEL : BIG_LABEL)}>{label ?? q.label}</legend>
         {hint}
+        {note && (
+          <p id={`${id}-note`} className="m-0 text-[14px] text-midBrown">
+            {note}
+          </p>
+        )}
         {q.options.map((o) => (
           <button
             key={o.value}
@@ -167,6 +176,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const [error, setError] = useState<{ field: string | null; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [cal, setCal] = useState<CalBooking | null>(null);
+  const [countBooking, setCountBooking] = useState(true);
   const started = useRef(false);
   const doneRef = useRef<HTMLHeadingElement>(null);
   const qRef = useRef<HTMLDivElement>(null);
@@ -186,15 +196,15 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   }, [initial]);
 
   // Cal embed: brand it, and record a booked call. After consent this sends Meta Lead (the ad
-  // set's conversion) and Schedule, once each per lead; the Cal webhook can send the same
-  // Schedule from the server, with the same event ID.
+  // set's conversion) and Schedule, once each per person; the Cal webhook sends the same two
+  // from the server, with the same event IDs.
   useEffect(() => {
     if (!cal) return;
     let api: Awaited<ReturnType<typeof getCalApi>> | undefined;
     const onBooked = () => {
       lpTrack("lp_call_booked", { via: "cal_embed" });
       flush();
-      if (marketingAllowed && captured) trackBookedCall({ leadId: captured.leadId, market, email: captured.email });
+      if (marketingAllowed && captured && countBooking) trackBookedCall({ leadId: captured.leadId, market, email: captured.email });
     };
     (async () => {
       api = await getCalApi();
@@ -202,12 +212,12 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
       api("on", { action: "bookingSuccessful", callback: onBooked });
     })();
     return () => api?.("off", { action: "bookingSuccessful", callback: onBooked });
-  }, [cal, lpTrack, marketingAllowed, captured, market]);
+  }, [cal, lpTrack, marketingAllowed, captured, countBooking, market]);
 
   const price = OFFER.price[market].full;
   const labelFor = (q: Question) => q.label.replace("{price}", price);
   const current: Step = STEPS[stepIndex];
-  const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 3;
+  const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 1 + STEPS_BEFORE;
   // For the drop-off readout: which step they were on when they left.
   const stepId = cal ? "calendar" : notNow ? "not_now" : !fitDone ? "fit" : !captured ? "email" : current.id;
   useEffect(() => {
@@ -222,7 +232,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     // Consent flag + Meta IDs ride along as Cal metadata, for the server-side Lead and Schedule.
     // Empty without consent or off production; then the server adds no IP or user agent either.
     const ad = adMatchParams(marketingAllowed);
-    const r = await postJson<{ ok: true; cal: CalBooking }>("/api/apply", {
+    const r = await postJson<Applied>("/api/apply", {
       leadId: captured.leadId,
       email: captured.email,
       answers,
@@ -240,6 +250,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     }
     lpTrack("lp_application_submitted");
     flush();
+    setCountBooking(r.data.countBooking !== false); // missing = count it: a lost Lead is worse than a repeat
     const url = new URL(r.data.cal.url);
     for (const [k, v] of Object.entries(ad)) url.searchParams.set(k, v);
     setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...ad }, url: url.toString() });
@@ -257,9 +268,12 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
       });
     }
     setError(null);
-    if (all.budget === NOT_NOW && current.fields.some((f) => f.id === "budget")) {
-      lpTrack("lp_not_now");
+    const done = stepDoneEvent(current, all);
+    if (done) {
+      lpTrack(done.name, done.props);
       flush();
+    }
+    if (done?.name === "lp_not_now") {
       setNotNow(true);
       return keepInView();
     }
