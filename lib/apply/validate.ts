@@ -101,7 +101,8 @@ export type ApplicationInput = {
 
 /** What to fix in a non-empty answer, or null when it's fine. */
 function answerProblem(q: Question, v: string): string | null {
-  if (q.kind === "choice") return q.options.some((o) => o.value === v) ? null : APPLICATION_UI.errors.choice;
+  // Retired values still come from pages opened before a deploy.
+  if (q.kind === "choice") return [...q.options, ...(q.retiredOptions ?? [])].some((o) => o.value === v) ? null : APPLICATION_UI.errors.choice;
   if (q.kind === "date") return isBirthDate(v) ? null : APPLICATION_UI.errors.date;
   if (q.kind === "time") return TIME_RE.test(v) ? null : APPLICATION_UI.errors.time;
   return v.length > q.maxLength ? APPLICATION_UI.errors.tooLong.replace("{max}", String(q.maxLength)) : null;

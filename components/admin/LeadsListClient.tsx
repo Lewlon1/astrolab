@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Lead } from "@/types";
-import { NOT_NOW } from "@/content/apply/application";
+import { NOT_NOW, OUT_OF_BUDGET } from "@/content/apply/application";
 import Toast from "@/components/admin/ui/Toast";
 import LeadDetails from "@/components/admin/leads/LeadDetails";
 import {
@@ -348,6 +348,7 @@ export default function LeadsListClient({
                         >
                           {stage === "started" ? "Started" : FUNNEL_STAGE_LABELS[stage]}
                           {stage === "started" && lead.application?.budget === NOT_NOW && " · Not right now"}
+                          {stage === "started" && lead.application?.budget === OUT_OF_BUDGET && " · Out of budget"}
                         </span>
                       );
                     })()}

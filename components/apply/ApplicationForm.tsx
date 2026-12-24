@@ -12,7 +12,7 @@ import { CAL_BRAND } from "@/lib/booking";
 import { flush } from "@/lib/analytics/track";
 import { adMatchParams, trackBookedCall } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
-import { STEPS_BEFORE, stepDoneEvent } from "@/lib/apply/formSteps";
+import { STEPS_BEFORE, optionsFor, stepDoneEvent } from "@/lib/apply/formSteps";
 import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
 import { NOT_NOW as NOT_NOW_UI, QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
@@ -73,8 +73,11 @@ function QuestionField({
   small = false,
   autoFocus = false,
   label,
+  instalments = null,
 }: {
   q: Question;
+  /** The market's instalment wording, for options that name it. */
+  instalments?: string | null;
   /** Label with placeholders filled in (e.g. the price). Defaults to q.label. */
   label?: string;
   value: string;
@@ -85,8 +88,7 @@ function QuestionField({
   autoFocus?: boolean;
 }) {
   const id = useId();
-  const note = q.kind === "choice" ? q.note : undefined;
-  const describedBy = [q.hint ? `${id}-hint` : null, note ? `${id}-note` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
+  const describedBy = [q.hint ? `${id}-hint` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
   const hint = q.hint ? (
     <p id={`${id}-hint`} className="m-0 text-[14px] text-midBrown">
       {q.hint}
@@ -99,12 +101,7 @@ function QuestionField({
       <fieldset className="m-0 flex flex-col gap-3 border-0 p-0" aria-describedby={describedBy}>
         <legend className={cx("mb-3", small ? SMALL_LABEL : BIG_LABEL)}>{label ?? q.label}</legend>
         {hint}
-        {note && (
-          <p id={`${id}-note`} className="m-0 text-[14px] text-midBrown">
-            {note}
-          </p>
-        )}
-        {q.options.map((o) => (
+        {optionsFor(q, instalments).map((o) => (
           <button
             key={o.value}
             type="button"
@@ -227,7 +224,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     return () => api?.("off", { action: "bookingSuccessful", callback: onBooked });
   }, [cal, lpTrack, marketingAllowed, captured, countBooking, market]);
 
-  const price = OFFER.price[market].full;
+  const { full: price, instalments } = OFFER.price[market];
   const labelFor = (q: Question) => q.label.replace("{price}", price);
   const current: Step = STEPS[stepIndex];
   const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 1 + STEPS_BEFORE;
@@ -438,6 +435,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
                     key={f.id}
                     q={f}
                     label={labelFor(f)}
+                    instalments={instalments}
                     small={current.fields.length > 1}
                     autoFocus={i === 0 && f.kind !== "choice"}
                     value={answers[f.id] ?? ""}

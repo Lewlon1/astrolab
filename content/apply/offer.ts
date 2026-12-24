@@ -13,7 +13,10 @@ export function isMarket(v: unknown): v is Market {
 export type Price = {
   /** Full price as shown, e.g. "£429". */
   full: string;
-  /** Instalment option as shown, or null to hide it. */
+  /**
+   * Instalment option as shown, or null to hide it here and on the form's price question.
+   * Say the total when it differs from the full price, e.g. "Three payments of $199 ($597 in total)".
+   */
   instalments: string | null;
 };
 
@@ -51,10 +54,11 @@ export const OFFER = {
     },
   ],
   // Paid in full. Dollar price set to $589 by Lewis on 14 Dec 2026.
+  // Instalments stay hidden until Lewis confirms the amounts and due dates (asked 24 Dec 2026).
   price: {
     uk: { full: "£429", instalments: null },
     us: { full: "$589", instalments: null },
-  } satisfies Record<Market, Price>,
+  } as Record<Market, Price>,
   /** Places line, shown in the hero facts and under the price. Set to null to hide it. */
   cap: "Limited places, offered at Gabriela's discretion." as string | null,
   forWho: [

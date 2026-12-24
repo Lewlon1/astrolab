@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONCEPTS, CONCEPT_KEYS, heroFor, resolveConcept } from "../concepts";
 import { FAQ } from "../faq";
-import { FIT_STEP, NOT_NOW, QUESTIONS, STEPS } from "../application";
+import { FIT_STEP, NOT_NOW, OUT_OF_BUDGET, QUESTIONS, STEPS } from "../application";
 import { CREDENTIAL } from "../proof";
 import { OFFER } from "../offer";
 
@@ -88,11 +88,13 @@ describe("content/apply", () => {
     expect(QUESTIONS[0].id).toBe("fit");
   });
 
-  it("the price question can end the form with 'not right now', and its label carries the price", () => {
+  it("the price question offers four ways forward and one way out, and its label carries the price", () => {
     const budget = QUESTIONS.find((q) => q.id === "budget");
     expect(budget).toMatchObject({ kind: "choice", required: true });
     if (budget?.kind !== "choice") throw new Error("budget must be a choice");
-    expect(budget.options.map((o) => o.value)).toContain(NOT_NOW);
+    expect(budget.options.map((o) => o.value)).toEqual(["pay_full", "three_payments", "deposit_later", "talk_first", OUT_OF_BUDGET]);
+    // Old answers keep their meaning, and are never offered again.
+    expect(budget.retiredOptions).toEqual([{ value: "yes", label: "Yes" }, { value: NOT_NOW, label: "Not right now" }]);
     expect(budget.label).toContain("{price}");
   });
 
@@ -103,7 +105,7 @@ describe("content/apply", () => {
     const covered = ["chart preparation", "30-minute call at the start", "sky calendar", "four private 90-minute", "12 weekly check-ins", "at the end"];
     expect(covered).toHaveLength(OFFER.inclusions.length);
     for (const phrase of covered) expect(budget.hint).toContain(phrase);
-    expect(budget.note).toContain("25% deposit");
+    expect(budget.options.find((o) => o.value === "deposit_later")?.label).toContain("25% deposit");
     expect(FAQ.some((f) => f.a.includes("25% deposit"))).toBe(true);
   });
 

@@ -2,7 +2,7 @@
 // Labels and option labels are read from content/apply/application.ts so the
 // admin can never drift from the live form. Unknown keys (older form versions)
 // are kept with their raw key as the label: nothing is silently dropped.
-import { NOT_NOW, QUESTIONS, type Question } from "@/content/apply/application";
+import { NOT_NOW, OUT_OF_BUDGET, QUESTIONS, type Question } from "@/content/apply/application";
 
 export type AnswerRow = { key: string; label: string; value: string };
 
@@ -32,8 +32,8 @@ function stringify(value: unknown): string {
 function displayValue(q: Question | undefined, raw: unknown): string {
   const value = stringify(raw);
   if (q?.kind === "choice") {
-    const opt = q.options.find((o) => o.value === value);
-    if (opt) return opt.label;
+    const opt = [...q.options, ...(q.retiredOptions ?? [])].find((o) => o.value === value);
+    if (opt) return opt.adminLabel ?? opt.label;
   }
   return value;
 }
@@ -111,6 +111,21 @@ function isComplete(application: unknown): boolean {
 }
 
 /**
+ * The price answer an analytics event holds, or null when it isn't one. Events from before the
+ * question became a choice carry no `reason` or `choice`: they mean "Not right now" and "Yes".
+ */
+export function priceAnswer(e: { event_name: string | null; props: Record<string, unknown> | null }): string | null {
+  if (e.event_name === "lp_not_now") return e.props?.reason === OUT_OF_BUDGET ? OUT_OF_BUDGET : NOT_NOW;
+  if (e.event_name === "lp_step_completed" && e.props?.step === "budget") {
+    return typeof e.props.choice === "string" ? e.props.choice : "yes";
+  }
+  return null;
+}
+
+/** A price answer as the admin shows it. */
+export const priceLabel = (value: string): string => displayValue(QUESTION_BY_ID.get("budget"), value);
+
+/**
  * Fills in the two answers the visit's analytics events also hold (the first question and the
  * price), for people who left before answers were saved as they went. Saved answers win.
  * `events` must be oldest first, so the latest answer counts.
@@ -122,8 +137,8 @@ export function withEventAnswers<T>(
   const found: Record<string, string> = {};
   for (const e of events) {
     if (e.event_name === "lp_fit_answered" && typeof e.props?.fit === "string") found.fit = e.props.fit;
-    if (e.event_name === "lp_not_now") found.budget = NOT_NOW;
-    if (e.event_name === "lp_step_completed" && e.props?.step === "budget") found.budget = "yes";
+    const price = priceAnswer(e);
+    if (price) found.budget = price;
   }
   return Object.keys(found).length ? { ...found, ...(application as Record<string, string> | null) } : application;
 }

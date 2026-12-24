@@ -8,6 +8,14 @@
 /** Extra explanation behind an info button next to a field's label. */
 export type Tip = { buttonLabel: string; text: string };
 
+export type Option = {
+  value: string;
+  /** `{instalments}` is filled from offer.ts; the option is hidden in a market that has none. */
+  label: string;
+  /** Label in the admin, when the form's label holds a placeholder. */
+  adminLabel?: string;
+};
+
 export type Question =
   | { id: string; kind: "text"; label: string; hint?: string; required: boolean; maxLength: number; autoComplete?: string }
   | { id: string; kind: "textarea"; label: string; hint?: string; required: boolean; maxLength: number }
@@ -18,12 +26,12 @@ export type Question =
       kind: "choice";
       label: string;
       hint?: string;
-      /** Second paragraph under the hint. */
-      note?: string;
       /** Label in the admin, when the form's label holds a placeholder. */
       adminLabel?: string;
       required: boolean;
-      options: { value: string; label: string }[];
+      options: Option[];
+      /** Values no longer offered: still accepted and shown, for old leads and pages opened before a deploy. */
+      retiredOptions?: Option[];
     };
 
 /** One screen of the form. A step with one field uses the field's label as its heading. */
@@ -51,7 +59,9 @@ export const FIT_STEP: Step = {
   ],
 };
 
-/** The value on the price question that ends the form and offers the free Lab instead. */
+/** The value on the price question that ends the form and offers the paid single sessions instead. */
+export const OUT_OF_BUDGET = "out_of_budget";
+/** What ended the form before OUT_OF_BUDGET ("Not right now"). Only on older leads. */
 export const NOT_NOW = "not_now";
 
 export const STEPS: Step[] = [
@@ -88,16 +98,23 @@ export const STEPS: Step[] = [
         id: "budget",
         kind: "choice",
         // {price} is filled from offer.ts for the market.
-        label: "The Q1 Lab is {price}. Is that within reach right now?",
-        adminLabel: "Is the price within reach right now?",
+        label: "The Q1 Lab is {price}. What would suit you?",
+        adminLabel: "How they'd like to pay",
         // Says what the price covers: most people who said "Not right now" hadn't reached the offer
-        // section below. Keep in line with OFFER.inclusions and the deposit answer in faq.ts.
+        // section below. Keep in line with OFFER.inclusions.
         hint: "It covers your chart preparation, four private 90-minute video sessions with Gabriela from January to March, 12 weekly check-ins, your Q1 sky calendar, and a 30-minute call at the start and at the end.",
-        note: "Can't start in January? You can hold your place with a 25% deposit and start later.",
         required: true,
         options: [
+          { value: "pay_full", label: "Pay in full" },
+          { value: "three_payments", label: "{instalments}", adminLabel: "Three payments" },
+          // In line with the deposit answer in faq.ts.
+          { value: "deposit_later", label: "Hold my place with a 25% deposit and start later" },
+          { value: "talk_first", label: "Talk to Gabriela before I decide" },
+          { value: OUT_OF_BUDGET, label: "It's out of my budget" },
+        ],
+        retiredOptions: [
           { value: "yes", label: "Yes" },
-          { value: "not_now", label: "Not right now" },
+          { value: NOT_NOW, label: "Not right now" },
         ],
       },
     ],
