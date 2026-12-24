@@ -56,7 +56,7 @@ export const OUTCOME_LABELS: Record<Outcome, string> = {
   booked: "Booked the call",
   applied: "Finished the form, didn't pick a time",
   lab: "Drew a free Lab card instead",
-  not_now: "Said the price was out of reach, then stopped",
+  not_now: "Said the price was out of reach, and didn't book a call",
   form: "Started the form, then left",
   left: "Left without starting the form",
 };
@@ -121,15 +121,11 @@ function isAdVisit(p: Record<string, unknown>): boolean {
   return medium === "paid_social" || source === "meta" || Boolean(medium && /^(cpc|paid|ppc)/.test(medium));
 }
 
-export const CTA_LABELS: Record<string, string> = {
+const CTA_LABELS: Record<string, string> = {
   call_steps: "Tapped the booking button under the call steps",
   final: "Tapped the closing booking button",
   sticky: "Tapped the booking bar",
   not_now_lab: "Tapped through to the free Lab",
-  "out_of_budget_astro-psyche-blend": "Out of budget: tapped Astro Psyche Blend",
-  "out_of_budget_solar-return-session": "Out of budget: tapped Solar Return Session",
-  "out_of_budget_stellar-insights": "Out of budget: tapped Stellar Insights",
-  out_of_budget_services: "Out of budget: tapped through to all services",
 };
 
 /** One timeline line per event worth reading; null for the rest (dwell, leave, session events). */

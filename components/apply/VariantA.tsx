@@ -7,7 +7,6 @@
 // The page's one job is booking the free call; Gabs sells the Q1 Lab on the call.
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import type { Market } from "@/content/apply/offer";
-import type { ApplySession } from "@/lib/apply/sessions";
 import LandingHero, { LandingBio } from "./LandingHero";
 import ApplicationForm from "./ApplicationForm";
 import { CallSteps, FinalCta } from "./LandingSections";
@@ -18,7 +17,7 @@ import StickyCta from "./StickyCta";
 import Video from "./Video";
 import { LpLeave, LpSection } from "./LpSection";
 
-export default function VariantA({ hero, market, sessions }: { hero: HeroCopy; market: Market; sessions: readonly ApplySession[] }) {
+export default function VariantA({ hero, market }: { hero: HeroCopy; market: Market }) {
   return (
     <div className="flex flex-col gap-12 pb-20 sm:pb-0">
       <div className="flex flex-col gap-6">
@@ -26,7 +25,7 @@ export default function VariantA({ hero, market, sessions }: { hero: HeroCopy; m
           <LandingHero hero={hero} market={market} />
         </LpSection>
         <LpSection name="booking_form">
-          <ApplicationForm sessions={sessions} look="card" />
+          <ApplicationForm look="card" />
         </LpSection>
         <LpSection name="video">
           <Video />

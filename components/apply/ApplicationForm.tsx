@@ -3,7 +3,7 @@
 // Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
 // Step 2 = first name, email + consent (saved as a partial lead straight away, so a drop-out later
 // is still a lead). Then the steps in content/apply/application.ts; "It's out of my budget"
-// on the price question ends the form and offers the paid single sessions. Then the 20-minute Cal
+// on the price question goes to all the services on the homepage instead. Then the 20-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
 // If the email was already given on the page (B's gate), the email step is skipped so it isn't asked twice.
 import Cal, { getCalApi } from "@calcom/embed-react";
@@ -15,15 +15,13 @@ import { useConsent } from "@/context/ConsentContext";
 import { STEPS_BEFORE, optionsFor, stepDoneEvent } from "@/lib/apply/formSteps";
 import { EARLIEST_BIRTH_DATE, isBirthDate, latestBirthDate } from "@/lib/apply/validate";
 import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
-import { QUIZ } from "@/content/apply/landing";
+import { OUT_OF_BUDGET_HREF, QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
 import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/components/lab/classes";
 import EmailCapture, { postJson, type Captured } from "./EmailCapture";
 import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
 import InfoTip from "./InfoTip";
-import OutOfBudgetSessions from "./OutOfBudgetSessions";
-import type { ApplySession } from "@/lib/apply/sessions";
 
 /**
  * Saves the answers so far on the lead, so they're kept if the visitor stops here. Runs in the
@@ -167,8 +165,6 @@ function QuestionField({
 }
 
 type Props = {
-  /** Paid single sessions, for people who say the price is out of their budget. */
-  sessions: readonly ApplySession[];
   /** Email already captured elsewhere on the page (B's gate): the email step is skipped. */
   captured?: Captured | null;
   /** Count the application as started as soon as it shows with the email done (variant B). */
@@ -179,14 +175,13 @@ type Props = {
   look?: "section" | "card";
 };
 
-export default function ApplicationForm({ sessions, captured: initial = null, autoStart = false, onCaptured, look = "section" }: Props) {
+export default function ApplicationForm({ captured: initial = null, autoStart = false, onCaptured, look = "section" }: Props) {
   const { variant, concept, market, utm, lpTrack, progress } = useLp();
   const { marketingAllowed } = useConsent();
   const [captured, setCaptured] = useState<Captured | null>(initial);
   const [fitDone, setFitDone] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [notNow, setNotNow] = useState(false);
   /** The field the error belongs to, and what to fix. */
   const [error, setError] = useState<{ field: string | null; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -234,7 +229,7 @@ export default function ApplicationForm({ sessions, captured: initial = null, au
   const current: Step = STEPS[stepIndex];
   const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 1 + STEPS_BEFORE;
   // For the drop-off readout: which step they were on when they left.
-  const stepId = cal ? "calendar" : notNow ? "not_now" : !fitDone ? "fit" : !captured ? "email" : current.id;
+  const stepId = cal ? "calendar" : !fitDone ? "fit" : !captured ? "email" : current.id;
   useEffect(() => {
     progress.current.formStep = stepId;
   }, [progress, stepId]);
@@ -295,8 +290,9 @@ export default function ApplicationForm({ sessions, captured: initial = null, au
       if (captured) keepAnswers(captured, all);
     }
     if (done?.name === "lp_not_now") {
-      setNotNow(true);
-      return keepInView();
+      // For the drop-off readout: they left from the price question, by choice.
+      progress.current.formStep = "not_now";
+      return window.location.assign(OUT_OF_BUDGET_HREF);
     }
     if (!last) {
       setStepIndex(stepIndex + 1);
@@ -373,20 +369,6 @@ export default function ApplicationForm({ sessions, captured: initial = null, au
           >
             {APPLICATION_UI.bookFallback}
           </a>
-        </div>
-      ) : notNow ? (
-        <div ref={qRef} className="scroll-mt-6">
-          <OutOfBudgetSessions
-            sessions={sessions}
-            onBack={() => {
-              setNotNow(false);
-              setAnswers((a) => {
-                const rest = { ...a };
-                delete rest.budget;
-                return rest;
-              });
-            }}
-          />
         </div>
       ) : (
         <div ref={qRef} className="flex scroll-mt-6 flex-col gap-5">

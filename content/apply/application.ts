@@ -59,7 +59,7 @@ export const FIT_STEP: Step = {
   ],
 };
 
-/** The value on the price question that ends the form and offers the paid single sessions instead. */
+/** The value on the price question that leaves the form for the services on the homepage. */
 export const OUT_OF_BUDGET = "out_of_budget";
 /** What ended the form before OUT_OF_BUDGET ("Not right now"). Only on older leads. */
 export const NOT_NOW = "not_now";

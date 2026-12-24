@@ -1516,25 +1516,27 @@ Branch `claude/lab-prefill-email`. **Deployed: _add date and time (UTC) when mer
 Branch `claude/apply-price-choice`. **Deployed: _add date and time (UTC) when merged_.** No migrations, env vars or production writes.
 
 Built:
-- **Price question:** asks how they'd like to pay. Full payment, deposit and "Talk to Gabriela before I decide" all go on to the calendar. "It's out of my budget" shows three single sessions, with duration and euro price read from the `services` table, that can be booked and paid for there. If the table can't be read, a link to `/#services` shows instead.
+- **Price question:** asks how they'd like to pay. Full payment, deposit and "Talk to Gabriela before I decide" all go on to the calendar. "It's out of my budget" saves the answer and goes to the services section on the homepage (`/#services`).
 - **Form:** first name asked with the email and passed to Cal. "What keeps repeating" joins the goal step and is optional, so there are 5 steps, not 6. Birth dates under 18 are refused by the form and the API.
 - **Consent `2026-12-24.v2`:** covers single sessions as well as the Q1 Lab. Privacy text updated to match.
 - **Email tasks:** an /apply lead with no Instagram handle and no booked call gives one "Email …" task instead of a voice note. "Done" ends it unless they give their email again. The link opens the lead at `/admin/leads?lead=<id>`.
 
 Files:
 - Copy: `content/apply/application.ts`, `landing.ts`, `offer.ts`, `privacy.ts`
-- Page: `app/apply/[market]/page.tsx`, `components/apply/ApplicationForm.tsx`, `EmailCapture.tsx`, `OfferBlocks.tsx`, `OutOfBudgetSessions.tsx` (new), `VariantA.tsx`, `VariantB.tsx`
-- Logic and API: `lib/apply/applicationDisplay.ts`, `events.ts`, `formSteps.ts`, `journeys.ts`, `mailerlite.ts`, `sessions.ts` (new), `validate.ts`, `app/api/apply/route.ts`, `app/api/apply/partial/route.ts`
+- Page: `components/apply/ApplicationForm.tsx`, `EmailCapture.tsx`, `OfferBlocks.tsx`
+- Logic and API: `lib/apply/applicationDisplay.ts`, `events.ts`, `formSteps.ts`, `journeys.ts`, `mailerlite.ts`, `validate.ts`, `app/api/apply/route.ts`, `app/api/apply/partial/route.ts`
 - Admin: `types/index.ts`, `lib/actionEngine.ts`, `lib/dailyActions.ts`, `app/admin/leads/page.tsx`, `components/admin/LeadsListClient.tsx`, `components/admin/leads/LeadDetails.tsx`, `components/admin/landing-page/JourneyDashboard.tsx`
 - `supabase/sql/lp_dropoff_report_v1.sql` (comment only, not run), and tests
 
 Decisions:
+- Out of budget goes to the full services list (Lewis, after seeing the first version). The first version showed three sessions with one-line descriptions on `/apply`; it was removed before merging.
 - Three payments is built but hidden (`instalments: null` in `content/apply/offer.ts`) until Lewis confirms the amount and due dates. Setting the text there shows it in the price section and the form.
 - `lp_not_now` still marks "out of budget", now with `reason: "out_of_budget"`. Old "Not right now" answers keep their label.
 - Leads who agreed to the older wording are marked "Agreed to Q1 Lab emails only" on their task.
 
 Lessons:
-- `PaymentRedirectListener` is only in the public layout, not on `/apply`. Anything sold on `/apply` must mount it, and remove it before the free call is booked.
+- `PaymentRedirectListener` is only in the public layout, not on `/apply`. Sending people to the homepage to book a paid session avoids needing it here.
+- Reuse the page that already sells something before building a second place to sell it.
 - Today's tasks loaded lead events with no paging and ignored errors, so past 1,000 rows finished tasks could return. It now reads every page and stops on an error.
 - Step numbers changed: `budget` was step 5 and is now 4. Compare by step name, never by number.
 - When testing a production build, stop the `next-server` process itself. Killing `npx` leaves it serving a build that no longer exists.
@@ -1542,8 +1544,8 @@ Lessons:
 
 Open:
 - Legal review of the consent sentence and privacy text before merging.
-- Lewis: three-payment amount and due dates (US), whether the UK gets it, and the three sessions and their descriptions.
-- In `/admin/services`, check `astro-psyche-blend`, `solar-return-session` and `stellar-insights` are active with a euro price, booking link and payment link.
+- Lewis: three-payment amount and due dates (US), whether the UK gets it.
+- Someone who goes to the services and presses Back starts the form again at step 1. Their earlier answers are still saved on the lead.
 - Real Cal.com booking and Stripe redirect not tested (blocked in the build environment).
 - On the first day, existing unbooked /apply leads will all want an email task, up to 10 tasks a day.
 
