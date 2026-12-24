@@ -1,7 +1,7 @@
 // DRAFT — Gabs to rewrite in her voice
-// The application (Acquisition Bible v3 section 4): step 1 is email + consent, then
-// three steps: what they want different by April, what keeps repeating, and birth
-// date and place (time optional). After it, the Cal.com calendar shows inline.
+// The application (Acquisition Bible v3 section 4): after one tap (FIT_STEP),
+// first name, email + consent, then three steps: what they want different by April (and what
+// keeps repeating), how they'd like to pay, and birth date and place (time optional). After it, the Cal.com calendar shows inline.
 // Server validation reads this file too, so ids and kinds are the contract between
 // the form and /api/apply.
 
@@ -67,6 +67,7 @@ export const NOT_NOW = "not_now";
 export const STEPS: Step[] = [
   {
     id: "april",
+    title: "Your goal",
     fields: [
       {
         id: "want_by_april",
@@ -76,17 +77,12 @@ export const STEPS: Step[] = [
         required: true,
         maxLength: 1000,
       },
-    ],
-  },
-  {
-    id: "repeats",
-    fields: [
       {
         id: "keeps_repeating",
         kind: "textarea",
         label: "What keeps repeating, however hard you try?",
-        hint: "In love, at work or in how you treat yourself. Whatever comes to mind first.",
-        required: true,
+        hint: "Optional. In love, at work or in how you treat yourself. Whatever comes to mind first.",
+        required: false,
         maxLength: 1000,
       },
     ],
@@ -147,10 +143,11 @@ export const QUESTIONS: Question[] = [FIT_STEP, ...STEPS].flatMap((s) => s.field
 export const APPLICATION_UI = {
   title: "Book your free discovery call",
   stepLabel: "Step {n} of {total}",
+  nameLabel: "First name",
   emailLabel: "Email",
   emailPlaceholder: "you@example.com",
   consent: {
-    before: "Email me about the Q1 Lab and my application. Unsubscribe at any time. ",
+    before: "Email me about the Q1 Lab, my application and Gabriela's single sessions. Unsubscribe at any time. ",
     linkLabel: "Privacy notice",
     after: ".",
   },
@@ -164,17 +161,26 @@ export const APPLICATION_UI = {
   calendarLabel: "Booking calendar for the discovery call",
   bookFallback: "Calendar not loading? Open the booking page",
   errors: {
+    name: "Enter your first name.",
     email: "Enter an email address, like name@example.com.",
     consent: "Tick the box so we can email you about your application.",
     required: "Answer this question to continue.",
     tooLong: "Shorten this answer to {max} characters or fewer.",
     choice: "Choose one of the options.",
-    date: "Enter your date of birth, like 14/03/1988.",
+    date: "Enter your full date of birth. You need to be 18 or over to book.",
     time: "Enter a time like 07:30, or leave it blank.",
     generic: "Something went wrong. Please try again.",
     rateLimited: "Too many attempts. Wait a few minutes, then try again.",
   },
 } as const;
 
-/** Bump when the consent sentence changes meaning. Stored with each partial lead. */
-export const APPLY_CONSENT_VERSION = "2026-11-13.v1";
+/** NEEDS LEGAL REVIEW: draft consent wording. Bump when it changes meaning. Stored with each partial lead. */
+export const APPLY_CONSENT_VERSION = "2026-12-24.v2";
+
+/**
+ * Versions whose wording covers emails about Gabriela's single sessions. 2026-11-13.v1 only
+ * covered the Q1 Lab and the application, so it must never be added.
+ */
+const SINGLE_SESSION_VERSIONS: readonly string[] = ["2026-12-24.v2"];
+export const coversSingleSessions = (version: unknown): boolean =>
+  typeof version === "string" && SINGLE_SESSION_VERSIONS.includes(version);

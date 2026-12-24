@@ -1,6 +1,6 @@
-// POST /api/apply/partial: application step 1 (email + consent). Saves a partial lead
+// POST /api/apply/partial: application step 2 (first name, email + consent). Saves a partial lead
 // so the email is kept even if the visitor leaves straight after.
-// Never logs the body or email.
+// Never logs the body, name or email.
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addPartial } from "@/lib/apply/mailerlite";
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   };
 
   const admin = createAdminClient();
-  const leadId = await upsertApplyLead(admin, input.email, ctx, input.sessionKey);
+  const leadId = await upsertApplyLead(admin, input.email, ctx, input.sessionKey, input.name);
   if (!leadId) return NextResponse.json({ error: APPLICATION_UI.errors.generic }, { status: 500 });
 
   await Promise.all([
@@ -44,6 +44,7 @@ export async function POST(request: Request) {
       extra: { consent_version: input.consentVersion, has_reading: Boolean(input.reading) },
     }),
     addPartial(input.email, {
+      name: input.name,
       lab_card: input.reading?.card,
       sun_sign: input.reading?.sun,
       moon_sign: input.reading?.moon,

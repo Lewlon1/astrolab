@@ -1,7 +1,7 @@
 "use client";
 
 // Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
-// Step 2 = email + consent (saved as a partial lead straight away, so a drop-out later
+// Step 2 = first name, email + consent (saved as a partial lead straight away, so a drop-out later
 // is still a lead). Then the steps in content/apply/application.ts; "It's out of my budget"
 // on the price question ends the form and offers the paid single sessions. Then the 20-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
@@ -13,6 +13,7 @@ import { flush } from "@/lib/analytics/track";
 import { adMatchParams, trackBookedCall } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 import { STEPS_BEFORE, optionsFor, stepDoneEvent } from "@/lib/apply/formSteps";
+import { EARLIEST_BIRTH_DATE, isBirthDate, latestBirthDate } from "@/lib/apply/validate";
 import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
 import { QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
@@ -138,7 +139,7 @@ function QuestionField({
     q.kind === "textarea" ? (
       <textarea rows={4} {...common} />
     ) : q.kind === "date" ? (
-      <input type="date" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" {...common} />
+      <input type="date" min={EARLIEST_BIRTH_DATE} max={latestBirthDate()} autoComplete="bday" {...common} />
     ) : q.kind === "time" ? (
       <input type="time" {...common} />
     ) : (
@@ -266,8 +267,10 @@ export default function ApplicationForm({ sessions, captured: initial = null, au
     flush();
     setCountBooking(r.data.countBooking !== false); // missing = count it: a lost Lead is worse than a repeat
     const url = new URL(r.data.cal.url);
-    for (const [k, v] of Object.entries(ad)) url.searchParams.set(k, v);
-    setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...ad }, url: url.toString() });
+    // Their name too, so Cal doesn't ask for it again.
+    const extra = { ...ad, ...(captured.name ? { name: captured.name } : {}) };
+    for (const [k, v] of Object.entries(extra)) url.searchParams.set(k, v);
+    setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...extra }, url: url.toString() });
     requestAnimationFrame(() => doneRef.current?.focus());
   };
 
@@ -281,6 +284,9 @@ export default function ApplicationForm({ sessions, captured: initial = null, au
         message: missing.kind === "choice" ? APPLICATION_UI.errors.choice : APPLICATION_UI.errors.required,
       });
     }
+    // The form is noValidate, so the date field's own min and max don't stop anyone.
+    const badDate = current.fields.find((f) => f.kind === "date" && all[f.id] && !isBirthDate(all[f.id]));
+    if (badDate) return setError({ field: badDate.id, message: APPLICATION_UI.errors.date });
     setError(null);
     const done = stepDoneEvent(current, all);
     if (done) {

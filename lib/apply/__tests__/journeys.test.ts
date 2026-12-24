@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STEPS } from "@/content/apply/application";
-import { buildJourneys, formStepLabel, median, summarise, type JourneyEvent } from "../journeys";
+import { FORM_STEP_ORDER, buildJourneys, formStepLabel, median, summarise, type JourneyEvent } from "../journeys";
 
 const T0 = Date.parse("2026-12-17T10:00:00Z");
 const AD = { utm_source: "meta", utm_medium: "paid_social", utm_content: "c2_static_v1", qa: false };
@@ -128,7 +128,12 @@ describe("summarise", () => {
 });
 
 it("every form step has a readable label", () => {
-  for (const s of STEPS) expect(formStepLabel(s.id)).not.toBe(s.id);
+  for (const s of STEPS) {
+    expect(formStepLabel(s.id)).not.toBe(s.id);
+    expect(FORM_STEP_ORDER).toContain(s.id);
+  }
+  // Older visits stopped at a step that no longer exists.
+  expect(FORM_STEP_ORDER.indexOf("repeats")).toBe(FORM_STEP_ORDER.indexOf("april") + 1);
 });
 
 it("median ignores unknowns", () => {

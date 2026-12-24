@@ -5,21 +5,17 @@ import { STEPS } from "@/content/apply/application";
 const step = (id: string) => STEPS.find((s) => s.id === id)!;
 
 describe("stepDoneEvent", () => {
-  it("records each text step with its number, never the answer", () => {
-    expect(stepDoneEvent(step("april"), { want_by_april: "private words" })).toEqual({
+  it("records the text step with its number, never the answers", () => {
+    expect(stepDoneEvent(step("april"), { want_by_april: "private words", keeps_repeating: "more private words" })).toEqual({
       name: "lp_step_completed",
       props: { step: "april", step_number: 3 },
-    });
-    expect(stepDoneEvent(step("repeats"), { keeps_repeating: "private words" })).toEqual({
-      name: "lp_step_completed",
-      props: { step: "repeats", step_number: 4 },
     });
   });
 
   it.each(["pay_full", "three_payments", "deposit_later", "talk_first"])("records %s as a completed price step, with the choice", (choice) => {
     expect(stepDoneEvent(step("budget"), { budget: choice, want_by_april: "private words" })).toEqual({
       name: "lp_step_completed",
-      props: { step: "budget", step_number: 5, choice },
+      props: { step: "budget", step_number: 4, choice },
     });
   });
 

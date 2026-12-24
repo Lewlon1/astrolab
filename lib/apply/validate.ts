@@ -41,8 +41,20 @@ export function normaliseEmail(v: unknown): string | null {
   return e.length <= 254 && EMAIL_RE.test(e) ? e : null;
 }
 
+export const NAME_MAX = 60;
+
+/** A first name as stored: control characters out, spaces collapsed, cut to NAME_MAX. Null when empty. */
+export function normaliseName(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  // eslint-disable-next-line no-control-regex
+  const name = v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  return name.slice(0, NAME_MAX).trim() || null;
+}
+
 export type PartialInput = {
   email: string;
+  /** Null from variant B's gate and the Lab demo, which don't ask. */
+  name: string | null;
   consentVersion: string;
   concept: ConceptKey;
   market: Market;
@@ -71,6 +83,7 @@ export function validatePartial(body: unknown): Validated<PartialInput> {
     ok: true,
     value: {
       email,
+      name: normaliseName(b.name),
       consentVersion: shortStr(b.consentVersion, 40) ?? "unknown",
       concept: resolveConcept(b.concept),
       market: b.market,
@@ -83,14 +96,26 @@ export function validatePartial(body: unknown): Validated<PartialInput> {
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** YYYY-MM-DD (what <input type="date"> sends), a real calendar day, 1900 to today. */
+export const ADULT_AGE = 18;
+export const EARLIEST_BIRTH_DATE = "1900-01-01";
+
+/** The latest birth date (YYYY-MM-DD) of someone who is 18 today, in UTC. */
+export function latestBirthDate(now: Date = new Date()): string {
+  const year = now.getUTCFullYear() - ADULT_AGE;
+  const month = now.getUTCMonth();
+  // 29 Feb has no match in a common year: day 0 of the next month is this month's last day.
+  const day = Math.min(now.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+}
+
+/** YYYY-MM-DD (what <input type="date"> sends), a real calendar day, from 1900, 18 or more years ago. */
 export function isBirthDate(v: string, now: Date = new Date()): boolean {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const dt = new Date(Date.UTC(y, mo - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return false;
-  return y >= 1900 && dt.getTime() <= now.getTime();
+  return v >= EARLIEST_BIRTH_DATE && v <= latestBirthDate(now);
 }
 
 export type ApplicationInput = {

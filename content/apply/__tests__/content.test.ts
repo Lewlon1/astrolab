@@ -109,10 +109,11 @@ describe("content/apply", () => {
     expect(FAQ.some((f) => f.a.includes("25% deposit"))).toBe(true);
   });
 
-  it("application steps: by April, what repeats, price, birth date and place", () => {
-    expect(STEPS.map((st) => st.id)).toEqual(["april", "repeats", "budget", "birth"]);
-    expect(QUESTIONS.find((q) => q.id === "want_by_april")?.kind).toBe("textarea");
-    expect(QUESTIONS.find((q) => q.id === "keeps_repeating")?.kind).toBe("textarea");
+  it("application steps: goal (with what repeats, optional), price, birth date and place", () => {
+    expect(STEPS.map((st) => st.id)).toEqual(["april", "budget", "birth"]);
+    expect(STEPS[0].fields.map((f) => f.id)).toEqual(["want_by_april", "keeps_repeating"]);
+    expect(QUESTIONS.find((q) => q.id === "want_by_april")).toMatchObject({ kind: "textarea", required: true });
+    expect(QUESTIONS.find((q) => q.id === "keeps_repeating")).toMatchObject({ kind: "textarea", required: false });
     expect(QUESTIONS.find((q) => q.id === "birth_date")).toMatchObject({ kind: "date", required: true });
     expect(QUESTIONS.find((q) => q.id === "birth_place")).toMatchObject({ required: true });
     expect(QUESTIONS.find((q) => q.id === "birth_time")).toMatchObject({ kind: "time", required: false });

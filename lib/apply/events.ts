@@ -38,6 +38,7 @@ const SCHEMA_NOT_READY = new Set(["42703", "PGRST204"]);
 /**
  * Find or create the lead for `email` and tag it with the experiment (first touch:
  * an existing lead keeps any lp_variant it already has). Returns the lead id or null.
+ * A name is only saved on a lead that has none, so nobody can rename someone else's lead.
  * Falls back to a plain lead if lp_variants_v1.sql hasn't been run, so no email is lost.
  */
 export async function upsertApplyLead(
@@ -45,6 +46,7 @@ export async function upsertApplyLead(
   email: string,
   ctx: LpContext,
   sessionKey: string | null,
+  name: string | null = null,
 ): Promise<string | null> {
   try {
     const tagged = {
@@ -83,6 +85,10 @@ export async function upsertApplyLead(
       // Existing lead from another source: tag it only if it was never tagged.
       const tag = await admin.from("leads").update(tagged).eq("email", email).is("lp_variant", null);
       if (tag.error) console.error("[apply] lead tag failed, code", tag.error.code);
+    }
+    if (name) {
+      const named = await admin.from("leads").update({ name }).eq("email", email).is("name", null);
+      if (named.error) console.error("[apply] lead name save failed, code", named.error.code);
     }
     const sel = await admin.from("leads").select("id").eq("email", email).maybeSingle();
     if (sel.error) {

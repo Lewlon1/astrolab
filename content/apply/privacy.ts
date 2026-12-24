@@ -8,11 +8,11 @@ export const APPLY_PRIVACY_SECTION = {
   items: [
     {
       title: "What we store",
-      body: "Your email address and your answers to the form. Once you have given your email, each answer is saved when you move to the next question, even if you don't finish the form. If you go on to book, that includes your birth details and your booking. We also keep which ad or link brought you, and what you did on the page, such as the sections you reached.",
+      body: "Your first name, your email address and your answers to the form. Once you have given your email, each answer is saved when you move to the next question, even if you don't finish the form. If you go on to book, that includes your birth details and your booking. We also keep which ad or link brought you, and what you did on the page, such as the sections you reached.",
     },
     {
       title: "Why",
-      body: "To prepare for your call, and so Gabriela can email you about the Q1 Lab and your application. You can unsubscribe at any time.",
+      body: "To prepare for your call, and so Gabriela can email you about the Q1 Lab, your application and her single sessions. If you gave us your email before we added single sessions, she only emails you about the Q1 Lab and your application. You can unsubscribe at any time.",
     },
     {
       title: "Where",
