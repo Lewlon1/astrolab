@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import { OFFER, type Market } from "@/content/apply/offer";
 import { CTA } from "@/content/apply/ui";
+import type { ApplySession } from "@/lib/apply/sessions";
 import { cx } from "@/components/lab/classes";
 import styles from "@/components/lab/lab.module.css";
 import Hero from "./Hero";
@@ -16,7 +17,7 @@ import Faq from "./Faq";
 import ApplicationForm from "./ApplicationForm";
 import type { Captured, ReadingSummary } from "./EmailCapture";
 
-export default function VariantB({ hero, market }: { hero: HeroCopy; market: Market }) {
+export default function VariantB({ hero, market, sessions }: { hero: HeroCopy; market: Market; sessions: readonly ApplySession[] }) {
   const [captured, setCaptured] = useState<Captured | null>(null);
   const [reading, setReading] = useState<ReadingSummary | null>(null);
   const offerRef = useRef<HTMLDivElement>(null);
@@ -42,7 +43,7 @@ export default function VariantB({ hero, market }: { hero: HeroCopy; market: Mar
           <About />
           <HowItWorks />
           <Faq />
-          <ApplicationForm captured={captured} autoStart />
+          <ApplicationForm sessions={sessions} captured={captured} autoStart />
         </div>
       )}
     </div>

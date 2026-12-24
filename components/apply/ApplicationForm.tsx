@@ -2,8 +2,8 @@
 
 // Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
 // Step 2 = email + consent (saved as a partial lead straight away, so a drop-out later
-// is still a lead). Then the steps in content/apply/application.ts; "Not right now" on
-// the price question ends the form and offers the free Lab. Then the 20-minute Cal
+// is still a lead). Then the steps in content/apply/application.ts; "It's out of my budget"
+// on the price question ends the form and offers the paid single sessions. Then the 20-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
 // If the email was already given on the page (B's gate), the email step is skipped so it isn't asked twice.
 import Cal, { getCalApi } from "@calcom/embed-react";
@@ -14,13 +14,15 @@ import { adMatchParams, trackBookedCall } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 import { STEPS_BEFORE, optionsFor, stepDoneEvent } from "@/lib/apply/formSteps";
 import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
-import { NOT_NOW as NOT_NOW_UI, QUIZ } from "@/content/apply/landing";
+import { QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
 import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/components/lab/classes";
 import EmailCapture, { postJson, type Captured } from "./EmailCapture";
 import { H2, SECTION } from "./OfferBlocks";
 import { useLp } from "./LpContext";
 import InfoTip from "./InfoTip";
+import OutOfBudgetSessions from "./OutOfBudgetSessions";
+import type { ApplySession } from "@/lib/apply/sessions";
 
 /**
  * Saves the answers so far on the lead, so they're kept if the visitor stops here. Runs in the
@@ -164,6 +166,8 @@ function QuestionField({
 }
 
 type Props = {
+  /** Paid single sessions, for people who say the price is out of their budget. */
+  sessions: readonly ApplySession[];
   /** Email already captured elsewhere on the page (B's gate): the email step is skipped. */
   captured?: Captured | null;
   /** Count the application as started as soon as it shows with the email done (variant B). */
@@ -174,7 +178,7 @@ type Props = {
   look?: "section" | "card";
 };
 
-export default function ApplicationForm({ captured: initial = null, autoStart = false, onCaptured, look = "section" }: Props) {
+export default function ApplicationForm({ sessions, captured: initial = null, autoStart = false, onCaptured, look = "section" }: Props) {
   const { variant, concept, market, utm, lpTrack, progress } = useLp();
   const { marketingAllowed } = useConsent();
   const [captured, setCaptured] = useState<Captured | null>(initial);
@@ -365,28 +369,18 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
           </a>
         </div>
       ) : notNow ? (
-        <div ref={qRef} className="flex scroll-mt-6 flex-col gap-4">
-          <h3 className="m-0 font-fraunces text-[22px] font-medium leading-[1.25] text-deepBrown">{NOT_NOW_UI.title}</h3>
-          <p className="m-0 max-w-[62ch] text-midBrown">{NOT_NOW_UI.body}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <a href={NOT_NOW_UI.href} className={cx(BTN_LIGHT, "no-underline")} onClick={() => lpTrack("lp_cta_clicked", { placement: "not_now_lab" })}>
-              {NOT_NOW_UI.cta}
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setNotNow(false);
-                setAnswers((a) => {
-                  const rest = { ...a };
-                  delete rest.budget;
-                  return rest;
-                });
-              }}
-              className="border-0 bg-transparent p-0 text-[14px] text-midBrown underline underline-offset-[3px]"
-            >
-              {NOT_NOW_UI.back}
-            </button>
-          </div>
+        <div ref={qRef} className="scroll-mt-6">
+          <OutOfBudgetSessions
+            sessions={sessions}
+            onBack={() => {
+              setNotNow(false);
+              setAnswers((a) => {
+                const rest = { ...a };
+                delete rest.budget;
+                return rest;
+              });
+            }}
+          />
         </div>
       ) : (
         <div ref={qRef} className="flex scroll-mt-6 flex-col gap-5">

@@ -7,6 +7,8 @@ import { notFound } from "next/navigation";
 import { heroFor, resolveConcept } from "@/content/apply/concepts";
 import { isMarket } from "@/content/apply/offer";
 import { PAGE_META } from "@/content/apply/ui";
+import { loadApplySessions } from "@/lib/apply/sessions";
+import { createClient } from "@/lib/supabase/server";
 import { getVariant, isQa } from "@/lib/experiments";
 import { LpProvider, LpView } from "@/components/apply/LpContext";
 import VariantA from "@/components/apply/VariantA";
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 type Params = { market: string };
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default function ApplyPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+export default async function ApplyPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   if (!isMarket(params.market)) notFound();
   const market = params.market;
   const concept = resolveConcept(searchParams.c);
@@ -32,13 +34,14 @@ export default function ApplyPage({ params, searchParams }: { params: Params; se
   const variant = getVariant(h, c);
   const qa = isQa(h, c);
   const hero = heroFor();
+  const sessions = await loadApplySessions(createClient);
 
   return (
     <LpProvider value={{ variant, concept, market, qa }}>
       <LpView />
       <div className="bg-cream2 text-deepBrown" data-lp-variant={variant}>
         <div className="mx-auto max-w-[720px] px-4 pb-16 pt-8 text-[16px] leading-[1.6] sm:px-6">
-          {variant === "b" ? <VariantB hero={hero} market={market} /> : <VariantA hero={hero} market={market} />}
+          {variant === "b" ? <VariantB hero={hero} market={market} sessions={sessions} /> : <VariantA hero={hero} market={market} sessions={sessions} />}
         </div>
       </div>
     </LpProvider>

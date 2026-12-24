@@ -121,7 +121,7 @@ function isAdVisit(p: Record<string, unknown>): boolean {
   return medium === "paid_social" || source === "meta" || Boolean(medium && /^(cpc|paid|ppc)/.test(medium));
 }
 
-const CTA_LABELS: Record<string, string> = {
+export const CTA_LABELS: Record<string, string> = {
   call_steps: "Tapped the booking button under the call steps",
   final: "Tapped the closing booking button",
   sticky: "Tapped the booking bar",

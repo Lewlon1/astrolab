@@ -79,11 +79,21 @@ export const FINAL = {
 
 export const STICKY = { cta: "Book your free discovery call" } as const;
 
-/** "Not right now" on the price question: keep the person with the free Lab instead. */
-export const NOT_NOW = {
-  title: "That's fair. Start with the free Lab instead.",
-  body: "Draw your card and see your chart, free. You'll hear first when the next Q1 Lab group opens.",
-  cta: "Open the free Lab",
-  href: "/lab?src=ad",
+/**
+ * "It's out of my budget" on the price question: the paid single sessions, chosen by need.
+ * Name, price, length and booking link come from the `services` table, never from here.
+ */
+export const OUT_OF_BUDGET_UI = {
+  title: "That's fine. Which of these sounds like what you need?",
+  /** In the order shown, by services.slug. */
+  sessions: [
+    { slug: "astro-psyche-blend", need: "You're new to your chart and want a first look." },
+    { slug: "solar-return-session", need: "You want to look at the year ahead." },
+    { slug: "stellar-insights", need: "You want to go deep on patterns and blind spots." },
+  ],
+  currency: "Single sessions are charged in euros.",
+  book: "Book {name}",
+  /** When the sessions can't be loaded. */
+  fallback: { body: "Gabriela also offers single sessions. You can see them all on our homepage.", cta: "See single sessions", href: "/#services" },
   back: "Back",
 } as const;
