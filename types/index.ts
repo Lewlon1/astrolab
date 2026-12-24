@@ -237,6 +237,7 @@ export type ActionTier = 1 | 2 | 3 | 4;
 
 export type ActionType =
   | "voice_note"
+  | "email_follow_up"
   | "follow_up"
   | "booking_nudge"
   | "story_reply_answer"

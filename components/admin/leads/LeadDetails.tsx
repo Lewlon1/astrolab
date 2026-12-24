@@ -80,6 +80,14 @@ export default function LeadDetails({ lead }: { lead: Lead }) {
       </Block>
 
       <Block title="Contact and source">
+        {!lead.unsubscribed && (
+          <a
+            href={`mailto:${encodeURIComponent(lead.email).replace("%40", "@")}`}
+            className="mb-3 inline-block break-all rounded-lg bg-deep px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-deep/90"
+          >
+            Email {lead.name || lead.email}
+          </a>
+        )}
         <Facts
           facts={[
             ["Email", lead.email],

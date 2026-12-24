@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Lead } from "@/types";
@@ -56,12 +56,15 @@ export default function LeadsListClient({
   leads,
   stages = {},
   eventsUnavailable = false,
+  openLeadId = null,
 }: {
   leads: Lead[];
   /** Funnel stage per lead id (null = not an /apply lead). */
   stages?: Record<string, FunnelStage | null>;
   /** lead_events couldn't be read, so stages come from the lead row only. */
   eventsUnavailable?: boolean;
+  /** Lead to open on arrival. Shown whatever the filters say, until its details are closed. */
+  openLeadId?: string | null;
 }) {
   const router = useRouter();
   const [localLeads, setLocalLeads] = useState<Lead[]>(leads);
@@ -70,7 +73,8 @@ export default function LeadsListClient({
   const [stageFilter, setStageFilter] = useState<"all" | "any" | FunnelStage>("all");
   const [hideTestLeads, setHideTestLeads] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [detailsId, setDetailsId] = useState<string | null>(openLeadId);
+  const [pinnedId, setPinnedId] = useState<string | null>(openLeadId);
   const [editingStatusId, setEditingStatusId] = useState<string | null>(null);
   const [notesValue, setNotesValue] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
@@ -79,10 +83,22 @@ export default function LeadsListClient({
     type: "success" | "error";
   } | null>(null);
 
-  const visibleLeads = hideTestLeads ? localLeads.filter((l) => !isTestLead(l.email)) : localLeads;
+  useEffect(() => {
+    if (openLeadId) document.getElementById(`lead-${openLeadId}`)?.scrollIntoView({ block: "start" });
+  }, [openLeadId]);
+
+  function toggleDetails(leadId: string) {
+    setDetailsId(detailsId === leadId ? null : leadId);
+    setPinnedId(null);
+  }
+
+  const visibleLeads = hideTestLeads
+    ? localLeads.filter((l) => l.id === pinnedId || !isTestLead(l.email))
+    : localLeads;
   const hiddenTestCount = localLeads.length - visibleLeads.length;
 
   const filteredLeads = visibleLeads.filter((lead) => {
+    if (lead.id === pinnedId) return true;
     if (statusFilter !== "all" && lead.status !== statusFilter) return false;
     if (sourceFilter !== "all" && lead.source !== sourceFilter) return false;
     const stage = stages[lead.id] ?? null;
@@ -267,6 +283,11 @@ export default function LeadsListClient({
         Showing {filteredLeads.length} of {localLeads.length} leads
         {hiddenTestCount > 0 && ` (${hiddenTestCount} @example.com test lead${hiddenTestCount !== 1 ? "s" : ""} hidden)`}
       </p>
+      {openLeadId && !localLeads.some((l) => l.id === openLeadId) && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          The lead in that link isn&apos;t in the list. It may have been deleted.
+        </p>
+      )}
       {eventsUnavailable && (
         <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           Couldn&apos;t read lead_events, so application stages come from the lead record only and
@@ -292,6 +313,7 @@ export default function LeadsListClient({
             {filteredLeads.map((lead) => (
               <Fragment key={lead.id}>
                 <tr
+                  id={`lead-${lead.id}`}
                   className="border-b border-[#e8e5df] last:border-0 hover:bg-[#fafaf8] transition-colors"
                 >
                   <td className="px-4 py-3 font-medium text-[#1a1a18]">
@@ -358,7 +380,7 @@ export default function LeadsListClient({
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <button
-                      onClick={() => setDetailsId(detailsId === lead.id ? null : lead.id)}
+                      onClick={() => toggleDetails(lead.id)}
                       aria-expanded={detailsId === lead.id}
                       className="text-sm text-deep hover:underline mr-4"
                     >
