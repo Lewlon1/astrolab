@@ -35,7 +35,7 @@ export default function OutOfBudgetSessions({ sessions, onBack }: { sessions: re
   return (
     <div className="flex flex-col gap-4">
       <PaymentRedirectListener />
-      <h3 ref={headingRef} tabIndex={-1} className="m-0 font-fraunces text-[22px] font-medium leading-[1.25] text-deepBrown outline-none">
+      <h3 ref={headingRef} tabIndex={-1} className="m-0 font-fraunces text-[22px] font-medium leading-[1.25] !text-deepBrown outline-none">
         {UI.title}
       </h3>
       {sessions.length > 0 ? (
