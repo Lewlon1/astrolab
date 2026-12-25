@@ -56,8 +56,8 @@ describe("/api/apply/progress", () => {
 
   it("adds to earlier answers, and a changed answer replaces the old one", async () => {
     lead().application = { fit: "discipline", want_by_april: "old" };
-    await send({ leadId: LEAD, email: EMAIL, answers: { want_by_april: "new", budget: "not_now" } });
-    expect(lead().application).toEqual({ fit: "discipline", want_by_april: "new", budget: "not_now" });
+    await send({ leadId: LEAD, email: EMAIL, answers: { want_by_april: "new", budget: "out_of_budget" } });
+    expect(lead().application).toEqual({ fit: "discipline", want_by_april: "new", budget: "out_of_budget" });
   });
 
   it("never touches a finished application", async () => {

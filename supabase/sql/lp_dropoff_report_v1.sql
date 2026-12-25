@@ -15,7 +15,10 @@
 --               left_here   = left without applying while the video filled most of the screen
 --               went_past   = saw any section below the video
 --               "Watch, then leave" = a high left_here_pct in the 75%+ rows.
---   3 form      visitors who started the form and did not send it, by the step they were on
+--   3 form      visitors who started the form and did not send it, by the step they were on.
+--               Since the price-choice deploy (see the 24 Dec 2026 session notes): 'email' also
+--               asks for a first name, 'april' also asks what keeps repeating ('repeats' only
+--               appears for older visits), and 'not_now' means "It's out of my budget".
 -- started_form and applied count those visitors at any point in the visit: the form sits
 -- above the video, so some will have started before watching.
 --

@@ -61,7 +61,7 @@ async function loadAnswerEvents(supabase: Awaited<ReturnType<typeof createClient
   return out;
 }
 
-/** Names given to Cal when booking, by lead id: the form itself doesn't ask for one. */
+/** Names given to Cal when booking, by lead id: for leads from before the form asked for one. */
 async function loadBookingNames(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Map<string, string>> {
   const { data, error } = await supabase
     .from("bookings")
@@ -73,7 +73,9 @@ async function loadBookingNames(supabase: Awaited<ReturnType<typeof createClient
   return new Map((data ?? []).map((b) => [b.lead_id, b.attendee_name]));
 }
 
-export default async function LeadsPage() {
+export default async function LeadsPage({ searchParams }: { searchParams: { lead?: string | string[] } }) {
+  // /admin/leads?lead=<id> opens that lead's Details (the link on an "Email …" task).
+  const openLeadId = typeof searchParams.lead === "string" ? searchParams.lead : null;
   const supabase = await createClient();
 
   const [{ data: leads }, events, bookingNames] = await Promise.all([
@@ -109,7 +111,7 @@ export default async function LeadsPage() {
         title="Leads"
         description={`${allLeads.length} total lead${allLeads.length !== 1 ? "s" : ""}`}
       />
-      <LeadsListClient leads={shownLeads} stages={stages} eventsUnavailable={events === null} />
+      <LeadsListClient key={openLeadId} openLeadId={openLeadId} leads={shownLeads} stages={stages} eventsUnavailable={events === null} />
     </div>
   );
 }

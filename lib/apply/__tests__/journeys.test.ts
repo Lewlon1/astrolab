@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STEPS } from "@/content/apply/application";
-import { buildJourneys, formStepLabel, median, summarise, type JourneyEvent } from "../journeys";
+import { FORM_STEP_ORDER, buildJourneys, formStepLabel, median, summarise, type JourneyEvent } from "../journeys";
 
 const T0 = Date.parse("2026-12-17T10:00:00Z");
 const AD = { utm_source: "meta", utm_medium: "paid_social", utm_content: "c2_static_v1", qa: false };
@@ -94,6 +94,17 @@ it("shows form answers in the timeline, by name only for the text questions", ()
   expect(labels.some((l) => l.startsWith("First answer: Discipline with my own goals"))).toBe(true);
   expect(labels).toContain("Answered: What they want by April");
   expect(labels).toContain("Said yes to the price");
+  expect(j.price).toBe("Yes");
+});
+
+it("shows the price choice, and the latest one decides how the visit ended", () => {
+  const out: [number, string, Record<string, unknown>] = [40, "lp_not_now", { reason: "out_of_budget" }];
+  const [gone] = build(visit("a", [...open, [5, "lp_application_started"], out, [45, "lp_cta_clicked", { placement: "out_of_budget_services" }]]));
+  expect(gone).toMatchObject({ outcome: "not_now", price: "It's out of my budget" });
+  expect(gone.steps.map((s) => s.label)).toEqual(expect.arrayContaining(["Said it's out of their budget", "Out of budget: tapped through to all sessions"]));
+  const [back] = build(visit("b", [...open, [5, "lp_application_started"], out, [60, "lp_step_completed", { step: "budget", step_number: 4, choice: "talk_first" }]]));
+  expect(back).toMatchObject({ outcome: "form", saidNotNow: true, price: "Talk to Gabriela before I decide" });
+  expect(back.steps.at(-1)?.label).toBe("Price: Talk to Gabriela before I decide");
 });
 
 describe("summarise", () => {
@@ -117,7 +128,12 @@ describe("summarise", () => {
 });
 
 it("every form step has a readable label", () => {
-  for (const s of STEPS) expect(formStepLabel(s.id)).not.toBe(s.id);
+  for (const s of STEPS) {
+    expect(formStepLabel(s.id)).not.toBe(s.id);
+    expect(FORM_STEP_ORDER).toContain(s.id);
+  }
+  // Older visits stopped at a step that no longer exists.
+  expect(FORM_STEP_ORDER.indexOf("repeats")).toBe(FORM_STEP_ORDER.indexOf("april") + 1);
 });
 
 it("median ignores unknowns", () => {

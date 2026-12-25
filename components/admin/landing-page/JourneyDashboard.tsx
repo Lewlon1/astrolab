@@ -121,8 +121,9 @@ function Visit({ j }: { j: Journey }) {
     ["Video", j.videoPct === null ? "Unknown" : `${Math.round(j.videoPct)}% watched, ${j.videoSound ? "sound on" : "muted"}`],
     ["On screen when they left", j.leftAt ? SECTION_LABELS[j.leftAt] : "Unknown"],
     ...(j.startedForm ? ([["Form got to", formStepLabel(j.formStep)]] as [string, string][]) : []),
-    ...(j.saidNotNow
-      ? ([["Said can't pay now", j.drewCard ? `Yes, then drew ${j.drewCard}` : j.openedLab ? "Yes, opened the Lab, no card" : "Yes"]] as [string, string][])
+    ...(j.price ? ([["Price answer", j.price]] as [string, string][]) : []),
+    ...(j.saidNotNow && (j.drewCard || j.openedLab)
+      ? ([["After saying it was out of reach", j.drewCard ? `Drew ${j.drewCard}` : "Opened the Lab, no card"]] as [string, string][])
       : []),
   ];
   return (
@@ -267,7 +268,7 @@ export default function JourneyDashboard({ journeys, capped, filters }: { journe
             </ul>
             {s.notNow.said > 0 && (
               <p className={`m-0 mt-5 border-t border-[#f1efea] pt-4 text-sm ${MUTED}`}>
-                {s.notNow.said} said they can&apos;t pay now. Of those, {s.notNow.drew} drew a Lab card and {s.notNow.booked} went on to book anyway.
+                {s.notNow.said} said the price was out of reach. Of those, {s.notNow.drew} drew a Lab card and {s.notNow.booked} went on to book anyway.
               </p>
             )}
           </Card>

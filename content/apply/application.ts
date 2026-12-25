@@ -1,12 +1,20 @@
 // DRAFT — Gabs to rewrite in her voice
-// The application (Acquisition Bible v3 section 4): step 1 is email + consent, then
-// three steps: what they want different by April, what keeps repeating, and birth
-// date and place (time optional). After it, the Cal.com calendar shows inline.
+// The application (Acquisition Bible v3 section 4): after one tap (FIT_STEP),
+// first name, email + consent, then three steps: what they want different by April (and what
+// keeps repeating), how they'd like to pay, and birth date and place (time optional). After it, the Cal.com calendar shows inline.
 // Server validation reads this file too, so ids and kinds are the contract between
 // the form and /api/apply.
 
 /** Extra explanation behind an info button next to a field's label. */
 export type Tip = { buttonLabel: string; text: string };
+
+export type Option = {
+  value: string;
+  /** `{instalments}` is filled from offer.ts; the option is hidden in a market that has none. */
+  label: string;
+  /** Label in the admin, when the form's label holds a placeholder. */
+  adminLabel?: string;
+};
 
 export type Question =
   | { id: string; kind: "text"; label: string; hint?: string; required: boolean; maxLength: number; autoComplete?: string }
@@ -18,12 +26,12 @@ export type Question =
       kind: "choice";
       label: string;
       hint?: string;
-      /** Second paragraph under the hint. */
-      note?: string;
       /** Label in the admin, when the form's label holds a placeholder. */
       adminLabel?: string;
       required: boolean;
-      options: { value: string; label: string }[];
+      options: Option[];
+      /** Values no longer offered: still accepted and shown, for old leads and pages opened before a deploy. */
+      retiredOptions?: Option[];
     };
 
 /** One screen of the form. A step with one field uses the field's label as its heading. */
@@ -51,12 +59,15 @@ export const FIT_STEP: Step = {
   ],
 };
 
-/** The value on the price question that ends the form and offers the free Lab instead. */
+/** The value on the price question that leaves the form for the services on the homepage. */
+export const OUT_OF_BUDGET = "out_of_budget";
+/** What ended the form before OUT_OF_BUDGET ("Not right now"). Only on older leads. */
 export const NOT_NOW = "not_now";
 
 export const STEPS: Step[] = [
   {
     id: "april",
+    title: "Your goal",
     fields: [
       {
         id: "want_by_april",
@@ -66,17 +77,12 @@ export const STEPS: Step[] = [
         required: true,
         maxLength: 1000,
       },
-    ],
-  },
-  {
-    id: "repeats",
-    fields: [
       {
         id: "keeps_repeating",
         kind: "textarea",
         label: "What keeps repeating, however hard you try?",
-        hint: "In love, at work or in how you treat yourself. Whatever comes to mind first.",
-        required: true,
+        hint: "Optional. In love, at work or in how you treat yourself. Whatever comes to mind first.",
+        required: false,
         maxLength: 1000,
       },
     ],
@@ -88,16 +94,23 @@ export const STEPS: Step[] = [
         id: "budget",
         kind: "choice",
         // {price} is filled from offer.ts for the market.
-        label: "The Q1 Lab is {price}. Is that within reach right now?",
-        adminLabel: "Is the price within reach right now?",
+        label: "The Q1 Lab is {price}. What would suit you?",
+        adminLabel: "How they'd like to pay",
         // Says what the price covers: most people who said "Not right now" hadn't reached the offer
-        // section below. Keep in line with OFFER.inclusions and the deposit answer in faq.ts.
+        // section below. Keep in line with OFFER.inclusions.
         hint: "It covers your chart preparation, four private 90-minute video sessions with Gabriela from January to March, 12 weekly check-ins, your Q1 sky calendar, and a 30-minute call at the start and at the end.",
-        note: "Can't start in January? You can hold your place with a 25% deposit and start later.",
         required: true,
         options: [
+          { value: "pay_full", label: "Pay in full" },
+          { value: "three_payments", label: "{instalments}", adminLabel: "Three payments" },
+          // In line with the deposit answer in faq.ts.
+          { value: "deposit_later", label: "Hold my place with a 25% deposit and start later" },
+          { value: "talk_first", label: "Talk to Gabriela before I decide" },
+          { value: OUT_OF_BUDGET, label: "It's out of my budget" },
+        ],
+        retiredOptions: [
           { value: "yes", label: "Yes" },
-          { value: "not_now", label: "Not right now" },
+          { value: NOT_NOW, label: "Not right now" },
         ],
       },
     ],
@@ -130,10 +143,11 @@ export const QUESTIONS: Question[] = [FIT_STEP, ...STEPS].flatMap((s) => s.field
 export const APPLICATION_UI = {
   title: "Book your free discovery call",
   stepLabel: "Step {n} of {total}",
+  nameLabel: "First name",
   emailLabel: "Email",
   emailPlaceholder: "you@example.com",
   consent: {
-    before: "Email me about the Q1 Lab and my application. Unsubscribe at any time. ",
+    before: "Email me about the Q1 Lab, my application and Gabriela's single sessions. Unsubscribe at any time. ",
     linkLabel: "Privacy notice",
     after: ".",
   },
@@ -147,17 +161,26 @@ export const APPLICATION_UI = {
   calendarLabel: "Booking calendar for the discovery call",
   bookFallback: "Calendar not loading? Open the booking page",
   errors: {
+    name: "Enter your first name.",
     email: "Enter an email address, like name@example.com.",
     consent: "Tick the box so we can email you about your application.",
     required: "Answer this question to continue.",
     tooLong: "Shorten this answer to {max} characters or fewer.",
     choice: "Choose one of the options.",
-    date: "Enter your date of birth, like 14/03/1988.",
+    date: "Enter your full date of birth. You need to be 18 or over to book.",
     time: "Enter a time like 07:30, or leave it blank.",
     generic: "Something went wrong. Please try again.",
     rateLimited: "Too many attempts. Wait a few minutes, then try again.",
   },
 } as const;
 
-/** Bump when the consent sentence changes meaning. Stored with each partial lead. */
-export const APPLY_CONSENT_VERSION = "2026-11-13.v1";
+/** NEEDS LEGAL REVIEW: draft consent wording. Bump when it changes meaning. Stored with each partial lead. */
+export const APPLY_CONSENT_VERSION = "2026-12-24.v2";
+
+/**
+ * Versions whose wording covers emails about Gabriela's single sessions. 2026-11-13.v1 only
+ * covered the Q1 Lab and the application, so it must never be added.
+ */
+const SINGLE_SESSION_VERSIONS: readonly string[] = ["2026-12-24.v2"];
+export const coversSingleSessions = (version: unknown): boolean =>
+  typeof version === "string" && SINGLE_SESSION_VERSIONS.includes(version);

@@ -60,11 +60,13 @@ export function Inclusions({ market }: { market: Market }) {
           ))}
         </ul>
         <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-[1.5px] border-deepBrown py-4">
-          <span className="flex flex-col">
-            <span className="font-dm-mono text-[12px] uppercase tracking-[0.12em] text-deepBrown">{SECTIONS.priceLabel}</span>
-            {price.instalments && <span className="text-[14px] text-midBrown">{price.instalments}</span>}
-          </span>
+          <span className="font-dm-mono text-[12px] uppercase tracking-[0.12em] text-deepBrown">{SECTIONS.priceLabel}</span>
           <span className="font-fraunces text-[34px] font-medium leading-none text-deepBrown">{price.full}</span>
+          {price.instalments && (
+            <span className="w-full text-right text-[14px] text-midBrown">
+              or {price.instalments.charAt(0).toLowerCase() + price.instalments.slice(1)}
+            </span>
+          )}
         </p>
       </div>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] text-midBrown">

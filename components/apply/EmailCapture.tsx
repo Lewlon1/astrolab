@@ -1,6 +1,6 @@
 "use client";
 
-// Email + consent: application step 1 in both variants, and variant B's gate.
+// Email + consent: application step 2 (where it also asks for a first name), and variant B's gate.
 // On success it saves a partial lead, fires lp_email_captured and (after cookie
 // consent only) the Meta Lead event.
 import Link from "next/link";
@@ -8,13 +8,14 @@ import { useId, useState, type FormEvent } from "react";
 import { getSessionKey } from "@/lib/analytics/session";
 import { flush } from "@/lib/analytics/track";
 import { rememberEmail } from "@/lib/apply/givenEmail";
+import { NAME_MAX, normaliseName } from "@/lib/apply/validate";
 import { trackRegistration } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
 import { APPLICATION_UI, APPLY_CONSENT_VERSION } from "@/content/apply/application";
 import { BTN_LIGHT, ERROR_LIGHT, INPUT_LIGHT, LABEL, cx } from "@/components/lab/classes";
 import { useLp } from "./LpContext";
 
-export type Captured = { email: string; leadId: string };
+export type Captured = { email: string; leadId: string; name?: string };
 export type ReadingSummary = { card: string; sun: string; moon: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,6 +57,8 @@ export default function EmailCapture({ reading, submitLabel, placement, onCaptur
   const { variant, concept, market, utm, lpTrack } = useLp();
   const { marketingAllowed } = useConsent();
   const id = useId();
+  const asksName = placement === "application";
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<FieldError>(null);
@@ -70,12 +73,15 @@ export default function EmailCapture({ reading, submitLabel, placement, onCaptur
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const firstName = asksName ? normaliseName(name) : null;
+    if (asksName && !firstName) return setError({ field: "name", message: APPLICATION_UI.errors.name });
     if (!EMAIL_RE.test(email.trim())) return setError({ field: "email", message: APPLICATION_UI.errors.email });
     if (!consent) return setError({ field: "consent", message: APPLICATION_UI.errors.consent });
     setBusy(true);
     setError(null);
     const r = await postJson<{ ok: true; leadId: string }>("/api/apply/partial", {
       email,
+      name: firstName ?? undefined,
       consent: true,
       consentVersion: APPLY_CONSENT_VERSION,
       variant,
@@ -93,14 +99,38 @@ export default function EmailCapture({ reading, submitLabel, placement, onCaptur
     if (marketingAllowed) trackRegistration(email, "lp_email");
     const given = email.trim().toLowerCase();
     rememberEmail(given); // fills in the Lab sign-up
-    onCaptured({ email: given, leadId: r.data.leadId });
+    onCaptured({ email: given, leadId: r.data.leadId, name: firstName ?? undefined });
   };
 
+  const nameErr = error?.field === "name";
   const emailErr = error?.field === "email";
   const consentErr = error?.field === "consent";
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      {asksName && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`${id}-name`} className={LABEL}>
+            {APPLICATION_UI.nameLabel}
+          </label>
+          <input
+            id={`${id}-name`}
+            type="text"
+            autoComplete="given-name"
+            maxLength={NAME_MAX}
+            required
+            value={name}
+            onFocus={start}
+            onChange={(e) => {
+              start();
+              setName(e.target.value);
+            }}
+            aria-invalid={nameErr || undefined}
+            aria-describedby={nameErr ? `${id}-err` : undefined}
+            className={INPUT_LIGHT}
+          />
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-email`} className={LABEL}>
           {APPLICATION_UI.emailLabel}

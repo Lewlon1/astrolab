@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateApplication, validatePartial } from "../validate";
+import { isBirthDate, latestBirthDate, validateApplication, validatePartial } from "../validate";
 import { calParams, calUrl, metaMatchFromHeaders, parseLpBooking } from "../cal";
 import { variantFromRequest } from "../requestContext";
 import { lpDetail } from "../events";
@@ -22,6 +22,16 @@ describe("validatePartial", () => {
   it("accepts and normalises", () => {
     const v = validatePartial({ ...base, utm: { utm_source: "meta", junk: "x" } });
     expect(v.ok && v.value).toMatchObject({ email: "sam@example.com", market: "uk", concept: "c2", utm: { utm_source: "meta", utm_medium: null } });
+  });
+
+  it("takes a first name, tidied and cut to 60 characters, and doesn't need one", () => {
+    const nameOf = (name: unknown) => {
+      const v = validatePartial({ ...base, name });
+      return v.ok ? v.value.name : "refused";
+    };
+    expect(nameOf("  Ana\n  María ")).toBe("Ana María");
+    expect(nameOf("x".repeat(80))).toHaveLength(60);
+    for (const none of [undefined, "", "   ", 7]) expect(nameOf(none)).toBeNull();
   });
 
   it("says what to fix", () => {
@@ -58,6 +68,25 @@ describe("validateApplication", () => {
     expect(p).toEqual({ ok: false, field: "birth_place", message: APPLICATION_UI.errors.required });
     const long = validateApplication({ ...base, answers: { ...goodAnswers, keeps_repeating: "x".repeat(1001) } });
     expect(long.ok === false && long.message).toBe("Shorten this answer to 1000 characters or fewer.");
+  });
+
+  it("accepts the price answers offered now and the retired ones, and nothing else", () => {
+    const withBudget = (budget: string) => validateApplication({ ...base, answers: { ...goodAnswers, budget } }).ok;
+    for (const v of ["pay_full", "three_payments", "deposit_later", "talk_first", "out_of_budget", "yes", "not_now"]) expect(withBudget(v), v).toBe(true);
+    expect(withBudget("free")).toBe(false);
+  });
+
+  it("doesn't need what keeps repeating", () => {
+    expect(validateApplication({ ...base, answers: { ...goodAnswers, keeps_repeating: "" } }).ok).toBe(true);
+  });
+
+  it("refuses anyone under 18, to the day", () => {
+    const now = new Date("2026-12-24T12:00:00Z");
+    expect(isBirthDate("2008-12-24", now)).toBe(true);
+    expect(isBirthDate("2008-12-25", now)).toBe(false);
+    expect(latestBirthDate(new Date("2028-02-29T12:00:00Z"))).toBe("2010-02-28");
+    const young = `${new Date().getUTCFullYear() - 17}-01-01`;
+    expect(validateApplication({ ...base, answers: { ...goodAnswers, birth_date: young } })).toEqual({ ok: false, field: "birth_date", message: APPLICATION_UI.errors.date });
   });
 
   it("birth time is optional; date and time must be real", () => {

@@ -79,11 +79,11 @@ export const FINAL = {
 
 export const STICKY = { cta: "Book your free discovery call" } as const;
 
-/** "Not right now" on the price question: keep the person with the free Lab instead. */
-export const NOT_NOW = {
-  title: "That's fair. Start with the free Lab instead.",
-  body: "Draw your card and see your chart, free. You'll hear first when the next Q1 Lab group opens.",
-  cta: "Open the free Lab",
-  href: "/lab?src=ad",
-  back: "Back",
+/** Shown after "It's out of my budget" on the price question, before the services on the homepage. */
+export const OUT_OF_BUDGET_UI = {
+  title: "That's fine. You can work with Gabriela one session at a time.",
+  body: "Each session is booked and paid for on its own, in euros.",
+  cta: "See all sessions",
+  /** `from` makes the services section say where they are (components/services/ServicesIndex.tsx). */
+  href: "/?from=apply-{market}#services",
 } as const;

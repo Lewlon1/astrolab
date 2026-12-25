@@ -1,87 +1,99 @@
 import type { Metadata } from "next";
-import {
-  Cormorant_Garamond,
-  Outfit,
-  Syne,
-  Fraunces,
-  Instrument_Serif,
-  Spectral,
-  DM_Mono,
-  Caveat,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import ManyChatScript from "@/components/ManyChatScript";
 import MetaPixel from "@/components/MetaPixel";
 import { ConsentProvider } from "@/context/ConsentContext";
 import "./globals.css";
 
+// The font files are in app/fonts, not fetched from Google while building: Google sometimes
+// answers with an address Next can't read, which failed the whole deploy (24 Dec 2026).
+// They are Google's own "latin" files (English and Spanish); licences are beside them.
+//
 // Font preloading (readiness plan change 6): every page used to preload all 17
 // font files (~430 KB) before showing text. Only the three families the first
 // screen of the public and /apply pages needs are preloaded now: Spectral (the
 // .editorial-page body), Fraunces (headlines) and DM Mono (labels). The rest still
 // load, on demand, when a page actually uses them; display: "swap" shows a
 // fallback meanwhile.
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+const cormorant = localFont({
+  src: [
+    { path: "./fonts/cormorant-garamond-normal-variable.woff2", weight: "300 600", style: "normal" },
+    { path: "./fonts/cormorant-garamond-italic-variable.woff2", weight: "300 600", style: "italic" },
+  ],
   variable: "--font-cormorant",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
+const outfit = localFont({
+  src: [
+    { path: "./fonts/outfit-normal-variable.woff2", weight: "200 600", style: "normal" },
+  ],
   variable: "--font-outfit",
   display: "swap",
   preload: false,
 });
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const syne = localFont({
+  src: [
+    { path: "./fonts/syne-normal-variable.woff2", weight: "400 800", style: "normal" },
+  ],
   variable: "--font-syne",
   display: "swap",
   preload: false,
 });
 
 // Editorial Cosmic fonts (public homepage redesign)
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
+const fraunces = localFont({
+  src: [
+    { path: "./fonts/fraunces-normal-variable.woff2", weight: "300 500", style: "normal" },
+    { path: "./fonts/fraunces-italic-variable.woff2", weight: "300 500", style: "italic" },
+  ],
   variable: "--font-fraunces",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+const instrumentSerif = localFont({
+  src: [
+    { path: "./fonts/instrument-serif-normal-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-serif-italic-400.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-instrument",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 
-const spectral = Spectral({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
+const spectral = localFont({
+  src: [
+    { path: "./fonts/spectral-normal-300.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/spectral-italic-300.woff2", weight: "300", style: "italic" },
+    { path: "./fonts/spectral-normal-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/spectral-italic-400.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/spectral-normal-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/spectral-italic-500.woff2", weight: "500", style: "italic" },
+  ],
   variable: "--font-spectral",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const dmMono = localFont({
+  src: [
+    { path: "./fonts/dm-mono-normal-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/dm-mono-normal-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-dm-mono",
   display: "swap",
 });
 
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const caveat = localFont({
+  src: [
+    { path: "./fonts/caveat-normal-variable.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-caveat",
   display: "swap",
   preload: false,

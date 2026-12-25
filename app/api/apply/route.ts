@@ -61,7 +61,8 @@ export async function POST(request: Request) {
   // `adOk`: the browser had marketing consent on a production host (lib/fbpixel.ts adMatchParams).
   // Only then do the visitor's IP and user agent go to Cal, for the server-side Lead and Schedule.
   const match = raw.adOk === true ? metaMatchFromHeaders(request.headers) : null;
-  // No name question any more: Cal asks for it on the booking form.
+  // The browser adds the first name it was given (ApplicationForm). It isn't returned from here:
+  // anyone who knows an email could then read the name saved with it.
   const prefill = { leadId, name: null, email, lp_variant: ctx.lp_variant, concept: ctx.concept, market: ctx.market, utm: ctx.utm, match };
   return NextResponse.json({ ok: true, countBooking: !bookedBefore, cal: { link: APPLY_CAL_LINK, params: calParams(prefill), url: calUrl(prefill) } });
 }

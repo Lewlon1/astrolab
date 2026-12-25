@@ -13,6 +13,7 @@ import {
   generateBatch,
   type EngineInput,
 } from "@/lib/actionEngine";
+import { byChunk, readAll } from "@/lib/apply/journeyData";
 import { groupEventsByLead, loadWeights, scoreAndRank } from "@/lib/leadScoring";
 import type {
   ActionItem,
@@ -68,15 +69,13 @@ export async function buildEngineInput(
     ]);
 
   const leadIds = (leads ?? []).map((l) => l.id);
-  let events: LeadEvent[] = [];
-  if (leadIds.length > 0) {
-    const { data } = await supabase
-      .from("lead_events")
-      .select("*")
-      .in("lead_id", leadIds)
-      .returns<LeadEvent[]>();
-    events = data ?? [];
-  }
+  // Read in full, and fail rather than carry on without them: a missing "actioned" or
+  // "lp_call_booked" event would bring back finished tasks and chase people who have booked.
+  const events = await byChunk(leadIds, (chunk) =>
+    readAll<LeadEvent>((from, to) =>
+      supabase.from("lead_events").select("*").in("lead_id", chunk).order("id").range(from, to)
+    )
+  );
 
   const weights = await loadWeights(supabase);
   const scoredLeads = scoreAndRank(

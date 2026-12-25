@@ -1,9 +1,9 @@
 "use client";
 
 // Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
-// Step 2 = email + consent (saved as a partial lead straight away, so a drop-out later
-// is still a lead). Then the steps in content/apply/application.ts; "Not right now" on
-// the price question ends the form and offers the free Lab. Then the 20-minute Cal
+// Step 2 = first name, email + consent (saved as a partial lead straight away, so a drop-out later
+// is still a lead). Then the steps in content/apply/application.ts; "It's out of my budget"
+// on the price question offers all the services on the homepage instead. Then the 20-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
 // If the email was already given on the page (B's gate), the email step is skipped so it isn't asked twice.
 import Cal, { getCalApi } from "@calcom/embed-react";
@@ -12,9 +12,10 @@ import { CAL_BRAND } from "@/lib/booking";
 import { flush } from "@/lib/analytics/track";
 import { adMatchParams, trackBookedCall } from "@/lib/fbpixel";
 import { useConsent } from "@/context/ConsentContext";
-import { STEPS_BEFORE, stepDoneEvent } from "@/lib/apply/formSteps";
+import { STEPS_BEFORE, optionsFor, stepDoneEvent } from "@/lib/apply/formSteps";
+import { EARLIEST_BIRTH_DATE, isBirthDate, latestBirthDate } from "@/lib/apply/validate";
 import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
-import { NOT_NOW as NOT_NOW_UI, QUIZ } from "@/content/apply/landing";
+import { OUT_OF_BUDGET_UI, QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
 import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/components/lab/classes";
 import EmailCapture, { postJson, type Captured } from "./EmailCapture";
@@ -73,8 +74,11 @@ function QuestionField({
   small = false,
   autoFocus = false,
   label,
+  instalments = null,
 }: {
   q: Question;
+  /** The market's instalment wording, for options that name it. */
+  instalments?: string | null;
   /** Label with placeholders filled in (e.g. the price). Defaults to q.label. */
   label?: string;
   value: string;
@@ -85,8 +89,7 @@ function QuestionField({
   autoFocus?: boolean;
 }) {
   const id = useId();
-  const note = q.kind === "choice" ? q.note : undefined;
-  const describedBy = [q.hint ? `${id}-hint` : null, note ? `${id}-note` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
+  const describedBy = [q.hint ? `${id}-hint` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
   const hint = q.hint ? (
     <p id={`${id}-hint`} className="m-0 text-[14px] text-midBrown">
       {q.hint}
@@ -99,12 +102,7 @@ function QuestionField({
       <fieldset className="m-0 flex flex-col gap-3 border-0 p-0" aria-describedby={describedBy}>
         <legend className={cx("mb-3", small ? SMALL_LABEL : BIG_LABEL)}>{label ?? q.label}</legend>
         {hint}
-        {note && (
-          <p id={`${id}-note`} className="m-0 text-[14px] text-midBrown">
-            {note}
-          </p>
-        )}
-        {q.options.map((o) => (
+        {optionsFor(q, instalments).map((o) => (
           <button
             key={o.value}
             type="button"
@@ -139,7 +137,7 @@ function QuestionField({
     q.kind === "textarea" ? (
       <textarea rows={4} {...common} />
     ) : q.kind === "date" ? (
-      <input type="date" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" {...common} />
+      <input type="date" min={EARLIEST_BIRTH_DATE} max={latestBirthDate()} autoComplete="bday" {...common} />
     ) : q.kind === "time" ? (
       <input type="time" {...common} />
     ) : (
@@ -184,6 +182,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const [fitDone, setFitDone] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  /** They said the price is out of their budget: show the way to the single sessions. */
   const [notNow, setNotNow] = useState(false);
   /** The field the error belongs to, and what to fix. */
   const [error, setError] = useState<{ field: string | null; message: string } | null>(null);
@@ -192,6 +191,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const [countBooking, setCountBooking] = useState(true);
   const started = useRef(false);
   const doneRef = useRef<HTMLHeadingElement>(null);
+  const notNowRef = useRef<HTMLHeadingElement>(null);
   const qRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setCaptured((c) => c ?? initial), [initial]);
@@ -227,7 +227,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     return () => api?.("off", { action: "bookingSuccessful", callback: onBooked });
   }, [cal, lpTrack, marketingAllowed, captured, countBooking, market]);
 
-  const price = OFFER.price[market].full;
+  const { full: price, instalments } = OFFER.price[market];
   const labelFor = (q: Question) => q.label.replace("{price}", price);
   const current: Step = STEPS[stepIndex];
   const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 1 + STEPS_BEFORE;
@@ -265,8 +265,10 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     flush();
     setCountBooking(r.data.countBooking !== false); // missing = count it: a lost Lead is worse than a repeat
     const url = new URL(r.data.cal.url);
-    for (const [k, v] of Object.entries(ad)) url.searchParams.set(k, v);
-    setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...ad }, url: url.toString() });
+    // Their name too, so Cal doesn't ask for it again.
+    const extra = { ...ad, ...(captured.name ? { name: captured.name } : {}) };
+    for (const [k, v] of Object.entries(extra)) url.searchParams.set(k, v);
+    setCal({ ...r.data.cal, params: { ...r.data.cal.params, ...extra }, url: url.toString() });
     requestAnimationFrame(() => doneRef.current?.focus());
   };
 
@@ -280,6 +282,9 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
         message: missing.kind === "choice" ? APPLICATION_UI.errors.choice : APPLICATION_UI.errors.required,
       });
     }
+    // The form is noValidate, so the date field's own min and max don't stop anyone.
+    const badDate = current.fields.find((f) => f.kind === "date" && all[f.id] && !isBirthDate(all[f.id]));
+    if (badDate) return setError({ field: badDate.id, message: APPLICATION_UI.errors.date });
     setError(null);
     const done = stepDoneEvent(current, all);
     if (done) {
@@ -289,6 +294,8 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
     }
     if (done?.name === "lp_not_now") {
       setNotNow(true);
+      // The button they pressed is gone, so keyboard and screen-reader users start at the message.
+      requestAnimationFrame(() => notNowRef.current?.focus({ preventScroll: true }));
       return keepInView();
     }
     if (!last) {
@@ -369,27 +376,31 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
         </div>
       ) : notNow ? (
         <div ref={qRef} className="flex scroll-mt-6 flex-col gap-4">
-          <h3 className="m-0 font-fraunces text-[22px] font-medium leading-[1.25] text-deepBrown">{NOT_NOW_UI.title}</h3>
-          <p className="m-0 max-w-[62ch] text-midBrown">{NOT_NOW_UI.body}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <a href={NOT_NOW_UI.href} className={cx(BTN_LIGHT, "no-underline")} onClick={() => lpTrack("lp_cta_clicked", { placement: "not_now_lab" })}>
-              {NOT_NOW_UI.cta}
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setNotNow(false);
-                setAnswers((a) => {
-                  const rest = { ...a };
-                  delete rest.budget;
-                  return rest;
-                });
-              }}
-              className="border-0 bg-transparent p-0 text-[14px] text-midBrown underline underline-offset-[3px]"
-            >
-              {NOT_NOW_UI.back}
-            </button>
-          </div>
+          <h3 ref={notNowRef} tabIndex={-1} className={cx("m-0 !text-deepBrown outline-none", BIG_LABEL)}>
+            {OUT_OF_BUDGET_UI.title}
+          </h3>
+          <p className="m-0 max-w-[62ch] text-midBrown">{OUT_OF_BUDGET_UI.body}</p>
+          <a
+            href={OUT_OF_BUDGET_UI.href.replace("{market}", market)}
+            onClick={() => {
+              lpTrack("lp_cta_clicked", { placement: "out_of_budget_services" });
+              flush();
+            }}
+            className={cx(BTN_LIGHT, "self-start text-center no-underline")}
+          >
+            {OUT_OF_BUDGET_UI.cta}
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setAnswers((a) => ({ ...a, budget: "" }));
+              setNotNow(false);
+              keepInView();
+            }}
+            className="self-start border-0 bg-transparent p-0 text-[14px] text-midBrown underline underline-offset-[3px]"
+          >
+            {APPLICATION_UI.back}
+          </button>
         </div>
       ) : (
         <div ref={qRef} className="flex scroll-mt-6 flex-col gap-5">
@@ -438,6 +449,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
                     key={f.id}
                     q={f}
                     label={labelFor(f)}
+                    instalments={instalments}
                     small={current.fields.length > 1}
                     autoFocus={i === 0 && f.kind !== "choice"}
                     value={answers[f.id] ?? ""}

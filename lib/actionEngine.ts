@@ -12,7 +12,9 @@
  *      There is no code path that invents an action to reach ten.
  */
 
-import { daysSince } from "@/lib/leadScoring";
+import { NOT_NOW, OUT_OF_BUDGET, coversSingleSessions } from "@/content/apply/application";
+import { isTestLead, priceLabel } from "@/lib/apply/applicationDisplay";
+import { daysSince, latestEventOfType } from "@/lib/leadScoring";
 import type {
   ActionTier,
   CandidateAction,
@@ -82,11 +84,68 @@ function round(n: number): number {
 }
 
 // ---------------------------------------------------------------------------
+// /apply leads: an email address and no Instagram handle, so Gabriela emails them.
+// ---------------------------------------------------------------------------
+
+const eventTime = (scored: ScoredLead, type: string): number | null => {
+  const at = latestEventOfType(scored.events, type)?.occurred_at;
+  return at ? Date.parse(at) : null;
+};
+
+/** One "Done" is enough, until they come back and give their email again. */
+function emailOwed(scored: ScoredLead): boolean {
+  const done = eventTime(scored, "actioned");
+  if (done === null) return true;
+  const captured = eventTime(scored, "lp_email_captured");
+  return captured !== null && done < captured;
+}
+
+/** 0 = chose a way to pay or to talk first, 1 = no price answer, 2 = said it's out of reach. */
+function emailRank(scored: ScoredLead): number {
+  const price = scored.lead.application?.budget;
+  if (!price) return 1;
+  return price === OUT_OF_BUDGET || price === NOT_NOW ? 2 : 0;
+}
+
+/** Where they stopped and their price answer. Free-text answers stay on the lead, behind the link. */
+function emailReason(scored: ScoredLead): string {
+  const { lead } = scored;
+  const price = lead.application?.budget;
+  const stopped =
+    lead.application_submitted_at || hasEvent(scored, "lp_application_submitted")
+      ? "Finished the form but didn't pick a time."
+      : !lead.application
+        ? "Gave their email and hasn't booked."
+        : !price
+          ? "Stopped before answering the price question."
+          : emailRank(scored) === 2
+            ? "Stopped at the price question."
+            : "Stopped at the birth details.";
+  const consent = latestEventOfType(scored.events, "lp_email_captured")?.detail?.consent_version;
+  return [
+    stopped,
+    price && `Price answer: ${priceLabel(price)}.`,
+    !coversSingleSessions(consent) && "Agreed to Q1 Lab emails only, so don't offer single sessions.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Puts the email tasks in price order among themselves; every other task keeps its place. */
+function rankEmailTasks(tasks: CandidateAction[], ranks: Map<string, number>): CandidateAction[] {
+  const rank = (t: CandidateAction) => ranks.get(t.dedupe_key) ?? 1;
+  const emails = tasks.filter((t) => t.type === "email_follow_up").sort((a, b) => rank(a) - rank(b));
+  let next = 0;
+  return tasks.map((t) => (t.type === "email_follow_up" ? emails[next++] : t));
+}
+
+// ---------------------------------------------------------------------------
 // Tier 1 — Conversion. Derived entirely from Lead Queue state.
 // ---------------------------------------------------------------------------
 
 function tier1Candidates(input: EngineInput): CandidateAction[] {
   const out: CandidateAction[] = [];
+  const emailRanks = new Map<string, number>();
 
   for (const scored of input.scoredLeads) {
     const { lead } = scored;
@@ -122,6 +181,26 @@ function tier1Candidates(input: EngineInput): CandidateAction[] {
         link: lead.ig_handle ? link : IG_INBOX,
         dedupe_key: `story_reply_answer:${lead.id}`,
       });
+      continue;
+    }
+
+    // -- Email owed: came through /apply, so there is only an address to write to --
+    if (lead.experiment_id && !lead.ig_handle && lead.status === "new") {
+      if (!isTestLead(lead.email) && !hasEvent(scored, "lp_call_booked") && emailOwed(scored)) {
+        const dedupe_key = `email_follow_up:${lead.id}`;
+        emailRanks.set(dedupe_key, emailRank(scored));
+        out.push({
+          lead_id: lead.id,
+          target_id: null,
+          tier: 1,
+          type: "email_follow_up",
+          title: `Email ${name}`,
+          reason: emailReason(scored),
+          est_minutes: 5,
+          link: `/admin/leads?lead=${lead.id}`,
+          dedupe_key,
+        });
+      }
       continue;
     }
 
@@ -196,7 +275,7 @@ function tier1Candidates(input: EngineInput): CandidateAction[] {
     }
   }
 
-  return out;
+  return rankEmailTasks(out, emailRanks);
 }
 
 // ---------------------------------------------------------------------------

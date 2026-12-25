@@ -47,7 +47,12 @@ describe("applicationToRows", () => {
 
   it("shows the budget question without a market's price", () => {
     const label = applicationToRows({ budget: "yes" })[0].label;
-    expect(label).toBe("Is the price within reach right now?");
+    expect(label).toBe("How they'd like to pay");
+  });
+
+  it("shows the price choices without the form's placeholder", () => {
+    expect(applicationToRows({ budget: "three_payments" })[0].value).toBe("Three payments");
+    expect(applicationToRows({ budget: "out_of_budget" })[0].value).toBe("It's out of my budget");
   });
 
   it("keeps an unknown choice value as-is", () => {
@@ -131,6 +136,10 @@ describe("withEventAnswers", () => {
   });
   it("takes the latest price answer", () => {
     expect(withEventAnswers(null, [ev("lp_not_now"), ev("lp_step_completed", { step: "budget" })])).toEqual({ budget: "yes" });
+  });
+  it("uses the choice and the reason when the event has them", () => {
+    expect(withEventAnswers(null, [ev("lp_step_completed", { step: "budget", choice: "talk_first" })])).toEqual({ budget: "talk_first" });
+    expect(withEventAnswers(null, [ev("lp_not_now", { reason: "out_of_budget" })])).toEqual({ budget: "out_of_budget" });
   });
   it("never replaces a saved answer", () => {
     expect(withEventAnswers({ fit: "results_gap" }, [ev("lp_fit_answered", { fit: "discipline" })])).toEqual({ fit: "results_gap" });

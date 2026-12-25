@@ -1,7 +1,8 @@
 // Turns raw analytics events into one journey per visit to /apply, for /admin/landing-page.
 // Pure: the page fetches, this decides. A visit = one analytics session (one browser tab),
 // which carries on when the visitor goes from /apply to the free Lab.
-import { FIT_STEP, STEPS } from "@/content/apply/application";
+import { FIT_STEP } from "@/content/apply/application";
+import { priceAnswer, priceLabel } from "./applicationDisplay";
 import { LP_SECTIONS, type LpSectionName } from "./dropoff";
 
 export const JOURNEY_EVENTS = [
@@ -55,7 +56,7 @@ export const OUTCOME_LABELS: Record<Outcome, string> = {
   booked: "Booked the call",
   applied: "Finished the form, didn't pick a time",
   lab: "Drew a free Lab card instead",
-  not_now: "Can't pay now, and didn't draw a card",
+  not_now: "Said the price was out of reach, and didn't book a call",
   form: "Started the form, then left",
   left: "Left without starting the form",
 };
@@ -66,11 +67,12 @@ const FORM_STEP_LABELS: Record<string, string> = {
   april: "What they want by April",
   repeats: "What keeps repeating",
   budget: "Price question",
-  not_now: "Can't pay now",
+  not_now: "Price out of reach",
   birth: "Birth details",
   calendar: "Calendar",
 };
-export const FORM_STEP_ORDER = ["fit", "email", ...STEPS.flatMap((s) => (s.id === "budget" ? [s.id, "not_now"] : [s.id])), "calendar"];
+/** `repeats` was a step of its own until it joined `april`; older visits still stop there. */
+export const FORM_STEP_ORDER = ["fit", "email", "april", "repeats", "budget", "not_now", "birth", "calendar"];
 export const formStepLabel = (id: string | null) => (id ? (FORM_STEP_LABELS[id] ?? id) : "Unknown");
 
 export type Journey = {
@@ -86,6 +88,8 @@ export type Journey = {
   leadId: string | null;
   outcome: Outcome;
   saidNotNow: boolean;
+  /** Their latest answer to the price question, as text. Null if they didn't answer it. */
+  price: string | null;
   drewCard: string | null;
   openedLab: boolean;
   /** Seconds on screen per section, and whether it was seen at all. */
@@ -122,6 +126,7 @@ const CTA_LABELS: Record<string, string> = {
   final: "Tapped the closing booking button",
   sticky: "Tapped the booking bar",
   not_now_lab: "Tapped through to the free Lab",
+  out_of_budget_services: "Out of budget: tapped through to all sessions",
 };
 
 /** One timeline line per event worth reading; null for the rest (dwell, leave, session events). */
@@ -146,9 +151,10 @@ function stepLabel(e: JourneyEvent): string | null {
       return option ? `First answer: ${option.label}` : "Answered the first question";
     }
     case "lp_step_completed":
-      return p.step === "budget" ? "Said yes to the price" : `Answered: ${formStepLabel(str(p.step))}`;
+      if (p.step !== "budget") return `Answered: ${formStepLabel(str(p.step))}`;
+      return str(p.choice) ? `Price: ${priceLabel(str(p.choice)!)}` : "Said yes to the price";
     case "lp_not_now":
-      return "Said they can't pay now";
+      return p.reason ? "Said it's out of their budget" : "Said they can't pay now";
     case "lp_application_submitted":
       return "Finished the form, calendar shown";
     case "lp_call_booked":
@@ -223,6 +229,8 @@ function buildJourney(
   const card = lastOf("lab_card_drawn");
   const booked = has("lp_call_booked") || Boolean(lead && bookedLeadIds.has(lead.id));
   const saidNotNow = has("lp_not_now");
+  // They can go back and choose again, so the latest answer decides how the visit ended.
+  const priceEvent = events.filter((e) => priceAnswer(e)).at(-1);
   const startedForm = has("lp_application_started") || has("lp_email_captured");
   const outcome: Outcome = booked
     ? "booked"
@@ -230,7 +238,7 @@ function buildJourney(
       ? "applied"
       : card
         ? "lab"
-        : saidNotNow
+        : priceEvent?.event_name === "lp_not_now"
           ? "not_now"
           : startedForm
             ? "form"
@@ -256,6 +264,7 @@ function buildJourney(
     leadId: lead?.id ?? null,
     outcome,
     saidNotNow,
+    price: priceEvent ? priceLabel(priceAnswer(priceEvent)!) : null,
     drewCard: card ? (str(card.props?.card) ?? "Card") : null,
     openedLab: events.some((e) => e.event_name === "page_view" && e.path?.startsWith("/lab")),
     sections,

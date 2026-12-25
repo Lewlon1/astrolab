@@ -49,12 +49,12 @@ const clean = (o: Record<string, string | null | undefined>) =>
   Object.fromEntries(Object.entries(o).filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== ""));
 
 /**
- * Step 1 email: add to "Apply — partial". Only custom fields that already exist in
- * MailerLite (the Lab's lab_card / sun_sign / moon_sign) are sent; the variant lives in Supabase.
+ * Step 2 (name and email): add to "Apply — partial". Only fields that already exist in
+ * MailerLite (its own `name`, the Lab's lab_card / sun_sign / moon_sign) are sent; the variant lives in Supabase.
  */
 export function addPartial(
   email: string,
-  fields: { lab_card?: string; sun_sign?: string; moon_sign?: string },
+  fields: { name?: string | null; lab_card?: string; sun_sign?: string; moon_sign?: string },
 ): Promise<string | null> {
   return upsertIntoGroup(email, "MAILERLITE_APPLY_PARTIAL_GROUP_ID", clean(fields));
 }
