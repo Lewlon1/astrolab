@@ -1516,7 +1516,7 @@ Branch `claude/lab-prefill-email`. **Deployed: _add date and time (UTC) when mer
 Branch `claude/apply-price-choice`. **Deployed: _add date and time (UTC) when merged_.** No migrations, env vars or production writes.
 
 Built:
-- **Price question:** asks how they'd like to pay. Full payment, deposit and "Talk to Gabriela before I decide" all go on to the calendar. "It's out of my budget" saves the answer and goes to the services section on the homepage (`/#services`).
+- **Price question:** asks how they'd like to pay. Full payment, deposit and "Talk to Gabriela before I decide" all go on to the calendar. "It's out of my budget" saves the answer and shows a short message with a "See all sessions" button to the services on the homepage (`/?from=apply-us#services`). There, a line for people from the form says what they're looking at and links back to the free call.
 - **Form:** first name asked with the email and passed to Cal. "What keeps repeating" joins the goal step and is optional, so there are 5 steps, not 6. Birth dates under 18 are refused by the form and the API.
 - **Consent `2026-12-24.v2`:** covers single sessions as well as the Q1 Lab. Privacy text updated to match.
 - **Email tasks:** an /apply lead with no Instagram handle and no booked call gives one "Email …" task instead of a voice note. "Done" ends it unless they give their email again. The link opens the lead at `/admin/leads?lead=<id>`.
@@ -1526,17 +1526,19 @@ Files:
 - Page: `components/apply/ApplicationForm.tsx`, `EmailCapture.tsx`, `OfferBlocks.tsx`
 - Logic and API: `lib/apply/applicationDisplay.ts`, `events.ts`, `formSteps.ts`, `journeys.ts`, `mailerlite.ts`, `validate.ts`, `app/api/apply/route.ts`, `app/api/apply/partial/route.ts`
 - Admin: `types/index.ts`, `lib/actionEngine.ts`, `lib/dailyActions.ts`, `app/admin/leads/page.tsx`, `components/admin/LeadsListClient.tsx`, `components/admin/leads/LeadDetails.tsx`, `components/admin/landing-page/JourneyDashboard.tsx`
+- Homepage: `components/services/ServicesIndex.tsx`
 - Fonts: `app/layout.tsx`, `app/fonts/` (new: 17 font files and their licences)
 - `supabase/sql/lp_dropoff_report_v1.sql` (comment only, not run), and tests
 
 Decisions:
-- Out of budget goes to the full services list (Lewis, after seeing the first version). The first version showed three sessions with one-line descriptions on `/apply`; it was removed before merging.
+- Out of budget goes to the full services list (Lewis, after seeing the first version). The first version showed three sessions with one-line descriptions on `/apply`; it was removed before merging. The second sent people straight there, which felt like an unexplained jump, so a message now comes first.
 - Three payments is built but hidden (`instalments: null` in `content/apply/offer.ts`) until Lewis confirms the amount and due dates. Setting the text there shows it in the price section and the form.
 - `lp_not_now` still marks "out of budget", now with `reason: "out_of_budget"`. Old "Not right now" answers keep their label.
 - Leads who agreed to the older wording are marked "Agreed to Q1 Lab emails only" on their task.
 
 Lessons:
 - `PaymentRedirectListener` is only in the public layout, not on `/apply`. Sending people to the homepage to book a paid session avoids needing it here.
+- Before sending someone to a different-looking page, answer what they just said and let them tap to leave.
 - Reuse the page that already sells something before building a second place to sell it.
 - Today's tasks loaded lead events with no paging and ignored errors, so past 1,000 rows finished tasks could return. It now reads every page and stops on an error.
 - Step numbers changed: `budget` was step 5 and is now 4. Compare by step name, never by number.
@@ -1546,7 +1548,7 @@ Lessons:
 Open:
 - Legal review of the consent sentence and privacy text before merging.
 - Lewis: three-payment amount and due dates (US), whether the UK gets it.
-- Someone who goes to the services and presses Back starts the form again at step 1. Their earlier answers are still saved on the lead.
+- Someone who goes to the services and then returns to `/apply` starts the form again at step 1. Their earlier answers are still saved on the lead.
 - Real Cal.com booking and Stripe redirect not tested (blocked in the build environment).
 - On the first day, existing unbooked /apply leads will all want an email task, up to 10 tasks a day.
 

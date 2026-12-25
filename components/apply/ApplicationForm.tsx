@@ -3,7 +3,7 @@
 // Multi-step booking form. Step 1 = one tap (FIT_STEP), so starting costs nothing.
 // Step 2 = first name, email + consent (saved as a partial lead straight away, so a drop-out later
 // is still a lead). Then the steps in content/apply/application.ts; "It's out of my budget"
-// on the price question goes to all the services on the homepage instead. Then the 20-minute Cal
+// on the price question offers all the services on the homepage instead. Then the 20-minute Cal
 // calendar inline on the page (no pop-up), with metadata for the webhook.
 // If the email was already given on the page (B's gate), the email step is skipped so it isn't asked twice.
 import Cal, { getCalApi } from "@calcom/embed-react";
@@ -15,7 +15,7 @@ import { useConsent } from "@/context/ConsentContext";
 import { STEPS_BEFORE, optionsFor, stepDoneEvent } from "@/lib/apply/formSteps";
 import { EARLIEST_BIRTH_DATE, isBirthDate, latestBirthDate } from "@/lib/apply/validate";
 import { APPLICATION_UI, FIT_STEP, STEPS, type Question, type Step } from "@/content/apply/application";
-import { OUT_OF_BUDGET_HREF, QUIZ } from "@/content/apply/landing";
+import { OUT_OF_BUDGET_UI, QUIZ } from "@/content/apply/landing";
 import { OFFER } from "@/content/apply/offer";
 import { BTN_LIGHT, EYEBROW, ERROR_LIGHT, FOCUS, INPUT_LIGHT, cx } from "@/components/lab/classes";
 import EmailCapture, { postJson, type Captured } from "./EmailCapture";
@@ -182,6 +182,8 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const [fitDone, setFitDone] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  /** They said the price is out of their budget: show the way to the single sessions. */
+  const [notNow, setNotNow] = useState(false);
   /** The field the error belongs to, and what to fix. */
   const [error, setError] = useState<{ field: string | null; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -189,6 +191,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const [countBooking, setCountBooking] = useState(true);
   const started = useRef(false);
   const doneRef = useRef<HTMLHeadingElement>(null);
+  const notNowRef = useRef<HTMLHeadingElement>(null);
   const qRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setCaptured((c) => c ?? initial), [initial]);
@@ -229,7 +232,7 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
   const current: Step = STEPS[stepIndex];
   const step = !fitDone ? 1 : !captured ? 2 : stepIndex + 1 + STEPS_BEFORE;
   // For the drop-off readout: which step they were on when they left.
-  const stepId = cal ? "calendar" : !fitDone ? "fit" : !captured ? "email" : current.id;
+  const stepId = cal ? "calendar" : notNow ? "not_now" : !fitDone ? "fit" : !captured ? "email" : current.id;
   useEffect(() => {
     progress.current.formStep = stepId;
   }, [progress, stepId]);
@@ -290,9 +293,10 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
       if (captured) keepAnswers(captured, all);
     }
     if (done?.name === "lp_not_now") {
-      // For the drop-off readout: they left from the price question, by choice.
-      progress.current.formStep = "not_now";
-      return window.location.assign(OUT_OF_BUDGET_HREF);
+      setNotNow(true);
+      // The button they pressed is gone, so keyboard and screen-reader users start at the message.
+      requestAnimationFrame(() => notNowRef.current?.focus({ preventScroll: true }));
+      return keepInView();
     }
     if (!last) {
       setStepIndex(stepIndex + 1);
@@ -369,6 +373,34 @@ export default function ApplicationForm({ captured: initial = null, autoStart = 
           >
             {APPLICATION_UI.bookFallback}
           </a>
+        </div>
+      ) : notNow ? (
+        <div ref={qRef} className="flex scroll-mt-6 flex-col gap-4">
+          <h3 ref={notNowRef} tabIndex={-1} className={cx("m-0 !text-deepBrown outline-none", BIG_LABEL)}>
+            {OUT_OF_BUDGET_UI.title}
+          </h3>
+          <p className="m-0 max-w-[62ch] text-midBrown">{OUT_OF_BUDGET_UI.body}</p>
+          <a
+            href={OUT_OF_BUDGET_UI.href.replace("{market}", market)}
+            onClick={() => {
+              lpTrack("lp_cta_clicked", { placement: "out_of_budget_services" });
+              flush();
+            }}
+            className={cx(BTN_LIGHT, "self-start text-center no-underline")}
+          >
+            {OUT_OF_BUDGET_UI.cta}
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setAnswers((a) => ({ ...a, budget: "" }));
+              setNotNow(false);
+              keepInView();
+            }}
+            className="self-start border-0 bg-transparent p-0 text-[14px] text-midBrown underline underline-offset-[3px]"
+          >
+            {APPLICATION_UI.back}
+          </button>
         </div>
       ) : (
         <div ref={qRef} className="flex scroll-mt-6 flex-col gap-5">

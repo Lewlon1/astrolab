@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/context/LangContext";
 import LangText from "@/components/LangText";
 import ServiceRowCard from "@/components/services/ServiceRowCard";
@@ -16,6 +16,12 @@ type Props = {
 export default function ServicesIndex({ services }: Props) {
   const { lang } = useLang();
   const [faqOpen, setFaqOpen] = useState(false);
+  // Set for people sent here by the /apply form (/?from=apply-us#services): the page to go back to.
+  const [applyHref, setApplyHref] = useState<string | null>(null);
+  useEffect(() => {
+    const market = /^apply-(us|uk)$/.exec(new URLSearchParams(window.location.search).get("from") ?? "")?.[1];
+    if (market) setApplyHref(`/apply/${market}#apply`);
+  }, []);
 
   if (!services || services.length === 0) return null;
 
@@ -83,6 +89,22 @@ export default function ServicesIndex({ services }: Props) {
             }
           />
         </h2>
+
+        {applyHref && (
+          <p className="font-spectral m-0 mb-4" style={{ fontSize: 19, color: "var(--ed-ink)", lineHeight: 1.5 }}>
+            <LangText
+              en="Single sessions with Gabriela. Choose one to book, or "
+              es="Sesiones individuales con Gabriela. Elige una para reservar o "
+            />
+            <a
+              href={applyHref}
+              data-analytics="cta_services_back_to_apply"
+              style={{ color: "var(--ed-rust)", textDecoration: "none", borderBottom: "1px solid var(--ed-rust)" }}
+            >
+              <LangText en="go back to the free call." es="vuelve a la llamada gratuita." />
+            </a>
+          </p>
+        )}
 
         <p
           className="font-spectral m-0 mb-12 md:mb-14"

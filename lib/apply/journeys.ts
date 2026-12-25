@@ -126,6 +126,7 @@ const CTA_LABELS: Record<string, string> = {
   final: "Tapped the closing booking button",
   sticky: "Tapped the booking bar",
   not_now_lab: "Tapped through to the free Lab",
+  out_of_budget_services: "Out of budget: tapped through to all sessions",
 };
 
 /** One timeline line per event worth reading; null for the rest (dwell, leave, session events). */

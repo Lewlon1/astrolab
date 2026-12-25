@@ -99,9 +99,9 @@ it("shows form answers in the timeline, by name only for the text questions", ()
 
 it("shows the price choice, and the latest one decides how the visit ended", () => {
   const out: [number, string, Record<string, unknown>] = [40, "lp_not_now", { reason: "out_of_budget" }];
-  const [gone] = build(visit("a", [...open, [5, "lp_application_started"], out]));
+  const [gone] = build(visit("a", [...open, [5, "lp_application_started"], out, [45, "lp_cta_clicked", { placement: "out_of_budget_services" }]]));
   expect(gone).toMatchObject({ outcome: "not_now", price: "It's out of my budget" });
-  expect(gone.steps.map((s) => s.label)).toEqual(expect.arrayContaining(["Said it's out of their budget"]));
+  expect(gone.steps.map((s) => s.label)).toEqual(expect.arrayContaining(["Said it's out of their budget", "Out of budget: tapped through to all sessions"]));
   const [back] = build(visit("b", [...open, [5, "lp_application_started"], out, [60, "lp_step_completed", { step: "budget", step_number: 4, choice: "talk_first" }]]));
   expect(back).toMatchObject({ outcome: "form", saidNotNow: true, price: "Talk to Gabriela before I decide" });
   expect(back.steps.at(-1)?.label).toBe("Price: Talk to Gabriela before I decide");
