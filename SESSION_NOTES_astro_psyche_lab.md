@@ -1526,6 +1526,7 @@ Files:
 - Page: `components/apply/ApplicationForm.tsx`, `EmailCapture.tsx`, `OfferBlocks.tsx`
 - Logic and API: `lib/apply/applicationDisplay.ts`, `events.ts`, `formSteps.ts`, `journeys.ts`, `mailerlite.ts`, `validate.ts`, `app/api/apply/route.ts`, `app/api/apply/partial/route.ts`
 - Admin: `types/index.ts`, `lib/actionEngine.ts`, `lib/dailyActions.ts`, `app/admin/leads/page.tsx`, `components/admin/LeadsListClient.tsx`, `components/admin/leads/LeadDetails.tsx`, `components/admin/landing-page/JourneyDashboard.tsx`
+- Fonts: `app/layout.tsx`, `app/fonts/` (new: 16 font files and their licences)
 - `supabase/sql/lp_dropoff_report_v1.sql` (comment only, not run), and tests
 
 Decisions:
@@ -1540,7 +1541,7 @@ Lessons:
 - Today's tasks loaded lead events with no paging and ignored errors, so past 1,000 rows finished tasks could return. It now reads every page and stops on an error.
 - Step numbers changed: `budget` was step 5 and is now 4. Compare by step name, never by number.
 - When testing a production build, stop the `next-server` process itself. Killing `npx` leaves it serving a build that no longer exists.
-- `next build` failed once on a Google Fonts fetch and passed on retry with no change.
+- Google Fonts sometimes answers with a file address Next can't read, which fails the whole build ("Cannot read properties of null (reading '1')" in `next/font`). It happened once locally and then on Vercel for PR #38. The fonts are now in `app/fonts` and loaded with `next/font/local`, so builds don't need Google. A build failure that passes on retry can still stop a deploy: fix the cause.
 
 Open:
 - Legal review of the consent sentence and privacy text before merging.
