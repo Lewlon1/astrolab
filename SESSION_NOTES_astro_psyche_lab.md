@@ -1526,7 +1526,7 @@ Files:
 - Page: `components/apply/ApplicationForm.tsx`, `EmailCapture.tsx`, `OfferBlocks.tsx`
 - Logic and API: `lib/apply/applicationDisplay.ts`, `events.ts`, `formSteps.ts`, `journeys.ts`, `mailerlite.ts`, `validate.ts`, `app/api/apply/route.ts`, `app/api/apply/partial/route.ts`
 - Admin: `types/index.ts`, `lib/actionEngine.ts`, `lib/dailyActions.ts`, `app/admin/leads/page.tsx`, `components/admin/LeadsListClient.tsx`, `components/admin/leads/LeadDetails.tsx`, `components/admin/landing-page/JourneyDashboard.tsx`
-- Fonts: `app/layout.tsx`, `app/fonts/` (new: 16 font files and their licences)
+- Fonts: `app/layout.tsx`, `app/fonts/` (new: 17 font files and their licences)
 - `supabase/sql/lp_dropoff_report_v1.sql` (comment only, not run), and tests
 
 Decisions:
