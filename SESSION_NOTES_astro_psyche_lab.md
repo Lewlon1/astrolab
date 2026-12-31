@@ -1553,3 +1553,24 @@ Open:
 - On the first day, existing unbooked /apply leads will all want an email task, up to 10 tasks a day.
 
 **This deploy starts a new comparison period.** The 4 Jan 2027 review in the 22 Dec section would mix two versions of the form. Review 14 days after this deploy instead.
+
+## 31 Dec 2026 — /apply hero: Gabriela's credential and years above the headline
+
+Branch `claude/keen-hawking-49eycn`, no PR yet. No migrations, env vars or Supabase access.
+
+Built: "With Gabriela, a trained psychotherapist with 10+ years of experience" beside her photo, above the H1, on `/apply/us` and `/apply/uk` (variant A).
+
+Files: `content/apply/proof.ts` (new `HERO_CREDENTIAL`), `components/apply/LandingHero.tsx`, `content/apply/concepts.ts` and `landing.ts` (comments), tests in `content/apply/__tests__/content.test.ts` and `components/apply/__tests__/landing-hero.test.ts`.
+
+Decision (Lewis): this replaces the 12 Dec rule "bio only, never the hero". The line describes Gabriela, not the offer; a test checks that. The rule still stands for ad copy.
+
+Checked: lint, `npm test` (517 passed, 1 skipped), build, screenshots. First quiz answer at 390px wide: 618 → 624px down the page. At 320px: 697 → 740px.
+
+Open:
+- Gabriela to confirm the wording, what the 10+ years cover, and where she is licensed or registered (still open from 12 Dec).
+- The About page's "Training & background" list has no psychotherapy qualification. It arrived in the large first site commit (b4449df) and no source for it is recorded in the repo. Gabriela to confirm every line.
+- The 4 Jan review compares `/apply` before and after 22 Dec. Deploying this before then adds a second change to that comparison.
+
+Lessons:
+- Put new hero copy beside the photo: the photo's height absorbs it, so the quiz barely moves.
+- Check credential claims across pages: the hero, bio, FAQ, homepage and About page each word it separately.

@@ -29,8 +29,8 @@ export const CONCEPTS: Record<ConceptKey, Hero> = {
   // as wordy). "Investing in yourself pays off" was left out: it's an outcome promise (Hard rule 4).
   // 12 Dec 2026: kicker is Lewis's copy. 22 Dec 2026: subhead repeats the ad's promise, and the
   // second paragraph is gone, so the first question fits on the first phone screen. The credential
-  // ("trained psychotherapist & astrologer") lives in the bio only (CREDENTIAL in proof.ts),
-  // so the hero doesn't frame the offer as therapy.
+  // shown above the headline is HERO_CREDENTIAL in proof.ts: it describes Gabriela, so the
+  // headline and subhead don't frame the offer as therapy.
   default: {
     kicker: "Your Q1 experiment for 2027",
     headline: "Welcome to the Lab.",

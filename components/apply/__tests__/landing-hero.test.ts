@@ -16,6 +16,11 @@ describe("LandingHero", () => {
     expect(html.indexOf("gabriela_door.jpg")).toBeLessThan(html.indexOf("<h1"));
   });
 
+  it("shows Gabriela's credential and years of experience above the headline", () => {
+    const before = html.slice(0, html.indexOf("<h1"));
+    expect(before).toContain("trained psychotherapist with 10+ years of experience");
+  });
+
   it("repeats the ad's promise, in one paragraph after the headline", () => {
     const after = html.slice(html.indexOf("</h1>"));
     expect(after.match(/<p\b/g)).toHaveLength(1);

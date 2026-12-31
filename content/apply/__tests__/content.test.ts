@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CONCEPTS, CONCEPT_KEYS, heroFor, resolveConcept } from "../concepts";
 import { FAQ } from "../faq";
 import { FIT_STEP, NOT_NOW, OUT_OF_BUDGET, QUESTIONS, STEPS } from "../application";
-import { CREDENTIAL } from "../proof";
+import { CREDENTIAL, HERO_CREDENTIAL } from "../proof";
 import { OFFER } from "../offer";
 
 const DIR = join(__dirname, "..");
@@ -27,10 +27,10 @@ const BANNED = [
 ];
 
 // The only places a banned word may appear: the FAQ question people search for,
-// and Gabs's credential line (background, not a claim about the offer).
+// and Gabs's two credential lines (who she is, not a claim about the offer).
 // The FAQ answer naming Gabs's training uses the word too (wording given by Lewis, 7 Dec 2026).
 const THERAPY_FAQ = FAQ.find((f) => f.id === "what-kind-of-work")!;
-const ALLOWED_LINES = [THERAPY_FAQ.q, THERAPY_FAQ.a, CREDENTIAL].filter((l): l is string => Boolean(l));
+const ALLOWED_LINES = [THERAPY_FAQ.q, THERAPY_FAQ.a, CREDENTIAL, HERO_CREDENTIAL].filter((l): l is string => Boolean(l));
 
 /** Removes allowed strings, then the file's comments, so only shipped copy is checked. */
 function shippedText(src: string): string {
@@ -57,6 +57,12 @@ describe("content/apply", () => {
     // When it is set again it must read as background, not a claim about the offer.
     if (CREDENTIAL !== null) expect(CREDENTIAL).toMatch(/background/i);
     else expect(CREDENTIAL).toBeNull();
+  });
+
+  it("the hero credential describes Gabriela, not the offer", () => {
+    expect(HERO_CREDENTIAL).toMatch(/Gabriela, a trained psychotherapist/);
+    expect(HERO_CREDENTIAL).toContain("10+ years");
+    expect(HERO_CREDENTIAL).not.toMatch(/\btherapy\b|\bsessions?\b|\bLab\b/i);
   });
 
   it("no hero asks about a personal attribute", () => {

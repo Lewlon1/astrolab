@@ -40,7 +40,12 @@ export const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-// Set 12 Dec 2026 at Lewis's request: bio only, never in the hero or ad copy (OQ 5).
+// Shown beside Gabriela's photo, just above the headline. Added 31 Dec 2026 at Lewis's request,
+// replacing the 12 Dec "bio only, never in the hero" rule (OQ 5). It describes her, never the
+// offer. The years match the homepage and About page ("over 10 years in the field").
+export const HERO_CREDENTIAL = "With Gabriela, a trained psychotherapist with 10+ years of experience";
+
+// The longer credential line, shown in the bio. Set 12 Dec 2026 at Lewis's request (OQ 5).
 // Background only, never a claim about the offer. Gabs still to confirm the wording.
 export const CREDENTIAL =
   "Gabriela is a trained psychotherapist and astrologer. That background shapes how she reads a chart: as a set of questions, not answers." as

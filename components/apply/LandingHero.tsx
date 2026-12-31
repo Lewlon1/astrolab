@@ -1,6 +1,6 @@
 "use client";
 
-// Top of the page: Gabriela's face and a small label → headline → the ad's promise in one line →
+// Top of the page: Gabriela's face, a small label and her credential → headline → the ad's promise in one line →
 // short offer facts (free discovery call first; the price sits in the offer block). The facts are
 // hidden on phones, so the first question of the booking quiz fits on the first screen. The video sits under the booking quiz, and
 // Gabriela's bio (LandingBio) sits after the testimonials (VariantA).
@@ -8,7 +8,7 @@ import Image from "next/image";
 import type { Hero as HeroCopy } from "@/content/apply/concepts";
 import { OFFER_LINE, WHO } from "@/content/apply/landing";
 import { OFFER, type Market } from "@/content/apply/offer";
-import { ABOUT, CREDENTIAL } from "@/content/apply/proof";
+import { ABOUT, CREDENTIAL, HERO_CREDENTIAL } from "@/content/apply/proof";
 
 export default function LandingHero({ hero }: { hero: HeroCopy; market: Market }) {
   const facts = [OFFER_LINE.program, OFFER.cap].filter((f): f is string => Boolean(f));
@@ -27,9 +27,12 @@ export default function LandingHero({ hero }: { hero: HeroCopy; market: Market }
             className="absolute left-[-92%] top-[-185%] h-auto w-[285%] max-w-none"
           />
         </div>
-        {hero.kicker && (
-          <p className="m-0 font-dm-mono text-[13px] uppercase tracking-[0.12em] text-coral2">{hero.kicker}</p>
-        )}
+        <div className="flex flex-col gap-1">
+          {hero.kicker && (
+            <p className="m-0 font-dm-mono text-[13px] uppercase leading-[1.3] tracking-[0.12em] text-coral2">{hero.kicker}</p>
+          )}
+          <p className="m-0 text-[15px] font-medium leading-[1.35] text-deepBrown">{HERO_CREDENTIAL}</p>
+        </div>
       </div>
       <h1
         id="lp-hero-title"
