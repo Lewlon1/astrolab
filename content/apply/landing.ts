@@ -3,7 +3,7 @@
 // (docs/prototypes/why-where-how-landing.html): video at the top, the booking quiz above
 // the fold, then the call, the problem, the method, the offer, proof, FAQ.
 // Offer facts (price, places, call length, dates) come from offer.ts, never from here.
-// Gabs's credential is left out until its wording is agreed (OQ 5).
+// Gabriela's credential lines live in proof.ts.
 
 export const WHO = {
   name: "Gabriela",
