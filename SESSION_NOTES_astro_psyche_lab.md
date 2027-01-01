@@ -844,6 +844,7 @@ The work is two things in one branch. First an **admin lockdown** (Task 0), beca
    - `NOMINATIM_USER_AGENT` (e.g. `AstropsycheLab/1.0 (contact@...)`; Nominatim's policy needs an identifying agent with a contact)
    - `NEXT_PUBLIC_SITE_URL` (the magic-link redirect falls back to the request's Host header if unset, which is not safe to rely on)
    - `CRON_SECRET` (Vercel sends it as a Bearer token to the cron; the route returns 500 if it is missing)
+   - `LAB_SESSION_SECRET` (32+ characters, `openssl rand -base64 48`; opens a new profile straight away. Added to this list on 2027-01-01: it was left off, and without it every sign-up stops at "Check your inbox" with nothing in the log)
    - `SUPABASE_SERVICE_ROLE_KEY` (already used elsewhere; `.env.local` did not have it, which is why the local `/lab` compute step returned 502)
    Each one degrades with a logged, clear error when missing rather than crashing a page.
 5. Deploy. `vercel.json` registers the cron `/api/cron/lab-transits` at `0 6 1 * *` (06:00 UTC on the 1st).
@@ -1553,3 +1554,43 @@ Open:
 - On the first day, existing unbooked /apply leads will all want an email task, up to 10 tasks a day.
 
 **This deploy starts a new comparison period.** The 4 Jan 2027 review in the 22 Dec section would mix two versions of the form. Review 14 days after this deploy instead.
+
+## 1 Jan 2027 — Lab votes, why no profile opened, and the plan to connect the Lab to the site
+
+Branch `claude/stoic-brown-eobke6`. **Nothing to deploy: documents only.** No migrations, env vars, code changes or production writes. Production was read with `SELECT` only.
+
+Files:
+- `docs/superpowers/plans/2027-01-01-lab-site-integration.md` (new): the votes, the visitor flow, Step 0 (settings) and four build sessions, each with its files and manual tests
+- `SESSION_NOTES_astro_psyche_lab.md`: this entry, and `LAB_SESSION_SECRET` added to the Lab deploy checklist
+
+Found:
+- **Votes: 9 (3 👍, 6 👎).** The three 👍 (8–9 Nov) look like our own tests. All six 👎 (16–24 Dec) came from five Meta ad visitors.
+- **No visitor has ever opened a Lab profile.** Four signed up in December and all four stopped at "Check your inbox". Most likely `LAB_SESSION_SECRET` is missing in Vercel. Not confirmed: Vercel can't be checked from a cloud session.
+- **Nobody has drawn a Lab card since 25 Dec**, when `/apply` stopped linking to `/lab`.
+- The instant reading ignores the Sun sign in its text and never shows Rising.
+
+Lessons:
+- **A setting that fails quietly looks like visitors losing interest.** Put every new env var on the deploy checklist in this file, and log an error wherever the code falls back without it.
+- **After launch, check that the last step has happened at least once for a real visitor.** `lab_profile_opened` stayed at zero and nobody noticed.
+- **Before removing a paragraph, list everything in it.** Gabs's 12 Sun lines went out with the Golden Dawn text on 11 Nov.
+- **Split votes by where the voter came from before quoting them.** `?internal=1` stops analytics but not votes, so our tests count.
+- **Leave bots out before counting views.** 72 sessions "saw" the Lab invitation on the homepage, but only 26 were people.
+- **Choose doors by traffic, not by layout.** In 30 days `/apply` had 964 real sessions and the homepage 76.
+- **Hold everything else equal in a "does the text change?" test.** Two dates with different Suns usually have different Moons too. 10 May and 19 Nov 1990 (14:30, New York) share a Moon sign.
+- The whole Lab funnel runs locally against a small in-memory stand-in for Supabase. Two copies of the same build, one with the setting and one without, are enough to prove a cause like this.
+
+Checks: Vitest 515 passed, 1 skipped; `next lint` warnings only; `tsc` clean; production build passes. The Lab was walked on a phone-sized screen, with and without the setting.
+
+How to check this work (no user-visible change):
+1. Run `git diff --stat main...claude/stoic-brown-eobke6`. **Expected:** two `.md` files and nothing else.
+2. On a local or dev Supabase, run the site without `LAB_SESSION_SECRET` and sign up on `/lab`. **Expected:** "Check your inbox", and nothing in the log about the setting.
+3. Add a value of 32+ characters, restart, and sign up again. **Expected:** the profile opens at once.
+4. Edge case: use a value under 32 characters. **Expected:** the same as having none. `[unverified in the browser; read from lib/lab/session.ts]`
+5. Regression: the homepage and `/apply` look and work as before.
+
+Open (Lewis):
+- Is `LAB_SESSION_SECRET` set in Vercel for Production? If it is, the diagnosis is wrong.
+- Bring Gabs's Sun lines back into the instant reading?
+- May `/apply` offer the Lab again from 8 Jan, as a second link under "See all sessions"?
+- Is Cosmic Quick Hit still on sale? The homepage sells it, but it isn't in the services table.
+- When do the Q1 Lab ads stop?
